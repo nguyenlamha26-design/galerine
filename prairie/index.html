@@ -67,6 +67,13 @@
 <script>
 (() => {
 'use strict';
+// Mode « image » : ?fond&w=1920&h=1080 cache les outils et fixe la taille, pour exporter un fond d'écran en image.
+const FOND = new URLSearchParams(location.search);
+if (FOND.has('fond')) {
+  document.head.insertAdjacentHTML('beforeend', '<style>.panel,.fab{display:none!important}</style>');
+  const fw = +FOND.get('w'), fh = +FOND.get('h');
+  if (fw && fh) { Object.defineProperty(window, 'innerWidth', { get: () => fw }); Object.defineProperty(window, 'innerHeight', { get: () => fh }); }
+}
 const TAU = Math.PI * 2;
 const rand = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -80,6 +87,7 @@ let state;
 try { state = Object.assign({}, defaults, JSON.parse(localStorage.getItem(KEY)) || {}); } catch { state = structuredClone(defaults); }
 state.settings = Object.assign({}, defaults.settings, state.settings);
 state.panel = Object.assign({}, defaults.panel, state.panel);
+if (FOND.get('ciel')) state.settings.sky = FOND.get('ciel');
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
 
 const cv = $('field'), ctx = cv.getContext('2d');

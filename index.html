@@ -54,9 +54,19 @@
   .info h2{font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif;font-weight:400;font-size:25px;margin:0 0 6px}
   .info p{margin:0;color:var(--soft);font-size:14px;line-height:1.55}
   .widget{display:inline-flex;align-items:center;gap:6px;margin-top:12px;background:#fdf1f4;color:#b2496c;border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:600}
-  .row{display:flex;gap:8px;margin-top:14px}
+  .row{display:flex;gap:8px;margin-top:14px;align-items:flex-start}
   .row .btn{padding:9px 15px;font-size:13px}
-  .row .btn.main{flex:1;justify-content:center}
+  .dl{flex:1;position:relative}
+  .dl summary{list-style:none;justify-content:center;width:100%}
+  .dl summary::-webkit-details-marker{display:none}
+  .menu{position:absolute;left:-92px;right:0;bottom:calc(100% + 6px);z-index:5;background:#fff;border-radius:16px;padding:6px;
+    box-shadow:0 18px 40px rgba(47,42,51,.18),inset 0 0 0 1px var(--line);animation:pop .25s cubic-bezier(.2,.9,.3,1)}
+  .menu a{display:flex;justify-content:space-between;gap:10px;padding:9px 11px;border-radius:10px;color:var(--ink);text-decoration:none;font-size:13.5px}
+  .menu a:hover{background:#fdf1f4}
+  .menu a small{color:var(--soft);font-size:12px;white-space:nowrap}
+  .menu hr{border:0;border-top:1px solid var(--line);margin:4px 6px}
+  .dbar .dl{flex:0 0 auto;min-width:240px}
+  .dbar .menu{left:0}
 
   section.how{max-width:1000px;margin:30px auto 0;padding:0 24px}
   section.how h3{font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif;font-weight:400;font-size:34px;text-align:center;margin:0 0 22px}
@@ -89,8 +99,8 @@
   <h1 class="logo">Gale<span>rine</span></h1>
   <p class="tag">Des fonds d'écran vivants, à toucher et à personnaliser. Dans chacun se cache un petit outil pour t'accompagner dans ta journée, tout en douceur.</p>
   <div class="cta">
-    <a class="btn main" href="galerine-tout.zip" download>⬇ Tout télécharger</a>
-    <a class="btn ghost" href="#installer">Comment l'installer ?</a>
+    <a class="btn main" href="galerine-images.zip" download>⬇ Toutes les images</a>
+    <a class="btn ghost" href="#installer">Comment en faire mon fond d'écran ?</a>
   </div>
 </header>
 
@@ -99,25 +109,33 @@
 
 <section class="how" id="installer">
   <h3>En faire ton fond d'écran</h3>
+  <p style="text-align:center;color:var(--soft);margin:-8px auto 22px;max-width:640px;line-height:1.55">Les <b>images</b> s'installent tout de suite, sans rien télécharger d'autre. Choisis la taille de ton écran (dans le doute : « Ordinateur » ou « Téléphone »).</p>
   <div class="steps">
     <div class="step"><b>🪟 Windows</b>
       <ol>
-        <li>Installe <a href="https://www.rocksdanister.com/lively/" target="_blank" rel="noopener">Lively Wallpaper</a>, gratuit, aussi dans le Microsoft Store.</li>
-        <li>Télécharge un fond d'écran ici (fichier .html).</li>
-        <li>Dans Lively, clique sur <b style="display:inline">+</b> et choisis le fichier.</li>
-        <li>Dans les paramètres de Lively, règle l'entrée du fond d'écran sur <i>Clavier</i> pour pouvoir écrire dans les outils.</li>
+        <li>Télécharge l'image « Ordinateur ».</li>
+        <li>Ouvre le dossier Téléchargements, fais un clic droit sur l'image.</li>
+        <li>Choisis <i>Définir comme arrière-plan du Bureau</i>.</li>
       </ol>
+      <p style="margin-top:8px">Ou : Paramètres › Personnalisation › Arrière-plan › Parcourir les photos.</p>
     </div>
     <div class="step"><b>🍎 Mac</b>
       <ol>
-        <li>Installe <a href="https://sindresorhus.com/plash" target="_blank" rel="noopener">Plash</a>, gratuit dans le Mac App Store.</li>
-        <li>Ajoute le lien d'un fond d'écran de cette page (bouton « Essayer », puis copie l'adresse).</li>
-        <li>Active « Navigation interactive » pour pouvoir le toucher.</li>
+        <li>Télécharge l'image « Ordinateur », « Grand écran » ou « 4K ».</li>
+        <li>Dans le Finder, clic droit sur l'image › <i>Définir l'image du bureau</i>.</li>
+      </ol>
+      <p style="margin-top:8px">Ou : Réglages Système › Fond d'écran › Ajouter une photo.</p>
+    </div>
+    <div class="step"><b>📱 Téléphone</b>
+      <ol>
+        <li>Ouvre cette page sur ton téléphone et télécharge l'image « Téléphone ».</li>
+        <li><b style="display:inline">iPhone</b> : Photos › bouton Partager › <i>Utiliser en fond d'écran</i>.</li>
+        <li><b style="display:inline">Android</b> : Galerie › appui long ou ⋮ › <i>Définir comme fond d'écran</i>.</li>
       </ol>
     </div>
-    <div class="step"><b>✨ Partout</b>
-      <p>Ouvre un fond d'écran dans ton navigateur et appuie sur <b style="display:inline">F11</b> : il remplit l'écran. Parfait pour un deuxième écran, une tablette ou un moment de calme.</p>
-      <p style="margin-top:10px">Tes tâches, notes et réglages restent enregistrés sur ton appareil, et rien n'est envoyé ailleurs.</p>
+    <div class="step"><b>✨ Version animée (plus tard)</b>
+      <p>Pour un fond d'écran qui bouge, avec ses outils (tâches, minuteur…), télécharge la « version animée » et ouvre-la avec <a href="https://www.rocksdanister.com/lively/" target="_blank" rel="noopener">Lively Wallpaper</a> (Windows) ou <a href="https://sindresorhus.com/plash" target="_blank" rel="noopener">Plash</a> (Mac). Tu peux aussi l'ouvrir dans ton navigateur et appuyer sur F11.</p>
+      <p style="margin-top:8px"><a href="galerine-animes.zip" download>⬇ Toutes les versions animées (.zip)</a></p>
     </div>
   </div>
 </section>
@@ -134,13 +152,13 @@
     <h4 id="dname"></h4>
     <div class="tips" id="dtips"></div>
     <a class="btn ghost" id="dfull" target="_blank" rel="noopener">⛶ Plein écran</a>
-    <a class="btn main" id="ddl" download>⬇ Télécharger</a>
+    <div id="ddl"></div>
   </div>
 </dialog>
 
 <script>
 const FONDS = [
-  { id: 'jardin-zen', nom: 'Jardin zen', ratio: '4/5', widget: '⏱ Minuteur de concentration', tags: ['Calme', 'Nature', 'Productivité'],
+  { id: 'jardin-zen', nom: 'Jardin zen', ratio: '4/5', portrait: true, widget: '⏱ Minuteur de concentration', tags: ['Calme', 'Nature', 'Productivité'],
     desc: 'Ratisse le sable, déplace les pierres et regarde les pétales de sakura tomber de la branche.',
     tips: 'Glisse sur le sable pour ratisser · déplace une pierre · clique sur la branche pour la secouer.' },
   { id: 'etang-koi', nom: 'Étang koï', ratio: '16/11', widget: '✅ Liste de tâches', tags: ['Nature', 'Calme', 'Productivité'],
@@ -149,13 +167,13 @@ const FONDS = [
   { id: 'ciel-etoile', nom: 'Ciel étoilé', ratio: '1/1', widget: '🔥 Suivi d\'habitudes', tags: ['Nuit', 'Productivité'],
     desc: 'Une aurore boréale ondule au-dessus des montagnes. Relie les étoiles pour dessiner tes constellations.',
     tips: 'Glisse d\'une étoile à l\'autre · double-clic : une étoile filante · coche une habitude pour en voir une.' },
-  { id: 'lampe-lave', nom: 'Lampe à lave', ratio: '3/4', widget: '💧 Suivi de l\'hydratation', tags: ['Calme', 'Bien-être'],
+  { id: 'lampe-lave', nom: 'Lampe à lave', ratio: '3/4', portrait: true, widget: '💧 Suivi de l\'hydratation', tags: ['Calme', 'Bien-être'],
     desc: 'Des bulles pastel montent et redescendent lentement. Chaque verre d\'eau en fait monter une nouvelle.',
     tips: 'Glisse pour remuer la lave · clic : une bulle de plus · double-clic : une de moins.' },
   { id: 'fenetre-pluie', nom: 'Fenêtre de pluie', ratio: '16/10', widget: '📝 Bloc-notes', tags: ['Calme', 'Nuit'],
     desc: 'La ville scintille derrière une vitre embuée. Écris dans la buée du bout du doigt.',
     tips: 'Glisse sur la vitre pour dessiner · active le son de la pluie dans les réglages ⚙.' },
-  { id: 'feu-de-camp', nom: 'Feu de camp', ratio: '4/5', widget: '🌬 Respiration guidée', tags: ['Nuit', 'Bien-être', 'Calme'],
+  { id: 'feu-de-camp', nom: 'Feu de camp', ratio: '4/5', portrait: true, widget: '🌬 Respiration guidée', tags: ['Nuit', 'Bien-être', 'Calme'],
     desc: 'Un feu crépite dans une clairière. Les flammes respirent au même rythme que toi.',
     tips: 'Clic sur le feu : une bûche · glisse dans les flammes · essaie la nuit d\'hiver dans les réglages.' },
   { id: 'prairie', nom: 'Prairie au vent', ratio: '16/11', widget: '🕰 Horloge et pensée du jour', tags: ['Nature'],
@@ -164,22 +182,35 @@ const FONDS = [
 ];
 const FILTRES = ['Tous', 'Calme', 'Nature', 'Nuit', 'Productivité', 'Bien-être'];
 
+const TAILLES = [
+  ['hd', '🖥 Ordinateur', '1920 × 1080'], ['qhd', '🖥 Grand écran', '2560 × 1440'],
+  ['4k', '🖥 4K', '3840 × 2160'], ['telephone', '📱 Téléphone', '1170 × 2532'],
+];
+function menuHTML(f) {
+  return `<details class="dl"><summary class="btn main">⬇ Télécharger</summary><div class="menu">
+    ${TAILLES.map(([k, n, s]) => `<a href="images/galerine-${f.id}-${k}.jpg" download><span>${n}</span><small>${s}</small></a>`).join('')}
+    <hr><a href="${f.id}/index.html" download="galerine-${f.id}.html"><span>✨ Version animée</span><small>.html · Lively</small></a>
+  </div></details>`;
+}
+// un seul menu ouvert à la fois ; un clic ailleurs le ferme
+document.addEventListener('click', e => document.querySelectorAll('details.dl[open]').forEach(d => { if (!d.contains(e.target)) d.open = false; }));
+
 const grid = document.getElementById('grid');
 FONDS.forEach((f, i) => {
   const a = document.createElement('article');
   a.className = 'card'; a.dataset.tags = f.tags.join(','); a.style.animationDelay = (i * 80) + 'ms';
   a.innerHTML = `
-    <div class="thumb" style="aspect-ratio:${f.ratio}"><img src="apercus/${f.id}.jpg" alt="${f.nom}" loading="lazy"><span class="play">▶ Essayer en direct</span></div>
+    <div class="thumb" style="aspect-ratio:${f.ratio}"><img src="apercus/${f.id}${f.portrait ? '-portrait' : ''}.jpg" alt="${f.nom}" loading="lazy"><span class="play">▶ Essayer en direct</span></div>
     <div class="info">
       <h2>${f.nom}</h2>
       <p>${f.desc}</p>
       <span class="widget">${f.widget}</span>
       <div class="row">
         <button class="btn ghost" data-try>Essayer</button>
-        <a class="btn main" href="${f.id}/index.html" download="galerine-${f.id}.html">⬇ Télécharger</a>
+        ${menuHTML(f)}
       </div>
     </div>`;
-  a.addEventListener('click', e => { if (!e.target.closest('a')) openPreview(f); });
+  a.addEventListener('click', e => { if (!e.target.closest('a, details')) openPreview(f); });
   grid.append(a);
 });
 
@@ -199,7 +230,7 @@ function openPreview(f) {
   document.getElementById('dname').textContent = f.nom;
   document.getElementById('dtips').textContent = f.tips;
   document.getElementById('dfull').href = `${f.id}/index.html`;
-  const dl = document.getElementById('ddl'); dl.href = `${f.id}/index.html`; dl.setAttribute('download', `galerine-${f.id}.html`);
+  document.getElementById('ddl').innerHTML = menuHTML(f);
   dlg.showModal();
 }
 document.getElementById('close').onclick = () => dlg.close();

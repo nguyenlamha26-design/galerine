@@ -12,14 +12,15 @@ Des fonds d'écran vivants, à toucher et à personnaliser. Chacun est un seul f
 | `lampe-lave/` | remuer la lave, ajouter des bulles | suivi de l'hydratation |
 | `feu-de-camp/` | ajouter des bûches, attiser les braises, neige | respiration guidée |
 
-## Installer
+## Deux formats
 
-- **Windows** : [Lively Wallpaper](https://www.rocksdanister.com/lively/), bouton **+**, choisir le fichier `.html`. Pour écrire dans les outils, régler l'entrée du fond d'écran sur *Clavier*.
-- **Mac** : [Plash](https://sindresorhus.com/plash), ajouter l'adresse du fond d'écran.
-- **Partout** : ouvrir le fichier dans un navigateur et appuyer sur F11.
+- **Images** (`images/galerine-<nom>-<taille>.jpg`) : `hd` 1920 × 1080, `qhd` 2560 × 1440, `4k` 3840 × 2160, `telephone` 1170 × 2532. Elles s'installent sans rien d'autre : clic droit › *Définir comme arrière-plan du Bureau* (Windows), *Définir l'image du bureau* (Mac), ou *Utiliser en fond d'écran* sur le téléphone. `galerine-images.zip` contient les tailles HD, QHD et téléphone.
+- **Version animée** (`<nom>/index.html`, ou `galerine-animes.zip`) : avec [Lively Wallpaper](https://www.rocksdanister.com/lively/) sur Windows (régler l'entrée du fond d'écran sur *Clavier* pour écrire dans les outils), [Plash](https://sindresorhus.com/plash) sur Mac, ou dans un navigateur avec F11.
 
 ## Développement
 
 - Aperçu local : configuration `galerine` de `.claude/launch.json` (port 8774).
-- Après avoir modifié un fond d'écran, refaire `galerine-tout.zip` (un fichier `galerine-<nom>.html` par fond d'écran) et, au besoin, l'aperçu dans `apercus/` (capture 1600 × 1000, recadrée et réduite à 1100 px de large).
+- Mode image : `<nom>/index.html?fond&w=1920&h=1080` cache les outils et fixe la taille (la prairie accepte aussi `&ciel=10` pour l'heure du ciel). Les images sont des captures de ce mode avec Edge sans écran (`--headless=new --window-size` un peu plus grand que l'image, puis recadrage en haut à gauche).
+- Aperçus de la galerie (`apercus/`) : l'image HD réduite à 1100 px, et l'image téléphone réduite à 700 px (`-portrait`) pour les cartes en hauteur.
+- Après avoir modifié un fond d'écran, refaire ses images, ses aperçus et les deux zips.
 - En ligne : https://nguyenlamha26-design.github.io/galerine/ (dépôt `galerine`, publié depuis la branche `main`).
