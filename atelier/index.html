@@ -1,0 +1,683 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atelier · Galerine</title>
+<meta name="description" content="Crée ton fond d'écran : ta photo, un calendrier, tes tâches, un minuteur, une horloge, et des effets qui bougent. À télécharger en image ou en version animée.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
+<style>
+  :root{--ink:#2f2a33;--soft:#6f6676;--paper:#fbf7f2;--line:rgba(47,42,51,.1);--rose:#e07a9a}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font-family:"Segoe UI",system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--paper);display:grid;grid-template-columns:380px 1fr;overflow:hidden}
+  aside{height:100vh;overflow:auto;background:rgba(255,255,255,.75);border-right:1px solid var(--line);padding:22px 22px 40px}
+  aside::-webkit-scrollbar{width:8px}aside::-webkit-scrollbar-thumb{background:rgba(0,0,0,.12);border-radius:4px}
+  .brand{display:flex;align-items:baseline;gap:10px;margin-bottom:4px}
+  .brand a{font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif;font-size:30px;color:var(--ink);text-decoration:none}
+  .brand a i{background:linear-gradient(120deg,#e07a9a,#f2a679 55%,#9a8cf0);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .brand span{font-size:13px;color:var(--soft)}
+  h3{font-size:12px;text-transform:uppercase;letter-spacing:1.2px;color:var(--soft);margin:26px 0 10px;font-weight:700}
+  .seg{display:flex;background:#f1ebe6;border-radius:12px;padding:3px;gap:3px}
+  .seg button{flex:1;border:0;background:none;padding:8px 6px;border-radius:9px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
+  .seg button.on{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.08);font-weight:600}
+  .scenes{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:10px}
+  .scenes button{aspect-ratio:1;border:0;border-radius:12px;background-size:cover;background-position:center;cursor:pointer;outline:2px solid transparent;outline-offset:2px;transition:.2s}
+  .scenes button.on{outline-color:var(--rose)}
+  .upload{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px;border:1.5px dashed rgba(224,122,154,.6);border-radius:14px;background:#fff7f9;color:#b2496c;font:inherit;font-weight:600;font-size:14px;cursor:pointer}
+  .upload:hover{background:#fdeef3}
+  label.sl{display:grid;grid-template-columns:1fr auto;align-items:center;font-size:13px;margin:9px 0 2px;color:var(--ink)}
+  label.sl output{color:var(--soft);font-size:12px;font-variant-numeric:tabular-nums}
+  label.sl input{grid-column:1/-1;width:100%;accent-color:var(--rose);margin:4px 0 0}
+  .w{background:#fff;border-radius:14px;box-shadow:inset 0 0 0 1px var(--line);margin-bottom:8px;overflow:hidden}
+  .w > .top{display:flex;align-items:center;gap:10px;padding:11px 12px;cursor:pointer;user-select:none}
+  .w .name{flex:1;font-size:14px}
+  .badge{font-size:10.5px;background:#eef0ff;color:#5a55b8;border-radius:999px;padding:2px 8px;white-space:nowrap}
+  .sw{appearance:none;width:36px;height:21px;border-radius:999px;background:#ddd5cf;position:relative;cursor:pointer;transition:.2s;flex:none;margin:0}
+  .sw::after{content:"";position:absolute;left:3px;top:3px;width:15px;height:15px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+  .sw:checked{background:var(--rose)}.sw:checked::after{left:18px}
+  .w .opts{padding:0 12px 12px;display:none}
+  .w.on .opts{display:block}
+  textarea,input[type=text],input[type=date]{width:100%;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;font-size:13px;background:#fdfbf9;color:var(--ink);resize:vertical}
+  .opts .hint{font-size:11.5px;color:var(--soft);margin:4px 0 0}
+  .row2{display:flex;gap:8px;margin-top:6px}
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .chip{border:0;background:#fff;box-shadow:inset 0 0 0 1px var(--line);border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}
+  .chip.on{background:var(--ink);color:#fff;box-shadow:none}
+  .colors{display:flex;gap:8px;align-items:center;margin-top:10px}
+  .colors button{width:26px;height:26px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);cursor:pointer}
+  .colors input{width:30px;height:30px;border:0;padding:0;background:none;cursor:pointer}
+  .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:14px;padding:13px;font:inherit;font-weight:600;font-size:14.5px;cursor:pointer;margin-top:8px;transition:transform .2s}
+  .btn:active{transform:scale(.98)}
+  .btn.main{background:var(--ink);color:#fff;box-shadow:0 10px 22px rgba(47,42,51,.2)}
+  .btn.alt{background:linear-gradient(120deg,#f6b3c7,#f6c4a2);color:#4a1f2e}
+  .btn.ghost{background:#fff;box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);font-weight:500;font-size:13px;padding:10px}
+  .note{font-size:12px;color:var(--soft);line-height:1.5;margin:8px 2px 0}
+  main{position:relative;height:100vh;display:flex;align-items:center;justify-content:center;padding:34px;overflow:hidden;
+    background:radial-gradient(circle at 20% 10%,#ffe3ec,transparent 45%),radial-gradient(circle at 90% 90%,#e3e6ff,transparent 45%),#f4efe9}
+  .stagewrap{position:relative;box-shadow:0 30px 80px rgba(40,25,50,.28);border-radius:18px;overflow:hidden;background:#000}
+  .stagewrap.tel{border-radius:38px;border:10px solid #1d1a20}
+  #stage{display:block;cursor:default;touch-action:none}
+  .tip{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.88);backdrop-filter:blur(8px);border-radius:999px;padding:8px 16px;font-size:12.5px;color:var(--soft);box-shadow:0 4px 14px rgba(0,0,0,.08);white-space:nowrap}
+  .toast{position:fixed;bottom:22px;left:calc(50% + 190px);transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:11px 18px;border-radius:999px;font-size:13.5px;opacity:0;transition:.35s;pointer-events:none;z-index:9}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  @media (max-width:860px){
+    body{grid-template-columns:1fr;grid-template-rows:56vh auto;overflow:auto}
+    main{grid-row:1;height:56vh;padding:16px}
+    aside{grid-row:2;height:auto;border-right:0}
+    .toast{left:50%}
+  }
+</style>
+</head>
+<body>
+<aside>
+  <div class="brand"><a href="../">Gale<i>rine</i></a><span>· Atelier</span></div>
+  <p class="note" style="margin:0">Compose ton fond d'écran, glisse les éléments sur l'aperçu, puis télécharge-le.</p>
+
+  <h3>1 · Format</h3>
+  <div class="seg" id="format"><button data-v="ordi">🖥 Ordinateur</button><button data-v="tel">📱 Téléphone</button></div>
+  <div class="seg" id="res" style="margin-top:7px"><button data-v="hd">1920 × 1080</button><button data-v="qhd">2560 × 1440</button><button data-v="4k">4K</button></div>
+
+  <h3>2 · Fond</h3>
+  <button class="upload" id="pick">📷 Choisir ma photo</button>
+  <input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden>
+  <div class="scenes" id="scenes"></div>
+  <label class="sl">Zoom <output id="o-zoom"></output><input type="range" id="zoom" min="1" max="2.5" step=".01"></label>
+  <label class="sl">Cadrage horizontal <output id="o-px"></output><input type="range" id="px" min="0" max="1" step=".01"></label>
+  <label class="sl">Cadrage vertical <output id="o-py"></output><input type="range" id="py" min="0" max="1" step=".01"></label>
+  <label class="sl">Luminosité <output id="o-bright"></output><input type="range" id="bright" min=".4" max="1.4" step=".01"></label>
+  <label class="sl">Couleurs <output id="o-sat"></output><input type="range" id="sat" min="0" max="1.6" step=".01"></label>
+  <label class="sl">Flou <output id="o-blur"></output><input type="range" id="blur" min="0" max="24" step=".5"></label>
+  <label class="sl">Voile sombre (lisibilité) <output id="o-veil"></output><input type="range" id="veil" min="0" max=".6" step=".01"></label>
+
+  <h3>3 · Éléments</h3>
+  <div id="widgets"></div>
+  <button class="btn ghost" id="auto">✨ Ranger automatiquement</button>
+
+  <h3>4 · Style des cadres</h3>
+  <div class="seg" id="style"><button data-v="sombre">Verre sombre</button><button data-v="clair">Verre clair</button><button data-v="nu">Sans cadre</button></div>
+  <div class="colors" id="colors"></div>
+
+  <h3>5 · Ce qui bouge <span class="badge" style="text-transform:none;letter-spacing:0">version animée</span></h3>
+  <div class="chips" id="effects"></div>
+  <label class="sl">Intensité <output id="o-intensity"></output><input type="range" id="intensity" min=".3" max="2" step=".05"></label>
+  <div class="seg" id="motion" style="margin-top:10px"><button data-v="aucun">Photo fixe</button><button data-v="zoom">Zoom lent</button><button data-v="souris">Suit la souris</button></div>
+
+  <h3>6 · Télécharger</h3>
+  <button class="btn main" id="dl-img">🖼 Télécharger l'image</button>
+  <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin:8px 2px 0"><input type="checkbox" id="keepFx"> Garder les effets sur l'image (figés)</label>
+  <p class="note" id="img-note"></p>
+  <button class="btn alt" id="dl-html">✨ Télécharger la version animée</button>
+  <p class="note">La version animée s'ouvre dans un navigateur ou avec Lively Wallpaper (Windows) et Plash (Mac) : l'heure avance, les tâches se cochent d'un clic et le minuteur démarre en cliquant dessus.</p>
+  <button class="btn ghost" id="reset" style="margin-top:18px">Recommencer à zéro</button>
+</aside>
+
+<main>
+  <div class="stagewrap" id="wrap"><canvas id="stage"></canvas></div>
+  <div class="tip">Glisse un élément pour le déplacer · molette dessus pour changer sa taille</div>
+</main>
+<div class="toast" id="toast"></div>
+
+<!-- Moteur de rendu partagé : aperçu de l'atelier, image exportée et version animée -->
+<script id="moteur">
+const GR = (() => {
+  const TAU = Math.PI * 2;
+  const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+  const JOURS = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
+  const JOURS_LONG = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+  const LIVE = { horloge: 1, minuteur: 1, rebours: 1 };
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  const SANS = '"Segoe UI",system-ui,-apple-system,sans-serif', SERIF = '"Iowan Old Style","Palatino Linotype",Georgia,serif';
+
+  function loadImage(src) {
+    return new Promise((ok, ko) => { if (!src) return ok(null); const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = src; });
+  }
+
+  // fond : photo recadrée et retouchée + version floue pour l'effet verre
+  function makeBg(cfg, img, W, H) {
+    const p = cfg.photo;
+    const a = document.createElement('canvas'); a.width = W; a.height = H; const c = a.getContext('2d');
+    if (img) {
+      const s = Math.max(W / img.width, H / img.height) * p.zoom * (p.blur ? 1.04 : 1);
+      const dw = img.width * s, dh = img.height * s;
+      c.filter = `brightness(${p.bright}) saturate(${p.sat})` + (p.blur ? ` blur(${p.blur * W / 1920}px)` : '');
+      c.drawImage(img, (W - dw) * p.px, (H - dh) * p.py, dw, dh);
+      c.filter = 'none';
+    } else {
+      const g = c.createLinearGradient(0, 0, W * .45, H);
+      const cols = p.grad || ['#ffd9e4', '#f6b38e', '#9a8cf0'];
+      cols.forEach((col, i) => g.addColorStop(i / (cols.length - 1), col));
+      c.fillStyle = g; c.fillRect(0, 0, W, H);
+    }
+    if (p.veil > 0) { c.fillStyle = `rgba(0,0,0,${p.veil})`; c.fillRect(0, 0, W, H); }
+    const b = document.createElement('canvas'); b.width = W; b.height = H; const bc = b.getContext('2d');
+    const r = Math.round(Math.max(W, H) / 70), pad = r * 3;
+    bc.filter = `blur(${r}px)`; bc.drawImage(a, -pad, -pad, W + pad * 2, H + pad * 2); bc.filter = 'none';
+    return { sharp: a, blur: b };
+  }
+
+  function theme(cfg) {
+    if (cfg.style === 'clair') return { ink: '#2a2430', soft: 'rgba(42,36,48,.6)', faint: 'rgba(42,36,48,.15)', fill: 'rgba(255,255,255,0.5)', line: 'rgba(255,255,255,0.8)', glass: true };
+    if (cfg.style === 'nu') return { ink: '#ffffff', soft: 'rgba(255,255,255,.82)', faint: 'rgba(255,255,255,.3)', glass: false, shadow: true };
+    return { ink: '#ffffff', soft: 'rgba(255,255,255,.72)', faint: 'rgba(255,255,255,.22)', fill: 'rgba(14,12,22,0.32)', line: 'rgba(255,255,255,0.26)', glass: true };
+  }
+  function bgDraw(c, S, src) {
+    const { s, dx, dy } = S.tf || { s: 1, dx: 0, dy: 0 };
+    c.save(); c.translate(S.W / 2 + dx, S.H / 2 + dy); c.scale(s, s); c.drawImage(src, -S.W / 2, -S.H / 2, S.W, S.H); c.restore();
+  }
+  function panel(c, S, x, y, w, h, u, T) {
+    if (!T.glass) return;
+    const r = 28 * u;
+    c.save(); c.shadowColor = 'rgba(0,0,0,0.22)'; c.shadowBlur = 40 * u; c.shadowOffsetY = 12 * u;
+    c.fillStyle = 'rgba(0,0,0,0.12)'; c.beginPath(); c.roundRect(x, y, w, h, r); c.fill(); c.restore();
+    c.save(); c.beginPath(); c.roundRect(x, y, w, h, r); c.clip();
+    bgDraw(c, S, S.bg.blur);
+    c.fillStyle = T.fill; c.fillRect(x, y, w, h); c.restore();
+    c.beginPath(); c.roundRect(x + .5, y + .5, w - 1, h - 1, r); c.strokeStyle = T.line; c.lineWidth = Math.max(1, 1.5 * u); c.stroke();
+  }
+  function txt(c, s, x, y, size, T, o = {}) {
+    c.font = `${o.italic ? 'italic ' : ''}${o.weight || 400} ${size}px ${o.serif ? SERIF : SANS}`;
+    c.fillStyle = o.color || T.ink; c.textAlign = o.align || 'left'; c.textBaseline = o.base || 'alphabetic';
+    if (T.shadow) { c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = size * .3; c.shadowOffsetY = size * .04; }
+    c.fillText(s, x, y);
+    c.shadowColor = 'transparent'; c.shadowBlur = 0; c.shadowOffsetY = 0;
+  }
+  function fit(c, s, max) { if (c.measureText(s).width <= max) return s; while (s.length > 1 && c.measureText(s + '…').width > max) s = s.slice(0, -1); return s + '…'; }
+  function wrap(c, s, max) {
+    const out = [];
+    for (const para of String(s).split('\n')) {
+      let line = '';
+      for (const word of para.split(' ')) { const t = line ? line + ' ' + word : word; if (c.measureText(t).width > max && line) { out.push(line); line = word; } else line = t; }
+      out.push(line);
+    }
+    return out;
+  }
+  function timerRem(S, w) {
+    const t = S.timers[w.type] || (S.timers[w.type] = { running: false, remaining: w.dur * 60, dur: w.dur * 60 });
+    if (t.dur !== w.dur * 60 && !t.running) { t.dur = t.remaining = w.dur * 60; }
+    if (t.running) { const r = (t.endAt - Date.now()) / 1000; if (r <= 0) { t.running = false; t.remaining = t.dur; return t.dur; } return r; }
+    return t.remaining;
+  }
+  function toggleTimer(S) {
+    const t = S.timers.minuteur; if (!t) return;
+    if (t.running) { t.remaining = Math.max(0, (t.endAt - Date.now()) / 1000); t.running = false; }
+    else { t.endAt = Date.now() + t.remaining * 1000; t.running = true; }
+  }
+
+  // ---------- éléments ----------
+  const WID = {
+    horloge(c, S, w, u, T, now) {
+      let hh = now.getHours(), suf = '';
+      if (w.h24 === false) { suf = hh < 12 ? ' am' : ' pm'; hh = hh % 12 || 12; }
+      const time = (w.h24 === false ? String(hh) : String(hh).padStart(2, '0')) + ':' + String(now.getMinutes()).padStart(2, '0');
+      const ds = cap(`${JOURS_LONG[now.getDay()]} ${now.getDate()} ${MOIS[now.getMonth()]}`);
+      const bw = 470 * u, bh = 220 * u;
+      return { bw, bh, draw(x, y) {
+        txt(c, time, x + bw / 2, y + 140 * u, 132 * u, T, { weight: 200, align: 'center' });
+        if (suf) { c.font = `200 ${132 * u}px ${SANS}`; const tw = c.measureText(time).width; txt(c, suf, x + bw / 2 + tw / 2 + 6 * u, y + 140 * u, 30 * u, T, { color: T.soft }); }
+        txt(c, ds, x + bw / 2, y + 188 * u, 30 * u, T, { align: 'center', color: T.soft });
+      } };
+    },
+    calendrier(c, S, w, u, T, now) {
+      const cell = 56 * u, pad = 30 * u, yr = now.getFullYear(), mo = now.getMonth();
+      const first = new Date(yr, mo, 1).getDay(), days = new Date(yr, mo + 1, 0).getDate(), rows = Math.ceil((first + days) / 7);
+      const bw = 7 * cell + pad * 2, bh = pad + 92 * u + rows * cell + pad * .5;
+      return { bw, bh, draw(x, y) {
+        txt(c, cap(MOIS[mo]) + ' ' + yr, x + pad + 8 * u, y + pad + 32 * u, 32 * u, T, { weight: 600, serif: true });
+        JOURS.forEach((j, i) => txt(c, j, x + pad + i * cell + cell / 2, y + pad + 78 * u, 18 * u, T, { align: 'center', color: T.soft, weight: 600 }));
+        for (let d = 1; d <= days; d++) {
+          const idx = first + d - 1, col = idx % 7, row = Math.floor(idx / 7);
+          const cx = x + pad + col * cell + cell / 2, cy = y + pad + 92 * u + row * cell + cell / 2;
+          const today = d === now.getDate();
+          if (today) { c.fillStyle = S.cfg.accent; c.beginPath(); c.arc(cx, cy, cell * .4, 0, TAU); c.fill(); }
+          txt(c, String(d), cx, cy + 1 * u, 22 * u, T, { align: 'center', base: 'middle', weight: today ? 700 : 400, color: today ? '#fff' : (col === 0 || col === 6) ? T.soft : T.ink });
+        }
+      } };
+    },
+    taches(c, S, w, u, T) {
+      const items = w.items || [], pad = 30 * u, rowH = 52 * u, bw = 500 * u;
+      const n = Math.max(1, items.length), bh = pad + 52 * u + n * rowH + pad * .5;
+      return { bw, bh, draw(x, y) {
+        const hits = [];
+        txt(c, w.title || 'Mes tâches', x + pad, y + pad + 26 * u, 30 * u, T, { weight: 600, serif: true });
+        if (items.length) txt(c, `${items.filter(i => i.done).length}/${items.length}`, x + bw - pad, y + pad + 24 * u, 20 * u, T, { align: 'right', color: T.soft });
+        else txt(c, 'Ajoute tes tâches dans l\'atelier', x + pad, y + pad + 52 * u + rowH / 2, 21 * u, T, { color: T.soft, base: 'middle', italic: true });
+        items.forEach((it, i) => {
+          const cy = y + pad + 52 * u + i * rowH + rowH / 2, cx = x + pad + 15 * u, r = 13 * u;
+          c.lineWidth = 2.2 * u; c.strokeStyle = it.done ? S.cfg.accent : T.soft;
+          c.beginPath(); c.arc(cx, cy, r, 0, TAU);
+          if (it.done) { c.fillStyle = S.cfg.accent; c.fill(); c.strokeStyle = '#fff'; c.beginPath(); c.moveTo(cx - 6 * u, cy); c.lineTo(cx - 1.5 * u, cy + 5 * u); c.lineTo(cx + 6.5 * u, cy - 5 * u); c.stroke(); }
+          else c.stroke();
+          c.font = `400 ${23 * u}px ${SANS}`;
+          const s = fit(c, it.t, bw - pad * 2 - 46 * u);
+          txt(c, s, x + pad + 44 * u, cy + 1 * u, 23 * u, T, { base: 'middle', color: it.done ? T.soft : T.ink });
+          if (it.done) { const tw = c.measureText(s).width; c.strokeStyle = T.soft; c.lineWidth = 1.5 * u; c.beginPath(); c.moveTo(x + pad + 44 * u, cy + 1 * u); c.lineTo(x + pad + 44 * u + tw, cy + 1 * u); c.stroke(); }
+          hits.push({ type: 'task', i, x, y: cy - rowH / 2, w: bw, h: rowH });
+        });
+        return hits;
+      } };
+    },
+    minuteur(c, S, w, u, T) {
+      const bw = 350 * u, bh = 236 * u, pad = 30 * u;
+      const rem = timerRem(S, w), t = S.timers.minuteur, m = Math.floor(Math.ceil(rem) / 60), s = Math.ceil(rem) % 60;
+      return { bw, bh, draw(x, y) {
+        txt(c, w.label || 'Concentration', x + bw / 2, y + pad + 18 * u, 22 * u, T, { align: 'center', color: T.soft, weight: 600 });
+        txt(c, `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`, x + bw / 2, y + 140 * u, 92 * u, T, { align: 'center', weight: 200 });
+        const bx = x + pad, by = y + 166 * u, bwid = bw - pad * 2;
+        c.fillStyle = T.faint; c.beginPath(); c.roundRect(bx, by, bwid, 6 * u, 3 * u); c.fill();
+        c.fillStyle = S.cfg.accent; c.beginPath(); c.roundRect(bx, by, Math.max(6 * u, bwid * (1 - rem / t.dur)), 6 * u, 3 * u); c.fill();
+        txt(c, t.running ? '❚❚  en cours · clic pour pause' : '▶  clic pour démarrer', x + bw / 2, y + 208 * u, 18 * u, T, { align: 'center', color: T.soft });
+        return [{ type: 'timer', x, y, w: bw, h: bh }];
+      } };
+    },
+    citation(c, S, w, u, T) {
+      const pad = 34 * u, bw = 620 * u, size = 32 * u, lh = 45 * u;
+      c.font = `italic 400 ${size}px ${SERIF}`;
+      const lines = wrap(c, w.text || '', bw - pad * 2);
+      const bh = pad + lines.length * lh + (w.author ? 44 * u : 0) + pad * .6;
+      return { bw, bh, draw(x, y) {
+        lines.forEach((l, i) => txt(c, l, x + bw / 2, y + pad + size + i * lh - 4 * u, size, T, { italic: true, serif: true, align: 'center' }));
+        if (w.author) txt(c, '— ' + w.author, x + bw / 2, y + pad + lines.length * lh + 30 * u, 20 * u, T, { align: 'center', color: T.soft });
+      } };
+    },
+    rebours(c, S, w, u, T, now) {
+      const bw = 380 * u, bh = 210 * u, pad = 30 * u;
+      const t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const target = w.date ? new Date(w.date + 'T00:00') : t0;
+      const d = Math.round((target - t0) / 864e5);
+      return { bw, bh, draw(x, y) {
+        txt(c, w.title || 'Le grand jour', x + bw / 2, y + pad + 20 * u, 24 * u, T, { align: 'center', color: T.soft, weight: 600 });
+        if (d > 0) {
+          txt(c, String(d), x + bw / 2, y + 140 * u, 100 * u, T, { align: 'center', weight: 200 });
+          txt(c, d > 1 ? 'jours' : 'jour', x + bw / 2, y + 182 * u, 26 * u, T, { align: 'center', color: T.soft });
+        } else txt(c, d === 0 ? 'C\'est aujourd\'hui ! 🎉' : 'C\'est passé ✨', x + bw / 2, y + 128 * u, 36 * u, T, { align: 'center', weight: 600 });
+      } };
+    },
+  };
+
+  // ---------- effets ----------
+  const PETAL = ['#ffe3ea', '#f7a9c1', '#ffd5e1', '#ec8fae'], LEAF = ['#c0392b', '#d35400', '#e67e22', '#e8a317', '#a93226'];
+  const FX = {
+    petales: { n: 45, make: (W, H, u) => ({ x: rand(-W * .2, W), y: rand(-H * .1, H), s: rand(7, 13) * u, rot: rand(0, TAU), vr: rand(-1.4, 1.4), f: rand(0, TAU), vx: rand(20, 50) * u, vy: rand(35, 70) * u, c: PETAL[Math.random() * 4 | 0] }) },
+    feuilles: { n: 20, make: (W, H, u) => ({ x: rand(-W * .2, W), y: rand(-H * .1, H), s: rand(12, 20) * u, rot: rand(0, TAU), vr: rand(-1, 1), f: rand(0, TAU), vx: rand(10, 40) * u, vy: rand(40, 75) * u, c: LEAF[Math.random() * 5 | 0] }) },
+    neige: { n: 150, make: (W, H, u) => ({ x: rand(0, W), y: rand(-H * .1, H), s: rand(1.5, 4.5) * u, vy: rand(30, 80) * u, f: rand(0, TAU) }) },
+    pluie: { n: 170, make: (W, H, u) => ({ x: rand(-W * .1, W * 1.1), y: rand(-H * .1, H), s: rand(18, 42) * u, vy: rand(900, 1300) * u, vx: rand(80, 140) * u }) },
+    lucioles: { n: 34, make: (W, H, u) => ({ x: rand(0, W), y: rand(0, H), s: rand(10, 22) * u, f: rand(0, TAU), sp: rand(.3, .9) }) },
+    bulles: { n: 26, make: (W, H, u) => ({ x: rand(0, W), y: rand(0, H * 1.3), s: rand(6, 26) * u, vy: -rand(25, 60) * u, f: rand(0, TAU) }) },
+    etoiles: { n: 90, make: (W, H, u) => ({ x: rand(0, W), y: rand(0, H * .65), s: rand(.8, 2.4) * u, f: rand(0, TAU), sp: rand(.8, 2.5) }) },
+  };
+  function makeFx(cfg, W, H) {
+    const u = Math.min(W, H) / 1080, area = (W * H) / (u * u * 1920 * 1080);
+    return (cfg.effects || []).filter(t => FX[t]).map(t => [t, Array.from({ length: Math.round(FX[t].n * (cfg.intensity || 1) * area) }, () => FX[t].make(W, H, u))]);
+  }
+  function stepFx(S, dt) {
+    const { W, H } = S, u = Math.min(W, H) / 1080; S.t = (S.t || 0) + dt;
+    for (const [type, arr] of S.parts || []) for (const p of arr) {
+      if (type === 'petales' || type === 'feuilles') { p.f += dt * 2.4; p.rot += p.vr * dt; p.x += (p.vx + Math.sin(S.t * .9 + p.f) * 18 * u) * dt; p.y += p.vy * dt; }
+      else if (type === 'neige') { p.y += p.vy * dt; p.x += Math.sin(S.t * .8 + p.f) * 16 * u * dt; }
+      else if (type === 'pluie') { p.y += p.vy * dt; p.x += p.vx * dt; }
+      else if (type === 'lucioles') { p.f += dt * p.sp; p.x += Math.cos(p.f * 1.3) * 18 * u * dt; p.y += Math.sin(p.f) * 13 * u * dt; if (p.x < 0) p.x = W; if (p.x > W) p.x = 0; if (p.y < 0) p.y = H; if (p.y > H) p.y = 0; }
+      else if (type === 'bulles') { p.y += p.vy * dt; p.x += Math.sin(S.t + p.f) * 12 * u * dt; if (p.y < -40 * u) { p.y = H + 40 * u; p.x = rand(0, W); } }
+      else if (type === 'etoiles') p.f += dt * p.sp;
+      if (p.y > H + 60 * u) { p.y = -60 * u; p.x = rand(-W * .1, W); }
+      if (p.x > W + 80 * u) p.x = -60 * u;
+    }
+  }
+  function petalPath(c, s) { c.beginPath(); c.moveTo(0, -.7 * s); c.lineTo(.24 * s, -s); c.bezierCurveTo(.95 * s, -.6 * s, .6 * s, .65 * s, 0, s); c.bezierCurveTo(-.6 * s, .65 * s, -.95 * s, -.6 * s, -.24 * s, -s); c.closePath(); }
+  function leafPath(c, s) { const t = [1, .42, .88, .4, .62, .3, .62, .4, .88, .42]; c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * TAU / 10; c[i ? 'lineTo' : 'moveTo'](Math.cos(a) * s * t[i], Math.sin(a) * s * t[i]); } c.closePath(); }
+  function drawFx(c, S) {
+    const u = Math.min(S.W, S.H) / 1080;
+    for (const [type, arr] of S.parts || []) {
+      if (type === 'pluie') { c.strokeStyle = 'rgba(225,235,255,0.35)'; c.lineWidth = 1.3 * u; c.beginPath(); for (const p of arr) { c.moveTo(p.x, p.y); c.lineTo(p.x - p.s * .12, p.y - p.s); } c.stroke(); continue; }
+      if (type === 'neige') { c.fillStyle = 'rgba(255,255,255,0.88)'; c.beginPath(); for (const p of arr) { c.moveTo(p.x + p.s, p.y); c.arc(p.x, p.y, p.s, 0, TAU); } c.fill(); continue; }
+      for (const p of arr) {
+        if (type === 'petales' || type === 'feuilles') {
+          c.save(); c.translate(p.x, p.y); c.rotate(p.rot); c.scale(.35 + .65 * Math.abs(Math.cos(p.f)), 1);
+          if (type === 'petales') { petalPath(c, p.s); c.fillStyle = p.c; c.fill(); } else { leafPath(c, p.s); c.fillStyle = p.c; c.fill(); }
+          c.restore();
+        } else if (type === 'lucioles') {
+          const a = .35 + .4 * Math.sin(p.f * 3); if (a <= 0) continue;
+          const g = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.s); g.addColorStop(0, `rgba(255,240,150,${a})`); g.addColorStop(1, 'rgba(255,240,150,0)');
+          c.fillStyle = g; c.fillRect(p.x - p.s, p.y - p.s, p.s * 2, p.s * 2);
+        } else if (type === 'bulles') {
+          c.fillStyle = 'rgba(255,255,255,0.08)'; c.strokeStyle = 'rgba(255,255,255,0.55)'; c.lineWidth = 1.4 * u;
+          c.beginPath(); c.arc(p.x, p.y, p.s, 0, TAU); c.fill(); c.stroke();
+          c.fillStyle = 'rgba(255,255,255,0.7)'; c.beginPath(); c.arc(p.x - p.s * .35, p.y - p.s * .4, p.s * .18, 0, TAU); c.fill();
+        } else if (type === 'etoiles') {
+          const a = .35 + .65 * (.5 + .5 * Math.sin(p.f));
+          c.fillStyle = `rgba(255,255,255,${a})`; c.beginPath(); c.arc(p.x, p.y, p.s, 0, TAU); c.fill();
+          if (p.s > 1.8 * u) { c.strokeStyle = `rgba(255,255,255,${a * .4})`; c.lineWidth = .8 * u; c.beginPath(); c.moveTo(p.x - p.s * 4, p.y); c.lineTo(p.x + p.s * 4, p.y); c.moveTo(p.x, p.y - p.s * 4); c.lineTo(p.x, p.y + p.s * 4); c.stroke(); }
+        }
+      }
+    }
+  }
+  function motionTf(S, t) {
+    const m = S.cfg.motion;
+    if (m === 'zoom') { const k = .5 - .5 * Math.cos(t * TAU / 40); return { s: 1 + .07 * k, dx: -S.W * .015 * k, dy: -S.H * .01 * k }; }
+    if (m === 'souris') {
+      const mx = (S.mouse ? S.mouse.x : .5) - .5, my = (S.mouse ? S.mouse.y : .5) - .5;
+      S.mx = (S.mx || 0) + (mx - (S.mx || 0)) * .05; S.my = (S.my || 0) + (my - (S.my || 0)) * .05;
+      return { s: 1.06, dx: -S.mx * S.W * .04, dy: -S.my * S.H * .04 };
+    }
+    return { s: 1, dx: 0, dy: 0 };
+  }
+
+  // ---------- rendu complet ----------
+  // live : effets animés et éléments qui changent ; forImage : on retire les éléments qui ne vivent qu'en version animée
+  function render(c, S, t, now, live, forImage) {
+    const T = theme(S.cfg), u0 = Math.min(S.W, S.H) / 1080;
+    S.timers = S.timers || {};
+    S.tf = live ? motionTf(S, t) : { s: 1, dx: 0, dy: 0 };
+    c.clearRect(0, 0, S.W, S.H);
+    bgDraw(c, S, S.bg.sharp);
+    drawFx(c, S);
+    const hits = []; S.boxes = [];
+    for (const w of S.cfg.widgets) {
+      if (!w.on || !WID[w.type] || (forImage && LIVE[w.type])) continue;
+      const u = u0 * w.scale, m = WID[w.type](c, S, w, u, T, now);
+      const x = clamp(w.x * S.W - m.bw / 2, 0, Math.max(0, S.W - m.bw)), y = clamp(w.y * S.H - m.bh / 2, 0, Math.max(0, S.H - m.bh));
+      panel(c, S, x, y, m.bw, m.bh, u, T);
+      const h = m.draw(x, y); if (h) hits.push(...h);
+      S.boxes.push({ w, x, y, bw: m.bw, bh: m.bh });
+    }
+    return hits;
+  }
+  return { loadImage, makeBg, makeFx, stepFx, render, toggleTimer, LIVE };
+})();
+</script>
+
+<!-- Lecteur de la version animée (copié tel quel dans le fichier téléchargé) -->
+<script>
+function lecteur() {
+  const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+  const KEY = 'galerine-atelier-' + CONFIG.uid;
+  const tw = CONFIG.widgets.find(w => w.type === 'taches');
+  try { const saved = JSON.parse(localStorage.getItem(KEY)) || {}; if (tw && saved.done) tw.items.forEach((it, i) => { it.done = !!saved.done[i]; }); } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ done: tw ? tw.items.map(i => i.done) : [] })); } catch (e) {} };
+  const S = { cfg: CONFIG, mouse: { x: .5, y: .5 } };
+  let img = null, hits = [], DPR = 1, last = performance.now(); const t0 = last;
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    S.W = cv.width = Math.round(innerWidth * DPR); S.H = cv.height = Math.round(innerHeight * DPR);
+    S.bg = GR.makeBg(CONFIG, img, S.W, S.H); S.parts = GR.makeFx(CONFIG, S.W, S.H);
+  }
+  function loop(now) {
+    requestAnimationFrame(loop);
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    if (!S.bg) return;
+    GR.stepFx(S, dt); hits = GR.render(ctx, S, (now - t0) / 1000, new Date(), true, false);
+  }
+  addEventListener('pointermove', e => { S.mouse = { x: e.clientX / innerWidth, y: e.clientY / innerHeight }; const x = e.clientX * DPR, y = e.clientY * DPR; cv.style.cursor = hits.some(h => x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) ? 'pointer' : 'default'; });
+  addEventListener('click', e => {
+    const x = e.clientX * DPR, y = e.clientY * DPR;
+    const h = hits.find(h => x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h); if (!h) return;
+    if (h.type === 'task') { tw.items[h.i].done = !tw.items[h.i].done; save(); }
+    if (h.type === 'timer') GR.toggleTimer(S);
+  });
+  GR.loadImage(CONFIG.photoData).then(i => { img = i; resize(); addEventListener('resize', resize); requestAnimationFrame(loop); });
+}
+</script>
+
+<!-- Atelier -->
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const SCENES = ['jardin-zen', 'etang-koi', 'ciel-etoile', 'lampe-lave', 'fenetre-pluie', 'feu-de-camp', 'prairie'];
+const GRADS = [['#ffd9e4', '#f6b38e', '#9a8cf0'], ['#a1c4fd', '#c2e9fb', '#e6f7f4'], ['#0f2027', '#203a43', '#2c5364'], ['#fbe3c4', '#f2a679', '#8e5b8a']];
+const ACCENTS = ['#ff8a65', '#e07a9a', '#9a8cf0', '#4fb3a4', '#f2b544', '#5b8def'];
+const RES = { hd: [1920, 1080], qhd: [2560, 1440], '4k': [3840, 2160], tel: [1170, 2532] };
+const NAMES = { horloge: 'Horloge et date', calendrier: 'Calendrier du mois', taches: 'Liste de tâches', minuteur: 'Minuteur', citation: 'Citation ou mot doux', rebours: 'Compte à rebours' };
+const LAYOUT = {
+  ordi: { horloge: [.82, .17, 1], calendrier: [.84, .6, .9], taches: [.17, .3, 1], minuteur: [.15, .76, .9], citation: [.5, .88, .9], rebours: [.5, .14, .9] },
+  tel: { horloge: [.5, .12, 1.25], rebours: [.5, .29, 1.15], calendrier: [.5, .47, 1.2], taches: [.5, .67, 1.2], minuteur: [.5, .83, 1.15], citation: [.5, .93, 1.1] },
+};
+const plus30 = () => { const d = new Date(); d.setDate(d.getDate() + 30); return d.toISOString().slice(0, 10); };
+const DEFAULT = () => ({
+  format: 'ordi', res: 'hd', bgKind: 'scene', scene: 'jardin-zen', grad: 0,
+  photo: { zoom: 1, px: .5, py: .5, bright: 1, sat: 1, blur: 0, veil: .1 },
+  style: 'sombre', accent: '#ff8a65', effects: ['petales'], intensity: 1, motion: 'zoom', keepFx: false,
+  widgets: [
+    { type: 'horloge', on: true, h24: true },
+    { type: 'calendrier', on: true },
+    { type: 'taches', on: true, title: 'Mes tâches', items: [{ t: 'Boire un grand verre d\'eau', done: false }, { t: 'Ma tâche la plus importante', done: false }, { t: 'Marcher 20 minutes', done: false }] },
+    { type: 'minuteur', on: false, dur: 25, label: 'Concentration' },
+    { type: 'citation', on: false, text: 'Petit à petit, l\'oiseau fait son nid.', author: '' },
+    { type: 'rebours', on: false, title: 'Vacances', date: plus30() },
+  ],
+});
+function autoLayout(cfg) { const L = LAYOUT[cfg.format]; for (const w of cfg.widgets) { const [x, y, s] = L[w.type]; w.x = x; w.y = y; w.scale = s; } }
+
+const KEY = 'galerine-atelier-v1', PKEY = 'galerine-atelier-photo';
+let cfg;
+try { cfg = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+if (!cfg || !cfg.widgets) { cfg = DEFAULT(); autoLayout(cfg); }
+let photoURL = null;
+try { photoURL = localStorage.getItem(PKEY); } catch (e) {}
+if (cfg.bgKind === 'photo' && !photoURL) cfg.bgKind = 'scene';
+let saveT;
+const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {} }, 300); };
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2600); }
+
+const dims = () => cfg.format === 'tel' ? RES.tel : RES[cfg.res];
+function bgSrc(full) {
+  if (cfg.bgKind === 'photo') return photoURL;
+  if (cfg.bgKind === 'scene') return `../images/galerine-${cfg.scene}-${cfg.format === 'tel' ? 'telephone' : (full ? cfg.res : 'hd')}.jpg`;
+  return null;
+}
+
+/* ---------- aperçu ---------- */
+const cv = $('stage'), ctx = cv.getContext('2d'), wrapEl = $('wrap');
+const S = { cfg, mouse: { x: .5, y: .5 } };
+let img = null, imgSrc = null, last = performance.now(), T0 = last, dirty = true;
+function cfgForRender() { const c = Object.assign({}, cfg); c.photo = Object.assign({}, cfg.photo, { grad: cfg.bgKind === 'grad' ? GRADS[cfg.grad] : undefined }); return c; }
+async function ensureImg() {
+  const src = bgSrc(false);
+  if (src === imgSrc) return;
+  imgSrc = src;
+  try { img = await GR.loadImage(src); } catch (e) { img = null; }
+  dirty = true;
+}
+function layoutStage() {
+  const [tw, th] = dims(), main = wrapEl.parentElement.getBoundingClientRect();
+  const maxW = main.width - 68, maxH = main.height - 110;
+  const k = Math.min(maxW / tw, maxH / th);
+  const cw = Math.floor(tw * k), ch = Math.floor(th * k), dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cv.style.width = cw + 'px'; cv.style.height = ch + 'px';
+  cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr);
+  wrapEl.classList.toggle('tel', cfg.format === 'tel');
+  dirty = true;
+}
+function rebuild() {
+  S.cfg = cfgForRender(); S.W = cv.width; S.H = cv.height;
+  S.bg = GR.makeBg(S.cfg, img, S.W, S.H); S.parts = GR.makeFx(S.cfg, S.W, S.H);
+  dirty = false;
+}
+function loop(now) {
+  requestAnimationFrame(loop);
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (dirty) rebuild();
+  S.cfg.widgets = cfg.widgets; S.cfg.style = cfg.style; S.cfg.accent = cfg.accent; S.cfg.motion = cfg.motion;
+  GR.stepFx(S, dt);
+  GR.render(ctx, S, (now - T0) / 1000, new Date(), true, false);
+  if (drag) { const b = S.boxes.find(b => b.w === drag.w); if (b) { ctx.save(); ctx.setLineDash([8, 6]); ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 2; ctx.strokeRect(b.x - 4, b.y - 4, b.bw + 8, b.bh + 8); ctx.restore(); } }
+}
+const changed = () => { dirty = true; save(); };
+
+/* glisser les éléments */
+let drag = null;
+const toCanvas = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * cv.width / r.width, y: (e.clientY - r.top) * cv.height / r.height }; };
+const boxAt = p => [...(S.boxes || [])].reverse().find(b => p.x >= b.x && p.x <= b.x + b.bw && p.y >= b.y && p.y <= b.y + b.bh);
+cv.addEventListener('pointerdown', e => {
+  const p = toCanvas(e), b = boxAt(p); if (!b) return;
+  drag = { w: b.w, ox: p.x - (b.x + b.bw / 2), oy: p.y - (b.y + b.bh / 2) };
+  cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing';
+});
+cv.addEventListener('pointermove', e => {
+  const p = toCanvas(e); S.mouse = { x: p.x / cv.width, y: p.y / cv.height };
+  if (drag) { drag.w.x = Math.min(1, Math.max(0, (p.x - drag.ox) / cv.width)); drag.w.y = Math.min(1, Math.max(0, (p.y - drag.oy) / cv.height)); return; }
+  cv.style.cursor = boxAt(p) ? 'grab' : 'default';
+});
+const endDrag = () => { if (drag) { drag = null; cv.style.cursor = 'grab'; save(); } };
+cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
+cv.addEventListener('wheel', e => {
+  const b = boxAt(toCanvas(e)); if (!b) return; e.preventDefault();
+  b.w.scale = Math.min(2.2, Math.max(.45, b.w.scale * (e.deltaY < 0 ? 1.06 : 1 / 1.06))); renderWidgetUI(); save();
+}, { passive: false });
+
+/* ---------- panneau ---------- */
+function seg(id, get, set) {
+  const el = $(id);
+  const paint = () => el.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === get()));
+  el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; set(b.dataset.v); paint(); });
+  paint(); return paint;
+}
+const paintFormat = seg('format', () => cfg.format, v => { cfg.format = v; autoLayout(cfg); $('res').style.display = v === 'tel' ? 'none' : 'flex'; imgSrc = null; ensureImg(); layoutStage(); renderWidgetUI(); changed(); });
+$('res').style.display = cfg.format === 'tel' ? 'none' : 'flex';
+seg('res', () => cfg.res, v => { cfg.res = v; layoutStage(); changed(); });
+seg('style', () => cfg.style, v => { cfg.style = v; save(); });
+seg('motion', () => cfg.motion, v => { cfg.motion = v; save(); });
+
+// fonds
+const scenes = $('scenes');
+function paintScenes() {
+  scenes.querySelectorAll('button').forEach(b => b.classList.toggle('on', (b.dataset.kind === cfg.bgKind) && (cfg.bgKind === 'scene' ? b.dataset.v === cfg.scene : cfg.bgKind === 'grad' ? +b.dataset.v === cfg.grad : true)));
+}
+for (const id of SCENES) {
+  const b = document.createElement('button'); b.dataset.kind = 'scene'; b.dataset.v = id; b.title = id.replace('-', ' ');
+  b.style.backgroundImage = `url(../apercus/${id}.jpg)`; scenes.append(b);
+}
+GRADS.forEach((g, i) => { const b = document.createElement('button'); b.dataset.kind = 'grad'; b.dataset.v = i; b.title = 'Dégradé'; b.style.background = `linear-gradient(135deg,${g.join(',')})`; if (i < 1) scenes.append(b); else scenes.append(b); });
+const photoBtn = document.createElement('button'); photoBtn.dataset.kind = 'photo'; photoBtn.title = 'Ma photo'; photoBtn.style.display = 'none'; scenes.prepend(photoBtn);
+function paintPhotoBtn() { if (photoURL) { photoBtn.style.display = ''; photoBtn.style.backgroundImage = `url(${photoURL})`; } }
+scenes.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  cfg.bgKind = b.dataset.kind; if (b.dataset.kind === 'scene') cfg.scene = b.dataset.v; if (b.dataset.kind === 'grad') cfg.grad = +b.dataset.v;
+  paintScenes(); ensureImg(); changed();
+});
+$('pick').addEventListener('click', () => $('file').click());
+$('file').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const url = URL.createObjectURL(f), i = await GR.loadImage(url);
+    const k = Math.min(1, 3840 / Math.max(i.width, i.height));
+    const c = document.createElement('canvas'); c.width = Math.round(i.width * k); c.height = Math.round(i.height * k);
+    c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+    photoURL = c.toDataURL('image/jpeg', .9);
+    try { localStorage.setItem(PKEY, photoURL); } catch (err) { toast('Photo trop lourde pour être gardée entre deux visites, mais tu peux l\'utiliser maintenant.'); }
+    cfg.bgKind = 'photo'; Object.assign(cfg.photo, { zoom: 1, px: .5, py: .5 });
+    paintPhotoBtn(); paintScenes(); syncSliders(); await ensureImg(); changed();
+    toast('Ta photo est en place 🌸');
+  } catch (err) { toast('Cette image ne s\'ouvre pas. Essaie un fichier JPG ou PNG.'); }
+  e.target.value = '';
+});
+
+// réglages de la photo
+const SL = { zoom: v => '×' + (+v).toFixed(2), px: v => Math.round(v * 100) + ' %', py: v => Math.round(v * 100) + ' %', bright: v => Math.round(v * 100) + ' %', sat: v => Math.round(v * 100) + ' %', blur: v => v + ' px', veil: v => Math.round(v * 100) + ' %' };
+function syncSliders() { for (const k in SL) { $(k).value = cfg.photo[k]; $('o-' + k).textContent = SL[k](cfg.photo[k]); } }
+for (const k in SL) $(k).addEventListener('input', e => { cfg.photo[k] = +e.target.value; $('o-' + k).textContent = SL[k](e.target.value); changed(); });
+
+// éléments
+const WIDGET_OPTS = {
+  horloge: w => `<label style="display:flex;gap:8px;align-items:center;font-size:13px"><input type="checkbox" data-k="h24" ${w.h24 !== false ? 'checked' : ''}> Format 24 h</label>`,
+  calendrier: () => `<p class="hint">Le jour même est mis en couleur. Sur l'image, c'est le mois en cours.</p>`,
+  taches: w => `<input type="text" data-k="title" value="${esc(w.title || '')}" placeholder="Titre"><textarea data-k="items" rows="4" style="margin-top:6px" placeholder="Une tâche par ligne">${esc((w.items || []).map(i => i.t).join('\n'))}</textarea><p class="hint">Une tâche par ligne. Dans la version animée, on les coche d'un clic.</p>`,
+  minuteur: w => `<input type="text" data-k="label" value="${esc(w.label || '')}" placeholder="Nom"><label class="sl">Durée <output>${w.dur} min</output><input type="range" data-k="dur" min="5" max="90" step="5" value="${w.dur}"></label>`,
+  citation: w => `<textarea data-k="text" rows="3" placeholder="Ta phrase">${esc(w.text || '')}</textarea><input type="text" data-k="author" style="margin-top:6px" value="${esc(w.author || '')}" placeholder="Auteur (facultatif)">`,
+  rebours: w => `<input type="text" data-k="title" value="${esc(w.title || '')}" placeholder="Événement (ex. Vacances)"><input type="date" data-k="date" style="margin-top:6px" value="${w.date || ''}">`,
+};
+function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
+function renderWidgetUI() {
+  const box = $('widgets'); box.innerHTML = '';
+  for (const w of cfg.widgets) {
+    const d = document.createElement('div'); d.className = 'w' + (w.on ? ' on' : '');
+    d.innerHTML = `<div class="top"><input type="checkbox" class="sw" ${w.on ? 'checked' : ''}><span class="name">${NAMES[w.type]}</span>${GR.LIVE[w.type] ? '<span class="badge" title="Se met à jour seulement dans la version animée">animé</span>' : ''}</div>
+      <div class="opts">${WIDGET_OPTS[w.type](w)}<label class="sl">Taille <output>${Math.round(w.scale * 100)} %</output><input type="range" data-k="scale" min=".45" max="2.2" step=".01" value="${w.scale}"></label></div>`;
+    d.querySelector('.top').addEventListener('click', e => { if (e.target.classList.contains('sw')) { w.on = e.target.checked; d.classList.toggle('on', w.on); updateImgNote(); save(); } else { const sw = d.querySelector('.sw'); sw.checked = !sw.checked; w.on = sw.checked; d.classList.toggle('on', w.on); updateImgNote(); save(); } });
+    d.querySelectorAll('[data-k]').forEach(inp => inp.addEventListener('input', () => {
+      const k = inp.dataset.k;
+      if (k === 'items') { const old = w.items || []; w.items = inp.value.split('\n').map(s => s.trim()).filter(Boolean).map((t, i) => ({ t, done: old[i] && old[i].t === t ? old[i].done : false })); }
+      else if (inp.type === 'checkbox') w[k] = inp.checked;
+      else if (inp.type === 'range') { w[k] = +inp.value; inp.previousElementSibling.textContent = k === 'scale' ? Math.round(w[k] * 100) + ' %' : w[k] + ' min'; }
+      else w[k] = inp.value;
+      save();
+    }));
+    box.append(d);
+  }
+}
+$('auto').addEventListener('click', () => { autoLayout(cfg); renderWidgetUI(); save(); });
+
+// couleurs d'accent
+const colors = $('colors');
+ACCENTS.forEach(a => { const b = document.createElement('button'); b.style.background = a; b.title = a; b.onclick = () => { cfg.accent = a; $('accent').value = a; save(); }; colors.append(b); });
+const pickC = document.createElement('input'); pickC.type = 'color'; pickC.id = 'accent'; pickC.value = cfg.accent; pickC.title = 'Autre couleur';
+pickC.oninput = () => { cfg.accent = pickC.value; save(); }; colors.append(pickC);
+
+// effets
+const FXN = { petales: '🌸 Pétales', neige: '❄️ Neige', pluie: '🌧 Pluie', lucioles: '✨ Lucioles', bulles: '🫧 Bulles', feuilles: '🍁 Feuilles', etoiles: '⭐ Étoiles' };
+const fxBox = $('effects');
+for (const k in FXN) {
+  const b = document.createElement('button'); b.className = 'chip' + (cfg.effects.includes(k) ? ' on' : ''); b.textContent = FXN[k];
+  b.onclick = () => { cfg.effects = cfg.effects.includes(k) ? cfg.effects.filter(x => x !== k) : cfg.effects.concat(k); b.classList.toggle('on'); changed(); };
+  fxBox.append(b);
+}
+$('intensity').value = cfg.intensity; $('o-intensity').textContent = '×' + (+cfg.intensity).toFixed(1);
+$('intensity').addEventListener('input', e => { cfg.intensity = +e.target.value; $('o-intensity').textContent = '×' + (+e.target.value).toFixed(1); changed(); });
+$('keepFx').checked = cfg.keepFx; $('keepFx').addEventListener('change', e => { cfg.keepFx = e.target.checked; save(); });
+
+function updateImgNote() {
+  const live = cfg.widgets.filter(w => w.on && GR.LIVE[w.type]).map(w => NAMES[w.type].toLowerCase());
+  $('img-note').textContent = live.length ? `Sur l'image, ${live.join(', ')} ne sont pas inclus, car ils changent avec le temps. Ils fonctionnent dans la version animée.` : 'L\'image se pose directement comme fond d\'écran : clic droit › Définir comme arrière-plan.';
+}
+
+/* ---------- téléchargements ---------- */
+function download(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
+async function fullImage() { const src = bgSrc(true); try { return await GR.loadImage(src); } catch (e) { return GR.loadImage(bgSrc(false)); } }
+$('dl-img').addEventListener('click', async () => {
+  toast('Préparation de l\'image…');
+  const [W, H] = dims(), c = document.createElement('canvas'); c.width = W; c.height = H;
+  const big = await fullImage(), X = { cfg: cfgForRender(), W, H };
+  X.bg = GR.makeBg(X.cfg, big, W, H); X.parts = cfg.keepFx ? GR.makeFx(X.cfg, W, H) : [];
+  GR.render(c.getContext('2d'), X, 0, new Date(), false, true);
+  c.toBlob(b => { download(b, `mon-fond-galerine-${cfg.format === 'tel' ? 'telephone' : cfg.res}.jpg`); toast('Image téléchargée ✨'); }, 'image/jpeg', .93);
+});
+$('dl-html').addEventListener('click', async () => {
+  toast('Préparation de la version animée…');
+  const out = JSON.parse(JSON.stringify(cfgForRender()));
+  out.uid = Date.now().toString(36);
+  const big = await fullImage();
+  if (big) {
+    const k = Math.min(1, 2560 / Math.max(big.width, big.height)), c = document.createElement('canvas');
+    c.width = Math.round(big.width * k); c.height = Math.round(big.height * k); c.getContext('2d').drawImage(big, 0, 0, c.width, c.height);
+    out.photoData = c.toDataURL('image/jpeg', .88);
+  }
+  const html = `<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mon fond d'écran · Galerine</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#000}canvas{position:fixed;inset:0;width:100%;height:100%;display:block}</style></head>
+<body><canvas id="c"></canvas>
+<script>const CONFIG = ${JSON.stringify(out).replace(/</g, '\\u003c')};<\/script>
+<script>${$('moteur').textContent}<\/script>
+<script>${lecteur.toString()}
+lecteur();<\/script>
+</body></html>`;
+  download(new Blob([html], { type: 'text/html' }), 'mon-fond-galerine-anime.html');
+  toast('Version animée téléchargée ✨');
+});
+$('reset').addEventListener('click', () => {
+  if (!confirm('Tout remettre comme au début ? Ta photo et tes éléments seront effacés de l\'atelier.')) return;
+  try { localStorage.removeItem(KEY); localStorage.removeItem(PKEY); } catch (e) {}
+  location.reload();
+});
+
+/* ---------- démarrage ---------- */
+paintPhotoBtn(); paintScenes(); syncSliders(); renderWidgetUI(); updateImgNote();
+window.addEventListener('resize', layoutStage);
+layoutStage(); ensureImg();
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

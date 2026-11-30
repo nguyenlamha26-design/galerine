@@ -89,6 +89,13 @@
   .dbar{display:flex;align-items:center;gap:14px;padding:16px 22px;flex-wrap:wrap}
   .dbar h4{font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif;font-weight:400;font-size:26px;margin:0}
   .dbar .tips{color:var(--soft);font-size:13.5px;flex:1;min-width:220px;line-height:1.5}
+  .atelier{display:flex;align-items:center;gap:18px;max-width:900px;margin:0 auto 26px;padding:18px 22px;border-radius:22px;text-decoration:none;color:var(--ink);background:linear-gradient(120deg,rgba(255,214,228,.85),rgba(255,226,200,.85) 55%,rgba(222,216,255,.85));box-shadow:0 14px 34px rgba(160,90,120,.16);position:relative;z-index:1;transition:transform .3s}
+  .atelier:hover{transform:translateY(-3px)}
+  .atelier .ae{font-size:38px}
+  .atelier .at{flex:1;font-size:14px;line-height:1.5;color:var(--soft)}
+  .atelier .at b{display:block;color:var(--ink);font-size:16px;margin-bottom:2px}
+  .atelier .ago{font-weight:600;white-space:nowrap}
+  @media (max-width:640px){.atelier{flex-wrap:wrap;margin:0 14px 22px}.atelier .ago{width:100%;text-align:right}}
   .close{position:absolute;top:12px;right:12px;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.9);font-size:20px;cursor:pointer;z-index:2}
 </style>
 </head>
@@ -100,9 +107,16 @@
   <p class="tag">Des fonds d'écran vivants, à toucher et à personnaliser. Dans chacun se cache un petit outil pour t'accompagner dans ta journée, tout en douceur.</p>
   <div class="cta">
     <a class="btn main" href="galerine-images.zip" download>⬇ Toutes les images</a>
+    <a class="btn ghost" href="atelier/">🎨 Créer le mien</a>
     <a class="btn ghost" href="#installer">Comment en faire mon fond d'écran ?</a>
   </div>
 </header>
+
+<a class="atelier" href="atelier/">
+  <span class="ae">🎨</span>
+  <span class="at"><b>Nouveau · L'Atelier</b>Ta photo, ton calendrier, tes tâches, un minuteur, une horloge ou un compte à rebours, et des pétales, de la neige ou des lucioles qui bougent. Tu places tout où tu veux, puis tu télécharges l'image ou la version animée.</span>
+  <span class="ago">Ouvrir l'atelier →</span>
+</a>
 
 <div class="filters" id="filters"></div>
 <main><div class="grid" id="grid"></div></main>

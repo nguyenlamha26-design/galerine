@@ -17,6 +17,13 @@ Des fonds d'écran vivants, à toucher et à personnaliser. Chacun est un seul f
 - **Images** (`images/galerine-<nom>-<taille>.jpg`) : `hd` 1920 × 1080, `qhd` 2560 × 1440, `4k` 3840 × 2160, `telephone` 1170 × 2532. Elles s'installent sans rien d'autre : clic droit › *Définir comme arrière-plan du Bureau* (Windows), *Définir l'image du bureau* (Mac), ou *Utiliser en fond d'écran* sur le téléphone. `galerine-images.zip` contient les tailles HD, QHD et téléphone.
 - **Version animée** (`<nom>/index.html`, ou `galerine-animes.zip`) : avec [Lively Wallpaper](https://www.rocksdanister.com/lively/) sur Windows (régler l'entrée du fond d'écran sur *Clavier* pour écrire dans les outils), [Plash](https://sindresorhus.com/plash) sur Mac, ou dans un navigateur avec F11.
 
+## Atelier
+
+`atelier/` compose un fond d'écran personnel : une photo (gardée sur l'appareil, jamais envoyée), une scène Galerine ou un dégradé ; des éléments à glisser (horloge, calendrier du mois, tâches, minuteur, citation, compte à rebours) ; des effets (pétales, neige, pluie, lucioles, bulles, feuilles, étoiles) et un mouvement de la photo (zoom lent, suit la souris).
+
+- **Image** : JPG à la taille choisie. L'horloge et le minuteur n'y figurent pas, puisqu'ils changent avec le temps.
+- **Version animée** : un seul fichier HTML qui contient la photo, le moteur de rendu (`<script id="moteur">`) et le lecteur (`lecteur()`). Les tâches s'y cochent et le minuteur démarre d'un clic.
+
 ## Développement
 
 - Aperçu local : configuration `galerine` de `.claude/launch.json` (port 8774).
