@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Galerine · Fonds d'écran vivants</title>
+<meta name="description" content="Sept fonds d'écran animés à toucher et à personnaliser : étang koï, jardin zen avec sakura, fenêtre de pluie, prairie, ciel étoilé, lampe à lave et feu de camp. Chacun cache un petit outil : liste de tâches, minuteur, notes, habitudes, hydratation ou respiration guidée. Gratuits à télécharger.">
+<meta property="og:title" content="Galerine · Fonds d'écran vivants">
+<meta property="og:description" content="Des fonds d'écran animés, calmes et interactifs, avec un petit outil caché dans chacun.">
+<meta property="og:image" content="apercus/jardin-zen.jpg">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌸</text></svg>">
+<style>
+  :root{--ink:#2f2a33;--soft:#6f6676;--paper:#fbf7f2;--card:#ffffff;--rose:#e98aa6;--peach:#f6b38e;--line:rgba(47,42,51,.09)}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--paper);min-height:100vh;overflow-x:hidden}
+  /* fond qui respire doucement */
+  .blobs{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+  .blobs i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;animation:drift 26s ease-in-out infinite alternate}
+  .blobs i:nth-child(1){width:46vw;height:46vw;left:-12vw;top:-14vw;background:#ffd9e4}
+  .blobs i:nth-child(2){width:38vw;height:38vw;right:-10vw;top:12vh;background:#ffe6cf;animation-duration:32s}
+  .blobs i:nth-child(3){width:42vw;height:42vw;left:28vw;bottom:-22vw;background:#dfe9ff;animation-duration:38s}
+  @keyframes drift{to{transform:translate(4vw,3vw) scale(1.08)}}
+  @media (prefers-reduced-motion:reduce){.blobs i{animation:none}}
+
+  header{max-width:1180px;margin:0 auto;padding:72px 28px 26px;text-align:center}
+  .logo{font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif;font-size:clamp(54px,9vw,104px);font-weight:400;letter-spacing:-1px;margin:0;line-height:1}
+  .logo span{background:linear-gradient(120deg,#e07a9a,#f2a679 55%,#9a8cf0);-webkit-background-clip:text;background-clip:text;color:transparent;font-style:italic}
+  .tag{font-size:clamp(16px,2vw,20px);color:var(--soft);margin:16px auto 0;max-width:620px;line-height:1.55}
+  .cta{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:28px}
+  .btn{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:12px 22px;font:inherit;font-weight:600;font-size:14.5px;cursor:pointer;text-decoration:none;border:0;transition:transform .25s cubic-bezier(.3,1.5,.5,1),box-shadow .25s}
+  .btn:hover{transform:translateY(-2px)}
+  .btn.main{background:var(--ink);color:#fff;box-shadow:0 10px 24px rgba(47,42,51,.22)}
+  .btn.ghost{background:rgba(255,255,255,.7);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+  .filters{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:40px auto 6px;padding:0 20px}
+  .chip{border:0;background:rgba(255,255,255,.75);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);border-radius:999px;padding:8px 16px;font:inherit;font-size:13.5px;cursor:pointer;transition:.2s}
+  .chip:hover{background:#fff}
+  .chip.on{background:var(--ink);color:#fff;box-shadow:none}
+
+  main{max-width:1240px;margin:0 auto;padding:18px 22px 40px}
+  .grid{columns:3 340px;column-gap:22px}
+  .card{break-inside:avoid;margin:0 0 22px;background:var(--card);border-radius:24px;overflow:hidden;box-shadow:0 1px 2px rgba(47,42,51,.05),0 12px 32px rgba(47,42,51,.07);
+    cursor:pointer;transition:transform .45s cubic-bezier(.2,.9,.3,1),box-shadow .45s;opacity:0;transform:translateY(18px);animation:rise .8s cubic-bezier(.2,.9,.3,1) forwards}
+  .card:hover{transform:translateY(-6px);box-shadow:0 2px 4px rgba(47,42,51,.05),0 22px 48px rgba(47,42,51,.13)}
+  @keyframes rise{to{opacity:1;transform:none}}
+  .card.hide{display:none}
+  .thumb{position:relative;overflow:hidden;background:#eee}
+  .thumb img{display:block;width:100%;height:100%;object-fit:cover;transition:transform 1.2s cubic-bezier(.2,.9,.3,1)}
+  .card:hover .thumb img{transform:scale(1.05)}
+  .thumb .play{position:absolute;inset:auto 14px 14px auto;background:rgba(255,255,255,.88);backdrop-filter:blur(8px);border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:600;
+    opacity:0;transform:translateY(6px);transition:.35s}
+  .card:hover .play{opacity:1;transform:none}
+  .info{padding:18px 20px 20px}
+  .info h2{font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif;font-weight:400;font-size:25px;margin:0 0 6px}
+  .info p{margin:0;color:var(--soft);font-size:14px;line-height:1.55}
+  .widget{display:inline-flex;align-items:center;gap:6px;margin-top:12px;background:#fdf1f4;color:#b2496c;border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:600}
+  .row{display:flex;gap:8px;margin-top:14px}
+  .row .btn{padding:9px 15px;font-size:13px}
+  .row .btn.main{flex:1;justify-content:center}
+
+  section.how{max-width:1000px;margin:30px auto 0;padding:0 24px}
+  section.how h3{font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif;font-weight:400;font-size:34px;text-align:center;margin:0 0 22px}
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+  .step{background:rgba(255,255,255,.75);border-radius:22px;padding:22px;box-shadow:inset 0 0 0 1px var(--line)}
+  .step b{display:block;font-size:15.5px;margin-bottom:8px}
+  .step p,.step li{color:var(--soft);font-size:14px;line-height:1.6;margin:0}
+  .step ol{padding-left:18px;margin:0}
+  .step a{color:#b2496c}
+  footer{text-align:center;color:var(--soft);font-size:13.5px;padding:56px 20px 46px}
+  footer a{color:var(--ink)}
+
+  /* aperçu en direct */
+  dialog{border:0;padding:0;border-radius:26px;width:min(1200px,94vw);max-height:94vh;background:#fff;box-shadow:0 40px 120px rgba(20,10,30,.35);overflow:hidden}
+  dialog::backdrop{background:rgba(30,22,36,.55);backdrop-filter:blur(6px)}
+  dialog[open]{animation:pop .45s cubic-bezier(.2,.9,.3,1)}
+  @keyframes pop{from{opacity:0;transform:scale(.96) translateY(10px)}}
+  .frame{position:relative;aspect-ratio:16/9;max-height:70vh;width:100%;background:#111}
+  .frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .dbar{display:flex;align-items:center;gap:14px;padding:16px 22px;flex-wrap:wrap}
+  .dbar h4{font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif;font-weight:400;font-size:26px;margin:0}
+  .dbar .tips{color:var(--soft);font-size:13.5px;flex:1;min-width:220px;line-height:1.5}
+  .close{position:absolute;top:12px;right:12px;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.9);font-size:20px;cursor:pointer;z-index:2}
+</style>
+</head>
+<body>
+<div class="blobs"><i></i><i></i><i></i></div>
+
+<header>
+  <h1 class="logo">Gale<span>rine</span></h1>
+  <p class="tag">Des fonds d'écran vivants, à toucher et à personnaliser. Dans chacun se cache un petit outil pour t'accompagner dans ta journée, tout en douceur.</p>
+  <div class="cta">
+    <a class="btn main" href="galerine-tout.zip" download>⬇ Tout télécharger</a>
+    <a class="btn ghost" href="#installer">Comment l'installer ?</a>
+  </div>
+</header>
+
+<div class="filters" id="filters"></div>
+<main><div class="grid" id="grid"></div></main>
+
+<section class="how" id="installer">
+  <h3>En faire ton fond d'écran</h3>
+  <div class="steps">
+    <div class="step"><b>🪟 Windows</b>
+      <ol>
+        <li>Installe <a href="https://www.rocksdanister.com/lively/" target="_blank" rel="noopener">Lively Wallpaper</a>, gratuit, aussi dans le Microsoft Store.</li>
+        <li>Télécharge un fond d'écran ici (fichier .html).</li>
+        <li>Dans Lively, clique sur <b style="display:inline">+</b> et choisis le fichier.</li>
+        <li>Dans les paramètres de Lively, règle l'entrée du fond d'écran sur <i>Clavier</i> pour pouvoir écrire dans les outils.</li>
+      </ol>
+    </div>
+    <div class="step"><b>🍎 Mac</b>
+      <ol>
+        <li>Installe <a href="https://sindresorhus.com/plash" target="_blank" rel="noopener">Plash</a>, gratuit dans le Mac App Store.</li>
+        <li>Ajoute le lien d'un fond d'écran de cette page (bouton « Essayer », puis copie l'adresse).</li>
+        <li>Active « Navigation interactive » pour pouvoir le toucher.</li>
+      </ol>
+    </div>
+    <div class="step"><b>✨ Partout</b>
+      <p>Ouvre un fond d'écran dans ton navigateur et appuie sur <b style="display:inline">F11</b> : il remplit l'écran. Parfait pour un deuxième écran, une tablette ou un moment de calme.</p>
+      <p style="margin-top:10px">Tes tâches, notes et réglages restent enregistrés sur ton appareil, et rien n'est envoyé ailleurs.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  Créé avec soin par Lam Ha · Rimouski, Québec<br>
+  <a href="https://nguyenlamha26-design.github.io/univers-creatif/">← Retour à l'Univers créatif</a>
+</footer>
+
+<dialog id="preview">
+  <button class="close" id="close" title="Fermer">×</button>
+  <div class="frame"><iframe id="live" title="Aperçu en direct" loading="lazy"></iframe></div>
+  <div class="dbar">
+    <h4 id="dname"></h4>
+    <div class="tips" id="dtips"></div>
+    <a class="btn ghost" id="dfull" target="_blank" rel="noopener">⛶ Plein écran</a>
+    <a class="btn main" id="ddl" download>⬇ Télécharger</a>
+  </div>
+</dialog>
+
+<script>
+const FONDS = [
+  { id: 'jardin-zen', nom: 'Jardin zen', ratio: '4/5', widget: '⏱ Minuteur de concentration', tags: ['Calme', 'Nature', 'Productivité'],
+    desc: 'Ratisse le sable, déplace les pierres et regarde les pétales de sakura tomber de la branche.',
+    tips: 'Glisse sur le sable pour ratisser · déplace une pierre · clique sur la branche pour la secouer.' },
+  { id: 'etang-koi', nom: 'Étang koï', ratio: '16/11', widget: '✅ Liste de tâches', tags: ['Nature', 'Calme', 'Productivité'],
+    desc: 'Des koïs glissent sous les nénuphars. Chaque tâche cochée leur offre un peu de nourriture.',
+    tips: 'Clic : des ondes · double-clic : nourrir les koïs · glisse un nénuphar pour le déplacer.' },
+  { id: 'ciel-etoile', nom: 'Ciel étoilé', ratio: '1/1', widget: '🔥 Suivi d\'habitudes', tags: ['Nuit', 'Productivité'],
+    desc: 'Une aurore boréale ondule au-dessus des montagnes. Relie les étoiles pour dessiner tes constellations.',
+    tips: 'Glisse d\'une étoile à l\'autre · double-clic : une étoile filante · coche une habitude pour en voir une.' },
+  { id: 'lampe-lave', nom: 'Lampe à lave', ratio: '3/4', widget: '💧 Suivi de l\'hydratation', tags: ['Calme', 'Bien-être'],
+    desc: 'Des bulles pastel montent et redescendent lentement. Chaque verre d\'eau en fait monter une nouvelle.',
+    tips: 'Glisse pour remuer la lave · clic : une bulle de plus · double-clic : une de moins.' },
+  { id: 'fenetre-pluie', nom: 'Fenêtre de pluie', ratio: '16/10', widget: '📝 Bloc-notes', tags: ['Calme', 'Nuit'],
+    desc: 'La ville scintille derrière une vitre embuée. Écris dans la buée du bout du doigt.',
+    tips: 'Glisse sur la vitre pour dessiner · active le son de la pluie dans les réglages ⚙.' },
+  { id: 'feu-de-camp', nom: 'Feu de camp', ratio: '4/5', widget: '🌬 Respiration guidée', tags: ['Nuit', 'Bien-être', 'Calme'],
+    desc: 'Un feu crépite dans une clairière. Les flammes respirent au même rythme que toi.',
+    tips: 'Clic sur le feu : une bûche · glisse dans les flammes · essaie la nuit d\'hiver dans les réglages.' },
+  { id: 'prairie', nom: 'Prairie au vent', ratio: '16/11', widget: '🕰 Horloge et pensée du jour', tags: ['Nature'],
+    desc: 'L\'herbe s\'écarte sur ton passage, les papillons visitent tes fleurs et le ciel suit l\'heure réelle.',
+    tips: 'Passe la souris dans l\'herbe · clic : planter une fleur · double-clic : la cueillir.' },
+];
+const FILTRES = ['Tous', 'Calme', 'Nature', 'Nuit', 'Productivité', 'Bien-être'];
+
+const grid = document.getElementById('grid');
+FONDS.forEach((f, i) => {
+  const a = document.createElement('article');
+  a.className = 'card'; a.dataset.tags = f.tags.join(','); a.style.animationDelay = (i * 80) + 'ms';
+  a.innerHTML = `
+    <div class="thumb" style="aspect-ratio:${f.ratio}"><img src="apercus/${f.id}.jpg" alt="${f.nom}" loading="lazy"><span class="play">▶ Essayer en direct</span></div>
+    <div class="info">
+      <h2>${f.nom}</h2>
+      <p>${f.desc}</p>
+      <span class="widget">${f.widget}</span>
+      <div class="row">
+        <button class="btn ghost" data-try>Essayer</button>
+        <a class="btn main" href="${f.id}/index.html" download="galerine-${f.id}.html">⬇ Télécharger</a>
+      </div>
+    </div>`;
+  a.addEventListener('click', e => { if (!e.target.closest('a')) openPreview(f); });
+  grid.append(a);
+});
+
+const fl = document.getElementById('filters');
+FILTRES.forEach((t, i) => {
+  const b = document.createElement('button'); b.className = 'chip' + (i ? '' : ' on'); b.textContent = t;
+  b.onclick = () => {
+    fl.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c === b));
+    grid.querySelectorAll('.card').forEach(c => c.classList.toggle('hide', t !== 'Tous' && !c.dataset.tags.split(',').includes(t)));
+  };
+  fl.append(b);
+});
+
+const dlg = document.getElementById('preview'), live = document.getElementById('live');
+function openPreview(f) {
+  live.src = `${f.id}/index.html`;
+  document.getElementById('dname').textContent = f.nom;
+  document.getElementById('dtips').textContent = f.tips;
+  document.getElementById('dfull').href = `${f.id}/index.html`;
+  const dl = document.getElementById('ddl'); dl.href = `${f.id}/index.html`; dl.setAttribute('download', `galerine-${f.id}.html`);
+  dlg.showModal();
+}
+document.getElementById('close').onclick = () => dlg.close();
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+dlg.addEventListener('close', () => { live.src = 'about:blank'; });
+</script>
+</body>
+</html>

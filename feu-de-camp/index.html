@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Feu de camp</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#0c0a1c;font-family:"Segoe UI",system-ui,sans-serif}
+  canvas{position:fixed;inset:0;display:block;touch-action:none}
+  .panel{position:fixed;width:270px;background:rgba(30,18,30,.34);-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);
+    border:1px solid rgba(255,200,150,.18);border-radius:20px;color:#fff1e2;box-shadow:0 14px 44px rgba(0,0,0,.4);user-select:none}
+  .panel.hidden{display:none}
+  .head{display:flex;align-items:center;gap:8px;padding:13px 16px 2px;cursor:grab}
+  .head:active{cursor:grabbing}
+  .title{font-weight:600;font-size:15px;flex:1}
+  .icon{background:none;border:0;color:inherit;font-size:16px;width:26px;height:26px;border-radius:8px;cursor:pointer;opacity:.7}
+  .icon:hover{background:rgba(255,255,255,.12);opacity:1}
+  .body{padding:4px 16px 16px;text-align:center}
+  .collapsed .body{display:none}
+  select{background:rgba(0,0,0,.3);color:#fff;border:1px solid rgba(255,220,180,.25);border-radius:10px;padding:6px 8px;font:inherit;font-size:12.5px;width:100%}
+  select option{color:#000}
+  .stage{position:relative;height:190px;display:flex;align-items:center;justify-content:center}
+  .halo{position:absolute;width:170px;height:170px;border-radius:50%;border:1px dashed rgba(255,210,160,.25)}
+  .orb{width:170px;height:170px;border-radius:50%;transform:scale(.55);display:flex;align-items:center;justify-content:center;flex-direction:column;
+    background:radial-gradient(circle at 40% 35%,rgba(255,230,190,.95),rgba(255,150,80,.75) 55%,rgba(220,80,60,.55));
+    box-shadow:0 0 40px rgba(255,140,70,.45),inset 0 0 30px rgba(255,255,255,.25);transition-property:transform;transition-timing-function:cubic-bezier(.45,.05,.55,.95)}
+  .phase{font-size:17px;font-weight:600;color:#4a1d0c}
+  .num{font-size:13px;color:#5a2a14;opacity:.8;font-variant-numeric:tabular-nums}
+  .start{width:100%;border:0;border-radius:14px;padding:11px;font:inherit;font-weight:600;font-size:14px;cursor:pointer;color:#3a1606;
+    background:linear-gradient(135deg,#ffd59a,#ff9a5a);box-shadow:0 6px 18px rgba(255,140,70,.35)}
+  .info{font-size:12px;opacity:.7;margin-top:10px}
+  .fab{position:fixed;right:18px;bottom:60px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,220,180,.3);
+    background:rgba(30,18,30,.3);backdrop-filter:blur(10px);color:#fff;font-size:20px;cursor:pointer;opacity:.4;transition:.2s}
+  .fab:hover{opacity:1}
+  #settings{right:18px;bottom:110px;width:255px;text-align:left}
+  .set label{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;font-size:13px;margin:10px 0}
+  .set input[type=range]{width:100%;accent-color:#ff9a5a;margin-top:4px}
+  .set .row{justify-content:flex-start;gap:8px}
+  .set select{width:auto}
+</style>
+</head>
+<body>
+<canvas id="camp"></canvas>
+
+<div id="breath" class="panel">
+  <div class="head" id="breathHead"><span class="title">Respirer</span><button id="collapse" class="icon" title="Réduire / déplier">–</button></div>
+  <div class="body">
+    <select id="pattern">
+      <option value="coherence">Cohérence cardiaque · 5 s / 5 s</option>
+      <option value="carre">Respiration carrée · 4-4-4-4</option>
+      <option value="478">Détente du soir · 4-7-8</option>
+      <option value="douce">Douce · 4 s / 6 s</option>
+    </select>
+    <div class="stage"><div class="halo"></div><div class="orb" id="orb"><div class="phase" id="phase">Prêt·e ?</div><div class="num" id="num"></div></div></div>
+    <button class="start" id="start">Commencer</button>
+    <div class="info" id="info">Le feu respire avec toi.</div>
+  </div>
+</div>
+
+<button id="gear" class="fab" title="Réglages">⚙</button>
+<div id="settings" class="panel hidden">
+  <div class="head"><span class="title">Réglages</span><button id="closeSet" class="icon" title="Fermer">×</button></div>
+  <div class="body set">
+    <label>Ciel
+      <select id="sky"><option value="nuit">Nuit bleue</option><option value="aube">Fin de journée</option><option value="neige">Nuit d'hiver</option></select>
+    </label>
+    <label>Taille du feu <output id="fireOut"></output><input type="range" id="fire" min="1" max="10"></label>
+    <label>Étincelles <output id="sparkOut"></output><input type="range" id="spark" min="0" max="10"></label>
+    <label class="row"><input type="checkbox" id="sound"> Crépitement du feu</label>
+    <label class="row"><input type="checkbox" id="showBreath"> Afficher « Respirer »</label>
+    <p style="font-size:11.5px;opacity:.72;line-height:1.45;margin:10px 0 0">Clic sur le feu : ajouter une bûche<br>Glisser dans les flammes : attiser les braises<br>Clic ailleurs : une pluie d'étincelles</p>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+const TAU = Math.PI * 2;
+const rand = (a, b) => a + Math.random() * (b - a);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function mulberry(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+const $ = id => document.getElementById(id);
+
+const KEY = 'feu-de-camp-v1';
+const defaults = { settings: { sky: 'nuit', fire: 5, spark: 5, sound: false, showBreath: true, pattern: 'coherence' }, panel: { x: null, y: 60, collapsed: false } };
+let state;
+try { state = Object.assign({}, defaults, JSON.parse(localStorage.getItem(KEY)) || {}); } catch { state = structuredClone(defaults); }
+state.settings = Object.assign({}, defaults.settings, state.settings);
+state.panel = Object.assign({}, defaults.panel, state.panel);
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
+
+const SKIES = {
+  nuit: { sky: ['#070818', '#141a3c', '#2a2550'], trees: ['#151a33', '#0e1226', '#080a18'], ground: '#0b0a14', snow: false },
+  aube: { sky: ['#1b1d4a', '#5a3d78', '#e3876f'], trees: ['#2c2140', '#1d162e', '#100c1c'], ground: '#120d18', snow: false },
+  neige: { sky: ['#060b18', '#13223f', '#283c5e'], trees: ['#172640', '#0f1a2f', '#08101e'], ground: '#1a2234', snow: true },
+};
+const sk = () => SKIES[state.settings.sky] || SKIES.nuit;
+
+const cv = $('camp'), ctx = cv.getContext('2d');
+const bg = document.createElement('canvas'), bx = bg.getContext('2d');
+let W = 0, H = 0, DPR = 1, FX = 0, FY = 0;
+
+// sprites lumineux pré-rendus (rapides en mode additif)
+function sprite(r, g, b) {
+  const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
+  const gr = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, `rgba(${r},${g},${b},1)`); gr.addColorStop(.4, `rgba(${r},${g},${b},.45)`); gr.addColorStop(1, `rgba(${r},${g},${b},0)`);
+  x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return c;
+}
+const SPR = [sprite(255, 250, 220), sprite(255, 205, 110), sprite(255, 140, 50), sprite(220, 70, 30), sprite(120, 30, 20)];
+const SMOKE = sprite(90, 85, 100);
+
+function build() {
+  const S = sk();
+  bg.width = W * DPR; bg.height = H * DPR; bx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const g = bx.createLinearGradient(0, 0, 0, H * .8);
+  g.addColorStop(0, S.sky[0]); g.addColorStop(.6, S.sky[1]); g.addColorStop(1, S.sky[2]);
+  bx.fillStyle = g; bx.fillRect(0, 0, W, H);
+  const R = mulberry(21);
+  for (let i = 0; i < 260; i++) { bx.fillStyle = `rgba(255,255,255,${R() * .7})`; const s = R() < .92 ? 1 : 1.8; bx.fillRect(R() * W, R() * H * .6, s, s); }
+  // lune
+  bx.fillStyle = 'rgba(255,248,225,0.9)'; bx.beginPath(); bx.arc(W * .8, H * .16, 22, 0, TAU); bx.fill();
+  const mg = bx.createRadialGradient(W * .8, H * .16, 0, W * .8, H * .16, 120); mg.addColorStop(0, 'rgba(255,248,225,0.18)'); mg.addColorStop(1, 'rgba(255,248,225,0)');
+  bx.fillStyle = mg; bx.fillRect(W * .8 - 120, H * .16 - 120, 240, 240);
+  // rangées de sapins
+  S.trees.forEach((col, li) => {
+    const base = H * (.62 + li * .07), n = Math.ceil(W / (60 - li * 10)) + 2;
+    bx.fillStyle = col;
+    bx.fillRect(0, base, W, H - base);
+    for (let i = 0; i < n; i++) {
+      const x = i * (60 - li * 10) + R() * 30 - 20;
+      if (Math.abs(x - W / 2) < W * (.12 - li * .03) && li === 2) continue; // clairière
+      const h = (90 + R() * 110) * (1 + li * .35), w = h * .36;
+      bx.beginPath();
+      for (let k = 0; k < 4; k++) { const ty = base - h + k * h * .2, tw = w * (.4 + k * .22); bx.moveTo(x, ty); bx.lineTo(x - tw, ty + h * .32); bx.lineTo(x + tw, ty + h * .32); }
+      bx.fill();
+      if (S.snow) { bx.fillStyle = 'rgba(230,240,255,0.35)'; bx.beginPath(); bx.moveTo(x, base - h); bx.lineTo(x - w * .18, base - h + h * .1); bx.lineTo(x + w * .18, base - h + h * .1); bx.fill(); bx.fillStyle = col; }
+    }
+  });
+  // sol
+  bx.fillStyle = S.ground; bx.beginPath(); bx.ellipse(W / 2, H * 1.02, W * .75, H * .2, 0, 0, TAU); bx.fill();
+  if (S.snow) { bx.fillStyle = 'rgba(210,225,245,0.12)'; bx.beginPath(); bx.ellipse(W / 2, H * 1.02, W * .75, H * .2, 0, 0, TAU); bx.fill(); }
+}
+
+/* ---------- feu ---------- */
+let flames = [], sparks = [], smoke = [], snow = [], intensity = 1, boost = 0, breathMod = 0, logs = 0;
+const fireScale = () => (.55 + state.settings.fire * .09) * (Math.min(W, H) / 800);
+function emit(dt) {
+  const s = fireScale(), k = (intensity + boost) * (1 + breathMod * .25);
+  const n = Math.floor(90 * k * dt * 1.5 + Math.random());
+  for (let i = 0; i < n; i++) {
+    const spread = (Math.random() + Math.random() - 1) * 46 * s;
+    flames.push({ x: FX + spread, y: FY - 6 * s, vx: -spread * .4 + rand(-8, 8), vy: -rand(95, 175) * s * (1 - Math.abs(spread) / (70 * s)) * k ** .5, life: 0, max: rand(.55, 1.05) * k ** .3, size: rand(16, 28) * s });
+  }
+  if (Math.random() < dt * (state.settings.spark * .45) * k) spark(FX + rand(-20, 20) * s, FY - 20 * s);
+  if (Math.random() < dt * 4) smoke.push({ x: FX + rand(-15, 15) * s, y: FY - 120 * s * k, vx: rand(-5, 10), vy: -rand(20, 35), life: 0, max: rand(4, 7), size: rand(30, 50) * s });
+}
+function spark(x, y, power = 1) { sparks.push({ x, y, vx: rand(-40, 40) * power, vy: -rand(80, 220) * power, life: 0, max: rand(1.2, 3.2), ph: rand(0, TAU) }); }
+
+/* ---------- interactions ---------- */
+let pt = { x: 0, y: 0, down: false, moved: 0 };
+const nearFire = (x, y) => Math.hypot(x - FX, (y - (FY - 50 * fireScale())) * .8) < 110 * fireScale();
+cv.addEventListener('pointerdown', e => { pt = { x: e.clientX, y: e.clientY, down: true, moved: 0 }; cv.setPointerCapture(e.pointerId); unlock(); });
+cv.addEventListener('pointermove', e => {
+  const dx = e.clientX - pt.x, dy = e.clientY - pt.y; pt.x = e.clientX; pt.y = e.clientY;
+  if (!pt.down) { cv.style.cursor = nearFire(pt.x, pt.y) ? 'pointer' : 'default'; return; }
+  pt.moved += Math.hypot(dx, dy);
+  if (nearFire(pt.x, pt.y) && Math.random() < .6) { spark(pt.x, pt.y, 1.2); boost = Math.min(1.2, boost + .02); }
+});
+cv.addEventListener('pointerup', e => {
+  pt.down = false;
+  if (pt.moved > 10) return;
+  if (nearFire(e.clientX, e.clientY)) { boost = Math.min(1.5, boost + .6); logs = Math.min(3, logs + 1); for (let i = 0; i < 26; i++) spark(FX + rand(-30, 30), FY - 20, 1.4); crackle(3); }
+  else for (let i = 0; i < 14; i++) spark(e.clientX, e.clientY, .8);
+});
+
+/* ---------- son ---------- */
+let ac = null, noise = null, nextCrackle = 0;
+function unlock() { if (!state.settings.sound) return; try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch {} }
+function crackle(n = 1) {
+  if (!state.settings.sound || !ac) return;
+  if (!noise) { noise = ac.createBuffer(1, ac.sampleRate * .2, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ac.sampleRate * .012)); }
+  for (let i = 0; i < n; i++) {
+    const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+    s.buffer = noise; f.type = 'bandpass'; f.frequency.value = rand(1500, 5000); f.Q.value = 1.5; g.gain.value = rand(.08, .3);
+    s.connect(f).connect(g).connect(ac.destination); s.start(ac.currentTime + i * rand(.02, .09));
+  }
+}
+
+/* ---------- boucle ---------- */
+let last = performance.now(), T = 0;
+function loop(now) {
+  requestAnimationFrame(loop);
+  const dt = Math.min(.05, (now - last) / 1000); last = now; T += dt;
+  if (!W || !H) return;
+  boost = Math.max(0, boost - dt * .08);
+  intensity = 1 + Math.sin(T * 1.7) * .05 + Math.sin(T * 4.3) * .03;
+  if (state.settings.sound && ac && T > nextCrackle) { crackle(1 + Math.floor(Math.random() * 3)); nextCrackle = T + rand(.15, 1.4) / (1 + boost); }
+
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(bg, 0, 0); ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const s = fireScale(), k = intensity + boost + breathMod * .25;
+
+  // lumière chaude sur la scène (vacillante)
+  const fl = .85 + Math.sin(T * 9) * .04 + Math.sin(T * 13.7) * .03 + Math.random() * .03;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  const R = Math.max(W, H) * .55 * (.8 + k * .2);
+  const lg = ctx.createRadialGradient(FX, FY - 40 * s, 0, FX, FY - 40 * s, R);
+  lg.addColorStop(0, `rgba(255,140,60,${.32 * fl})`); lg.addColorStop(.35, `rgba(255,100,40,${.1 * fl})`); lg.addColorStop(1, 'rgba(255,80,30,0)');
+  ctx.fillStyle = lg; ctx.fillRect(0, 0, W, H);
+  ctx.restore();
+
+  // pierres et bûches
+  ctx.fillStyle = '#2a1f1c';
+  for (let i = 0; i < 11; i++) {
+    const a = i / 11 * TAU, rx = FX + Math.cos(a) * 78 * s, ry = FY + 8 * s + Math.sin(a) * 22 * s;
+    if (Math.sin(a) < -.2) continue;
+    const sg = ctx.createRadialGradient(rx - 4 * s, ry - 5 * s, 1, rx, ry, 16 * s);
+    sg.addColorStop(0, `rgba(${120 + 60 * fl},${80 + 30 * fl},70,1)`); sg.addColorStop(1, '#241a18');
+    ctx.fillStyle = sg; ctx.beginPath(); ctx.ellipse(rx, ry, 17 * s, 11 * s, 0, 0, TAU); ctx.fill();
+  }
+  const logsList = [[-.35, 0], [.35, 0], [-.05, -8], ...Array.from({ length: logs }, (_, i) => [i % 2 ? .6 : -.6, -6 - i * 3])];
+  for (const [rot, oy] of logsList) {
+    ctx.save(); ctx.translate(FX, FY + oy * s); ctx.rotate(rot);
+    const lgr = ctx.createLinearGradient(0, -9 * s, 0, 9 * s); lgr.addColorStop(0, '#6b3f26'); lgr.addColorStop(1, '#2c1810');
+    ctx.fillStyle = lgr; ctx.beginPath(); ctx.roundRect(-62 * s, -9 * s, 124 * s, 18 * s, 9 * s); ctx.fill();
+    ctx.fillStyle = `rgba(255,${110 + 60 * fl},40,${.55 * fl})`; ctx.beginPath(); ctx.ellipse(0, -4 * s, 26 * s, 4 * s, 0, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
+
+  // fumée
+  for (const p of smoke) { p.life += dt; p.x += (p.vx + Math.sin(T + p.y * .01) * 8) * dt; p.y += p.vy * dt; p.size += 10 * dt; }
+  smoke = smoke.filter(p => p.life < p.max);
+  for (const p of smoke) { ctx.globalAlpha = .14 * Math.sin(p.life / p.max * Math.PI); ctx.drawImage(SMOKE, p.x - p.size, p.y - p.size, p.size * 2, p.size * 2); }
+  ctx.globalAlpha = 1;
+
+  // flammes
+  emit(dt);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (const p of flames) {
+    p.life += dt; const t = p.life / p.max;
+    p.vx += (FX - p.x) * 1.6 * dt + Math.sin(T * 6 + p.y * .05) * 30 * dt;
+    p.x += p.vx * dt; p.y += p.vy * dt * (1 + t);
+    const idx = Math.min(4, Math.floor(t * 5)), sz = p.size * (1 - t * .65);
+    ctx.globalAlpha = (1 - t) * (1 - t) * .42;
+    ctx.drawImage(SPR[idx], p.x - sz, p.y - sz, sz * 2, sz * 2);
+  }
+  flames = flames.filter(p => p.life < p.max);
+  // étincelles
+  for (const p of sparks) {
+    p.life += dt; p.vy += 20 * dt; p.vx += Math.sin(T * 3 + p.ph) * 30 * dt;
+    p.x += p.vx * dt; p.y += p.vy * dt;
+    const a = (1 - p.life / p.max) * (.6 + .4 * Math.sin(T * 30 + p.ph));
+    ctx.globalAlpha = Math.max(0, a); ctx.drawImage(SPR[1], p.x - 4, p.y - 4, 8, 8);
+    ctx.fillStyle = '#fff3c4'; ctx.fillRect(p.x - .8, p.y - .8, 1.6, 1.6);
+  }
+  sparks = sparks.filter(p => p.life < p.max);
+  ctx.restore(); ctx.globalAlpha = 1;
+
+  // neige
+  if (sk().snow) {
+    while (snow.length < 140) snow.push({ x: rand(0, W), y: rand(-H, H), r: rand(.8, 2.4), v: rand(18, 45), ph: rand(0, TAU) });
+    ctx.fillStyle = 'rgba(240,245,255,0.8)';
+    for (const f of snow) {
+      f.y += f.v * dt; f.x += Math.sin(T * .8 + f.ph) * 12 * dt;
+      if (f.y > H) { f.y = -5; f.x = rand(0, W); }
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, TAU); ctx.fill();
+    }
+  } else snow = [];
+}
+
+/* ---------- respiration ---------- */
+const PATTERNS = {
+  coherence: [['Inspire', 5, 1], ['Expire', 5, .55]],
+  carre: [['Inspire', 4, 1], ['Retiens', 4, 1], ['Expire', 4, .55], ['Retiens', 4, .55]],
+  '478': [['Inspire', 4, 1], ['Retiens', 7, 1], ['Expire', 8, .55]],
+  douce: [['Inspire', 4, 1], ['Expire', 6, .55]],
+};
+let breathing = false, phaseI = 0, phaseEnd = 0, cycles = 0, phaseStart = 0;
+const orb = $('orb');
+function startPhase() {
+  const p = PATTERNS[state.settings.pattern], [label, d, sc] = p[phaseI];
+  phaseStart = performance.now(); phaseEnd = phaseStart + d * 1000;
+  orb.style.transitionDuration = d + 's'; orb.style.transform = `scale(${sc})`;
+  $('phase').textContent = label;
+}
+function breathTick() {
+  if (!breathing) return;
+  const now = performance.now(), p = PATTERNS[state.settings.pattern];
+  $('num').textContent = Math.max(1, Math.ceil((phaseEnd - now) / 1000));
+  const [label, d, sc] = p[phaseI], t = clamp((now - phaseStart) / (d * 1000), 0, 1);
+  const prev = p[(phaseI + p.length - 1) % p.length][2];
+  breathMod = (prev + (sc - prev) * (.5 - .5 * Math.cos(t * Math.PI)) - .55) / .45;
+  if (now >= phaseEnd) {
+    phaseI = (phaseI + 1) % p.length;
+    if (phaseI === 0) { cycles++; $('info').textContent = `${cycles} cycle${cycles > 1 ? 's' : ''} · ${Math.round(cycles * p.reduce((a, q) => a + q[1], 0) / 60 * 10) / 10} min`; }
+    startPhase();
+  }
+}
+setInterval(breathTick, 100);
+$('start').addEventListener('click', () => {
+  breathing = !breathing;
+  $('start').textContent = breathing ? 'Arrêter' : 'Commencer';
+  if (breathing) { phaseI = 0; cycles = 0; $('info').textContent = 'Laisse tes épaules descendre…'; startPhase(); }
+  else { orb.style.transitionDuration = '1.5s'; orb.style.transform = 'scale(.55)'; $('phase').textContent = 'Prêt·e ?'; $('num').textContent = ''; breathMod = 0; $('info').textContent = cycles ? `Bravo : ${cycles} cycle${cycles > 1 ? 's' : ''} 🔥` : 'Le feu respire avec toi.'; }
+});
+$('pattern').addEventListener('change', e => { state.settings.pattern = e.target.value; save(); if (breathing) { phaseI = 0; startPhase(); } });
+
+const panel = $('breath'), head = $('breathHead');
+function placePanel() {
+  if (!W || !H) return;
+  const r = panel.getBoundingClientRect();
+  if (state.panel.x === null) state.panel.x = 60;
+  state.panel.x = clamp(state.panel.x, 0, Math.max(0, W - (r.width || 270))); state.panel.y = clamp(state.panel.y, 0, Math.max(0, H - (r.height || 50)));
+  panel.style.left = state.panel.x + 'px'; panel.style.top = state.panel.y + 'px';
+}
+function applyPanel() { panel.classList.toggle('collapsed', state.panel.collapsed); panel.classList.toggle('hidden', !state.settings.showBreath); $('collapse').textContent = state.panel.collapsed ? '+' : '–'; placePanel(); }
+$('collapse').addEventListener('click', () => { state.panel.collapsed = !state.panel.collapsed; save(); applyPanel(); });
+let pdrag = null;
+head.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; pdrag = { dx: e.clientX - state.panel.x, dy: e.clientY - state.panel.y }; head.setPointerCapture(e.pointerId); });
+head.addEventListener('pointermove', e => { if (pdrag) { state.panel.x = e.clientX - pdrag.dx; state.panel.y = e.clientY - pdrag.dy; placePanel(); } });
+head.addEventListener('pointerup', () => { if (pdrag) { pdrag = null; save(); } });
+
+/* ---------- réglages ---------- */
+function applySettingsUI() {
+  const s = state.settings;
+  $('sky').value = s.sky; $('pattern').value = s.pattern; for (const k of ['fire', 'spark']) { $(k).value = s[k]; $(k + 'Out').textContent = s[k]; }
+  $('sound').checked = s.sound; $('showBreath').checked = s.showBreath;
+}
+$('gear').addEventListener('click', () => $('settings').classList.toggle('hidden'));
+$('closeSet').addEventListener('click', () => $('settings').classList.add('hidden'));
+$('sky').addEventListener('change', e => { state.settings.sky = e.target.value; save(); build(); });
+for (const k of ['fire', 'spark']) $(k).addEventListener('input', e => { state.settings[k] = +e.target.value; $(k + 'Out').textContent = e.target.value; save(); });
+$('sound').addEventListener('change', e => { state.settings.sound = e.target.checked; save(); unlock(); });
+$('showBreath').addEventListener('change', e => { state.settings.showBreath = e.target.checked; save(); applyPanel(); });
+
+function resize() {
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  if (!innerWidth || !innerHeight) return;
+  W = innerWidth; H = innerHeight; FX = W / 2; FY = H * .84;
+  cv.width = W * DPR; cv.height = H * DPR; cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  build(); placePanel();
+}
+window.addEventListener('resize', resize);
+resize(); applySettingsUI(); applyPanel();
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ciel étoilé</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#0a0e2a;font-family:"Segoe UI",system-ui,sans-serif}
+  canvas{position:fixed;inset:0;display:block;touch-action:none}
+  .panel{position:fixed;width:380px;background:rgba(18,20,50,.38);-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);
+    border:1px solid rgba(255,255,255,.16);border-radius:18px;color:#eef0ff;box-shadow:0 14px 44px rgba(0,0,0,.4);user-select:none}
+  .panel.hidden{display:none}
+  .head{display:flex;align-items:center;gap:8px;padding:13px 16px;cursor:grab}
+  .head:active{cursor:grabbing}
+  .title{font-weight:600;font-size:15px;flex:1;letter-spacing:.3px}
+  .meta{font-size:12px;opacity:.65}
+  .icon{background:none;border:0;color:inherit;font-size:16px;width:26px;height:26px;border-radius:8px;cursor:pointer;opacity:.75}
+  .icon:hover{background:rgba(255,255,255,.14);opacity:1}
+  .body{padding:0 16px 14px}
+  .collapsed .body{display:none}
+  .grid{display:grid;grid-template-columns:minmax(0,1fr) repeat(7,22px) 34px;gap:6px 4px;align-items:center;font-size:13.5px}
+  .day{font-size:10.5px;text-align:center;opacity:.55;text-transform:uppercase}
+  .day.today{opacity:1;color:#ffd98a;font-weight:700}
+  .hname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:4px}
+  .hname .del{background:none;border:0;color:inherit;opacity:0;cursor:pointer;font-size:14px;padding:0}
+  .hname:hover .del{opacity:.55}
+  .dot{width:18px;height:18px;border-radius:50%;border:1.5px solid rgba(255,255,255,.28);background:none;cursor:pointer;padding:0;margin:auto;transition:transform .25s cubic-bezier(.3,1.6,.5,1),background .3s}
+  .dot:hover{transform:scale(1.15);border-color:rgba(255,255,255,.6)}
+  .dot.on{background:radial-gradient(circle at 35% 35%,#fff6d8,#ffc85a 60%,#e79b2f);border-color:transparent;box-shadow:0 0 10px rgba(255,200,90,.7)}
+  .dot.todaycol{border-color:rgba(255,217,138,.6)}
+  .streak{font-size:12px;opacity:.85;text-align:right}
+  form{display:flex;gap:6px;margin-top:12px}
+  input[type=text]{flex:1;min-width:0;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.16);border-radius:10px;color:#fff;padding:8px 10px;font:inherit;font-size:13.5px;outline:none}
+  input[type=text]:focus{border-color:rgba(255,255,255,.45)}
+  input::placeholder{color:rgba(255,255,255,.45)}
+  .add{background:linear-gradient(135deg,#ffcf7a,#f39a4a);border:0;color:#2a1a08;border-radius:10px;width:36px;font-size:20px;cursor:pointer;font-weight:700}
+  .empty{font-size:13px;opacity:.6;font-style:italic;padding:4px 0}
+  .fab{position:fixed;right:18px;bottom:60px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.25);
+    background:rgba(18,20,50,.3);backdrop-filter:blur(10px);color:#fff;font-size:20px;cursor:pointer;opacity:.4;transition:.2s}
+  .fab:hover{opacity:1}
+  #settings{right:18px;bottom:110px;width:265px}
+  .set label{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;font-size:13px;margin:10px 0}
+  .set input[type=range]{width:100%;accent-color:#ffc85a;margin-top:4px}
+  .set select{background:rgba(0,0,0,.3);color:#fff;border:1px solid rgba(255,255,255,.22);border-radius:8px;padding:4px 8px;font:inherit}
+  .set select option{color:#000}
+  .set .row{justify-content:flex-start;gap:8px}
+  .btns{display:flex;gap:6px}
+  .btn{flex:1;margin-top:6px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:10px;padding:8px;font:inherit;font-size:12.5px;cursor:pointer}
+  .btn:hover{background:rgba(255,255,255,.22)}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+
+<div id="habits" class="panel">
+  <div class="head" id="habitsHead"><span class="title">Mes habitudes</span><span id="score" class="meta"></span><button id="collapse" class="icon" title="Réduire / déplier">–</button></div>
+  <div class="body">
+    <div id="grid" class="grid"></div>
+    <form id="addForm" autocomplete="off"><input type="text" id="newHabit" maxlength="40" placeholder="Nouvelle habitude…"><button class="add" title="Ajouter">+</button></form>
+  </div>
+</div>
+
+<button id="gear" class="fab" title="Réglages">⚙</button>
+<div id="settings" class="panel hidden">
+  <div class="head"><span class="title">Réglages du ciel</span><button id="closeSet" class="icon" title="Fermer">×</button></div>
+  <div class="body set">
+    <label>Ciel
+      <select id="theme"><option value="aurore">Aurore boréale</option><option value="indigo">Nuit indigo</option><option value="crepuscule">Crépuscule rose</option></select>
+    </label>
+    <label>Étoiles <output id="starsOut"></output><input type="range" id="stars" min="1" max="10"></label>
+    <label>Étoiles filantes <output id="shootOut"></output><input type="range" id="shoot" min="0" max="10"></label>
+    <label class="row"><input type="checkbox" id="parallax"> Le ciel suit doucement la souris</label>
+    <label class="row"><input type="checkbox" id="showHabits"> Afficher les habitudes</label>
+    <div class="btns"><button id="undo" class="btn">Annuler un trait</button><button id="clearLines" class="btn">Effacer les traits</button></div>
+    <p style="font-size:11.5px;opacity:.72;line-height:1.45;margin:10px 0 0">Glisser d'une étoile à une autre : tracer une constellation<br>Double-clic dans le ciel : une étoile filante<br>Cocher une habitude aujourd'hui : une étoile filante pour toi ✨</p>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+const TAU = Math.PI * 2;
+const rand = (a, b) => a + Math.random() * (b - a);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function mulberry(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+const $ = id => document.getElementById(id);
+
+const KEY = 'ciel-etoile-v1';
+const defaults = {
+  habits: [{ id: 1, name: 'Lire 20 minutes', days: {} }, { id: 2, name: 'Marcher dehors', days: {} }, { id: 3, name: 'Se coucher avant minuit', days: {} }],
+  lines: [],
+  settings: { theme: 'aurore', stars: 6, shoot: 4, parallax: true, showHabits: true },
+  panel: { x: 40, y: 40, collapsed: false },
+};
+let state;
+try { state = Object.assign({}, defaults, JSON.parse(localStorage.getItem(KEY)) || {}); } catch { state = structuredClone(defaults); }
+state.settings = Object.assign({}, defaults.settings, state.settings);
+state.panel = Object.assign({}, defaults.panel, state.panel);
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
+
+const THEMES = {
+  aurore:     { sky: ['#020a14', '#08202e', '#0f3440'], mtn: ['#0d2a33', '#0a1f27', '#06141a'], mist: 'rgba(120,220,200,0.07)', aurora: true, line: '255,225,160' },
+  indigo:     { sky: ['#060920', '#141a46', '#33295a'], mtn: ['#1a1840', '#121131', '#0a0a20'], mist: 'rgba(150,140,255,0.06)', aurora: false, line: '255,220,150' },
+  crepuscule: { sky: ['#15123a', '#4a2f6b', '#c46a7a'], mtn: ['#3a2852', '#271c3e', '#160f28'], mist: 'rgba(255,170,190,0.08)', aurora: false, line: '255,235,200' },
+};
+const th = () => THEMES[state.settings.theme] || THEMES.aurore;
+
+const cv = $('sky'), ctx = cv.getContext('2d');
+const bg = document.createElement('canvas'), bx = bg.getContext('2d');
+const au = document.createElement('canvas'), ax = au.getContext('2d');
+let W = 0, H = 0, DPR = 1, stars = [], mountains = [], shooting = [];
+
+function build() {
+  const t = th();
+  bg.width = W * DPR; bg.height = H * DPR; bx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const g = bx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, t.sky[0]); g.addColorStop(.55, t.sky[1]); g.addColorStop(1, t.sky[2]);
+  bx.fillStyle = g; bx.fillRect(0, 0, W, H);
+  // voie lactée : bande diagonale de poussière d'étoiles
+  const R = mulberry(3);
+  bx.save(); bx.translate(W * .5, H * .4); bx.rotate(-.5);
+  for (let i = 0; i < 9; i++) {
+    const x = (R() - .5) * W * 1.3, y = (R() - .5) * 80, r = 120 + R() * 200;
+    const ng = bx.createRadialGradient(x, y, 0, x, y, r);
+    ng.addColorStop(0, `rgba(${180 + R() * 60},${170 + R() * 50},255,0.06)`); ng.addColorStop(1, 'rgba(0,0,0,0)');
+    bx.fillStyle = ng; bx.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+  for (let i = 0; i < W * 2.2; i++) {
+    const x = (R() - .5) * W * 1.5, y = (R() + R() + R() - 1.5) * 90;
+    bx.fillStyle = `rgba(255,255,255,${R() * .35})`; bx.fillRect(x, y, R() < .9 ? .7 : 1.3, R() < .9 ? .7 : 1.3);
+  }
+  bx.restore();
+  // étoiles (positions stables pour garder les constellations)
+  const S = mulberry(77), n = Math.floor(W * H / 9000 * (state.settings.stars / 6) + 40);
+  stars = [];
+  for (let i = 0; i < n; i++) {
+    const big = S() < .08;
+    stars.push({ fx: S(), fy: S() * .8, r: big ? 1.4 + S() * 1.2 : .5 + S() * .9, d: .2 + S() * .8, tw: S() * TAU, sp: .5 + S() * 2,
+      hue: S() < .15 ? 'rgb(255,214,170)' : S() < .3 ? 'rgb(180,205,255)' : 'rgb(255,255,255)', glow: 0 });
+  }
+  // montagnes
+  const M = mulberry(9);
+  mountains = t.mtn.map((col, li) => {
+    const base = H * (.72 + li * .08), amp = 120 - li * 30, ph = [M() * TAU, M() * TAU, M() * TAU], pts = [];
+    for (let x = -60; x <= W + 60; x += 12) pts.push(base - Math.abs(Math.sin(x * .0016 + ph[0])) * amp - Math.sin(x * .006 + ph[1]) * amp * .25 - Math.sin(x * .021 + ph[2]) * 6);
+    return { col, pts, depth: .15 + li * .2 };
+  });
+  au.width = Math.ceil(W / 4); au.height = Math.ceil(H / 4);
+}
+
+/* ---------- interactions ---------- */
+const mouse = { x: 0, y: 0, px: 0, py: 0 };
+let link = null, hover = -1;
+const starPos = (s) => {
+  const p = state.settings.parallax ? s.d : 0;
+  return { x: s.fx * W - mouse.px * p * 14, y: s.fy * H - mouse.py * p * 10 };
+};
+function starAt(x, y) {
+  let best = -1, bd = 18;
+  stars.forEach((s, i) => { const p = starPos(s), d = Math.hypot(p.x - x, p.y - y); if (d < bd) { bd = d; best = i; } });
+  return best;
+}
+function shoot(x, y) {
+  const dir = Math.random() < .5 ? 1 : -1, sp = rand(600, 900);
+  shooting.push({ x: x ?? rand(W * .1, W * .9), y: y ?? rand(H * .05, H * .35), vx: dir * sp * .85, vy: sp * .45, life: 1 });
+}
+cv.addEventListener('pointermove', e => {
+  mouse.x = e.clientX; mouse.y = e.clientY;
+  hover = starAt(e.clientX, e.clientY);
+  cv.style.cursor = hover >= 0 ? 'pointer' : 'default';
+});
+cv.addEventListener('pointerdown', e => {
+  const i = starAt(e.clientX, e.clientY);
+  if (i >= 0) { link = { from: i }; stars[i].glow = 1; cv.setPointerCapture(e.pointerId); }
+});
+cv.addEventListener('pointerup', e => {
+  if (!link) return;
+  const j = starAt(e.clientX, e.clientY);
+  if (j >= 0 && j !== link.from && !state.lines.some(([a, b]) => (a === link.from && b === j) || (a === j && b === link.from))) {
+    state.lines.push([link.from, j]); stars[j].glow = 1; save();
+  }
+  link = null;
+});
+cv.addEventListener('dblclick', e => { if (starAt(e.clientX, e.clientY) < 0) shoot(e.clientX - 200, e.clientY - 100); });
+
+/* ---------- boucle ---------- */
+let last = performance.now(), T = 0, nextShoot = 5;
+function loop(now) {
+  requestAnimationFrame(loop);
+  const dt = Math.min(.05, (now - last) / 1000); last = now; T += dt;
+  if (!W || !H) return;
+  const t = th();
+  // parallaxe adoucie
+  const tx = state.settings.parallax ? (mouse.x / W - .5) : 0, ty = state.settings.parallax ? (mouse.y / H - .5) : 0;
+  mouse.px += (tx - mouse.px) * Math.min(1, dt * 1.5); mouse.py += (ty - mouse.py) * Math.min(1, dt * 1.5);
+
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.drawImage(bg, 0, 0);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+  // aurore boréale (dessinée en basse résolution pour un flou naturel)
+  if (t.aurora) {
+    ax.setTransform(1, 0, 0, 1, 0, 0); ax.clearRect(0, 0, au.width, au.height);
+    ax.globalCompositeOperation = 'lighter';
+    const bands = [[.33, ['rgba(80,255,170,0)', 'rgba(80,255,170,0.42)', 'rgba(60,200,180,0.08)']], [.42, ['rgba(120,140,255,0)', 'rgba(150,110,255,0.30)', 'rgba(80,220,200,0.06)']], [.27, ['rgba(60,255,200,0)', 'rgba(60,240,190,0.25)', 'rgba(0,0,0,0)']]];
+    bands.forEach(([by, cols], bi) => {
+      const w = au.width, h = au.height, base = h * by;
+      const gr = ax.createLinearGradient(0, base - h * .25, 0, base + h * .04);
+      gr.addColorStop(0, cols[0]); gr.addColorStop(.75, cols[1]); gr.addColorStop(1, cols[2]);
+      ax.fillStyle = gr; ax.beginPath();
+      const ys = [];
+      for (let x = 0; x <= w + 4; x += 3) {
+        const X = x * 4, y = base + Math.sin(X * .0025 + T * .12 + bi) * h * .06 + Math.sin(X * .0071 - T * .2 + bi * 2) * h * .025;
+        const top = y - h * (.12 + .1 * (.5 + .5 * Math.sin(X * .004 + T * .3 + bi * 3)));
+        ys.push([x, y, top]);
+      }
+      ax.moveTo(0, ys[0][1]);
+      for (const [x, y] of ys) ax.lineTo(x, y);
+      for (let i = ys.length - 1; i >= 0; i--) ax.lineTo(ys[i][0], ys[i][2]);
+      ax.closePath(); ax.fill();
+    });
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.filter = 'blur(6px)';
+    ctx.drawImage(au, -mouse.px * 8, -mouse.py * 5, W + 4, H + 4); ctx.restore();
+  }
+
+  // étoiles
+  for (let i = 0; i < stars.length; i++) {
+    const s = stars[i], p = starPos(s);
+    const tw = .55 + .45 * Math.sin(T * s.sp + s.tw);
+    s.glow = Math.max(0, s.glow - dt * .5);
+    const r = s.r * (1 + s.glow * 1.5) * (i === hover ? 1.6 : 1);
+    ctx.globalAlpha = Math.min(1, tw + s.glow);
+    ctx.fillStyle = s.hue;
+    ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, TAU); ctx.fill();
+    if (s.r > 1.3 || s.glow > 0 || i === hover) {
+      const gr = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r * 6);
+      gr.addColorStop(0, 'rgba(255,255,255,0.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = gr; ctx.fillRect(p.x - r * 6, p.y - r * 6, r * 12, r * 12);
+      if (s.r > 2) { ctx.strokeStyle = 'rgba(255,255,255,0.25)'; ctx.lineWidth = .6; ctx.beginPath(); ctx.moveTo(p.x - r * 5, p.y); ctx.lineTo(p.x + r * 5, p.y); ctx.moveTo(p.x, p.y - r * 5); ctx.lineTo(p.x, p.y + r * 5); ctx.stroke(); }
+    }
+  }
+  ctx.globalAlpha = 1;
+
+  // constellations
+  ctx.save(); ctx.lineCap = 'round';
+  ctx.shadowColor = `rgba(${t.line},0.8)`; ctx.shadowBlur = 8;
+  ctx.strokeStyle = `rgba(${t.line},${.45 + .1 * Math.sin(T)})`; ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  for (const [a, b] of state.lines) { if (!stars[a] || !stars[b]) continue; const A = starPos(stars[a]), B = starPos(stars[b]); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); }
+  ctx.stroke();
+  if (link) { const A = starPos(stars[link.from]); ctx.setLineDash([4, 6]); ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke(); }
+  ctx.restore();
+
+  // étoiles filantes
+  nextShoot -= dt * (state.settings.shoot / 4);
+  if (state.settings.shoot > 0 && nextShoot <= 0) { shoot(); nextShoot = rand(6, 16); }
+  for (const s of shooting) {
+    s.x += s.vx * dt; s.y += s.vy * dt; s.life -= dt * .9;
+    const len = 140, m = Math.hypot(s.vx, s.vy), ex = s.x - s.vx / m * len, ey = s.y - s.vy / m * len;
+    const gr = ctx.createLinearGradient(s.x, s.y, ex, ey);
+    gr.addColorStop(0, `rgba(255,255,255,${Math.max(0, s.life)})`); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.strokeStyle = gr; ctx.lineWidth = 1.8; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(ex, ey); ctx.stroke();
+  }
+  shooting = shooting.filter(s => s.life > 0);
+
+  // montagnes et brume
+  mountains.forEach((m, li) => {
+    const ox = state.settings.parallax ? -mouse.px * m.depth * 30 : 0;
+    ctx.fillStyle = m.col; ctx.beginPath(); ctx.moveTo(-60 + ox, H);
+    m.pts.forEach((y, i) => ctx.lineTo(-60 + i * 12 + ox, y)); ctx.lineTo(W + 60 + ox, H); ctx.fill();
+    const mg = ctx.createLinearGradient(0, H * (.7 + li * .08), 0, H);
+    mg.addColorStop(0, 'rgba(0,0,0,0)'); mg.addColorStop(.4, t.mist); mg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = mg; ctx.fillRect(0, H * (.62 + li * .08), W, H * .4);
+  });
+}
+
+/* ---------- habitudes ---------- */
+const keyOf = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const lastDays = () => { const out = []; for (let i = 6; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); out.push(d); } return out; };
+function streak(h) {
+  const d = new Date(); let n = 0;
+  if (!h.days[keyOf(d)]) d.setDate(d.getDate() - 1);
+  while (h.days[keyOf(d)]) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+function renderHabits() {
+  const grid = $('grid'); grid.innerHTML = '';
+  const days = lastDays(), today = keyOf(new Date());
+  const ini = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
+  grid.append(document.createElement('span'));
+  for (const d of days) { const s = document.createElement('span'); s.className = 'day' + (keyOf(d) === today ? ' today' : ''); s.textContent = ini[d.getDay()]; grid.append(s); }
+  grid.append(document.createElement('span'));
+  if (!state.habits.length) { const e = document.createElement('div'); e.className = 'empty'; e.style.gridColumn = '1 / -1'; e.textContent = 'Ajoute une première habitude ✨'; grid.append(e); }
+  let doneToday = 0;
+  for (const h of state.habits) {
+    const name = document.createElement('div'); name.className = 'hname';
+    const del = document.createElement('button'); del.className = 'del'; del.textContent = '×'; del.title = 'Supprimer'; del.dataset.del = h.id;
+    const label = document.createElement('span'); label.textContent = h.name; label.title = h.name;
+    name.append(del, label); grid.append(name);
+    for (const d of days) {
+      const k = keyOf(d), b = document.createElement('button');
+      b.className = 'dot' + (h.days[k] ? ' on' : '') + (k === today ? ' todaycol' : '');
+      b.dataset.h = h.id; b.dataset.k = k; b.title = d.toLocaleDateString('fr-CA', { weekday: 'long', day: 'numeric', month: 'long' });
+      grid.append(b);
+    }
+    if (h.days[today]) doneToday++;
+    const st = document.createElement('span'); st.className = 'streak'; const n = streak(h); st.textContent = n ? `${n}🔥` : ''; grid.append(st);
+  }
+  $('score').textContent = state.habits.length ? `${doneToday}/${state.habits.length} aujourd'hui` : '';
+}
+$('grid').addEventListener('click', e => {
+  const del = e.target.closest('[data-del]');
+  if (del) { state.habits = state.habits.filter(h => h.id != del.dataset.del); save(); renderHabits(); return; }
+  const b = e.target.closest('.dot'); if (!b) return;
+  const h = state.habits.find(h => h.id == b.dataset.h), k = b.dataset.k;
+  if (h.days[k]) delete h.days[k]; else {
+    h.days[k] = true;
+    if (k === keyOf(new Date())) { shoot(); setTimeout(shoot, 400); const s = stars[Math.floor(Math.random() * stars.length)]; if (s) s.glow = 1.5; }
+  }
+  save(); renderHabits();
+});
+$('addForm').addEventListener('submit', e => {
+  e.preventDefault(); const v = $('newHabit').value.trim(); if (!v) return;
+  state.habits.push({ id: Date.now(), name: v, days: {} }); $('newHabit').value = ''; save(); renderHabits();
+});
+const panel = $('habits'), head = $('habitsHead');
+function placePanel() {
+  if (!W || !H) return;
+  const r = panel.getBoundingClientRect();
+  state.panel.x = clamp(state.panel.x, 0, Math.max(0, W - (r.width || 380))); state.panel.y = clamp(state.panel.y, 0, Math.max(0, H - (r.height || 50)));
+  panel.style.left = state.panel.x + 'px'; panel.style.top = state.panel.y + 'px';
+}
+function applyPanel() {
+  panel.classList.toggle('collapsed', state.panel.collapsed); panel.classList.toggle('hidden', !state.settings.showHabits);
+  $('collapse').textContent = state.panel.collapsed ? '+' : '–'; placePanel();
+}
+$('collapse').addEventListener('click', () => { state.panel.collapsed = !state.panel.collapsed; save(); applyPanel(); });
+let pdrag = null;
+head.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; pdrag = { dx: e.clientX - state.panel.x, dy: e.clientY - state.panel.y }; head.setPointerCapture(e.pointerId); });
+head.addEventListener('pointermove', e => { if (pdrag) { state.panel.x = e.clientX - pdrag.dx; state.panel.y = e.clientY - pdrag.dy; placePanel(); } });
+head.addEventListener('pointerup', () => { if (pdrag) { pdrag = null; save(); } });
+
+/* ---------- réglages ---------- */
+function applySettingsUI() {
+  const s = state.settings;
+  $('theme').value = s.theme; for (const k of ['stars', 'shoot']) { $(k).value = s[k]; $(k + 'Out').textContent = s[k]; }
+  $('parallax').checked = s.parallax; $('showHabits').checked = s.showHabits;
+}
+$('gear').addEventListener('click', () => $('settings').classList.toggle('hidden'));
+$('closeSet').addEventListener('click', () => $('settings').classList.add('hidden'));
+$('theme').addEventListener('change', e => { state.settings.theme = e.target.value; save(); build(); });
+$('stars').addEventListener('change', e => { state.settings.stars = +e.target.value; state.lines = []; save(); build(); applySettingsUI(); });
+$('stars').addEventListener('input', e => { $('starsOut').textContent = e.target.value; });
+$('shoot').addEventListener('input', e => { state.settings.shoot = +e.target.value; $('shootOut').textContent = e.target.value; save(); });
+$('parallax').addEventListener('change', e => { state.settings.parallax = e.target.checked; save(); });
+$('showHabits').addEventListener('change', e => { state.settings.showHabits = e.target.checked; save(); applyPanel(); });
+$('undo').addEventListener('click', () => { state.lines.pop(); save(); });
+$('clearLines').addEventListener('click', () => { state.lines = []; save(); });
+
+function resize() {
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  if (!innerWidth || !innerHeight) return;
+  W = innerWidth; H = innerHeight; mouse.x = W / 2; mouse.y = H / 2;
+  cv.width = W * DPR; cv.height = H * DPR; cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  build(); placePanel();
+}
+window.addEventListener('resize', resize);
+resize(); applySettingsUI(); renderHabits(); applyPanel();
+setInterval(renderHabits, 60000); // passe au jour suivant à minuit
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

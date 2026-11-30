@@ -1,0 +1,679 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jardin zen</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#e8dcc4;font-family:"Segoe UI",system-ui,sans-serif}
+  canvas{position:fixed;inset:0;display:block;cursor:none;touch-action:none}
+  .panel{position:fixed;width:290px;background:rgba(40,34,28,.30);-webkit-backdrop-filter:blur(14px) saturate(1.15);backdrop-filter:blur(14px) saturate(1.15);
+    border:1px solid rgba(255,255,255,.28);border-radius:16px;color:#fbf7ef;box-shadow:0 12px 40px rgba(40,30,20,.25);user-select:none}
+  .panel.hidden{display:none}
+  .head{display:flex;align-items:center;gap:8px;padding:12px 14px;cursor:grab}
+  .head:active{cursor:grabbing}
+  .title{font-weight:600;font-size:15px;letter-spacing:.3px;flex:1}
+  .icon{background:none;border:0;color:inherit;font-size:16px;width:26px;height:26px;border-radius:8px;cursor:pointer;opacity:.75}
+  .icon:hover{background:rgba(255,255,255,.15);opacity:1}
+  .body{padding:0 16px 14px}
+  .collapsed .body{display:none}
+  .dots{display:flex;gap:5px}
+  .dots i{width:8px;height:8px;border-radius:50%;border:1.5px solid rgba(255,255,255,.7)}
+  .dots i.on{background:#e8673c;border-color:#e8673c}
+  .modes{display:flex;gap:4px;background:rgba(0,0,0,.18);padding:3px;border-radius:10px}
+  .modes button{flex:1;background:none;border:0;color:inherit;font:inherit;font-size:12px;padding:6px 2px;border-radius:8px;cursor:pointer;opacity:.75}
+  .modes button.on{background:rgba(255,255,255,.22);opacity:1;font-weight:600}
+  .time{font-size:56px;font-weight:300;text-align:center;letter-spacing:2px;font-variant-numeric:tabular-nums;margin:10px 0 4px;text-shadow:0 2px 12px rgba(0,0,0,.25)}
+  .bar{height:4px;background:rgba(255,255,255,.2);border-radius:2px;overflow:hidden}
+  .bar div{height:100%;width:0;background:#e8673c;transition:width .25s linear}
+  .ctrls{display:flex;justify-content:center;align-items:center;gap:18px;margin:14px 0 6px}
+  .round{width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;font-size:17px;cursor:pointer}
+  .round:hover{background:rgba(255,255,255,.22)}
+  .play{width:58px;height:58px;border-radius:50%;border:0;background:#e8673c;color:#fff;font-size:22px;cursor:pointer;box-shadow:0 6px 18px rgba(232,103,60,.45)}
+  .play:hover{filter:brightness(1.08)}
+  .sub{text-align:center;font-size:12px;opacity:.75;margin-top:6px}
+  .fab{position:fixed;right:18px;bottom:60px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.35);
+    background:rgba(40,34,28,.25);backdrop-filter:blur(10px);color:#fff;font-size:20px;cursor:pointer;opacity:.4;transition:.2s}
+  .fab:hover{opacity:1}
+  #settings{right:18px;bottom:110px;width:270px;max-height:calc(100vh - 140px);overflow:auto}
+  .set label{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;font-size:13px;margin:9px 0}
+  .set input[type=range]{width:100%;accent-color:#e8673c;margin-top:4px}
+  .set select{background:rgba(0,0,0,.25);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:4px 8px;font:inherit}
+  .set select option{color:#000}
+  .set .row{justify-content:flex-start;gap:8px}
+  .set h4{margin:14px 0 2px;font-size:11px;text-transform:uppercase;letter-spacing:1px;opacity:.6;font-weight:600}
+  .btns{display:flex;gap:6px;margin-top:8px}
+  .btn{flex:1;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:10px;padding:8px;font:inherit;font-size:12.5px;cursor:pointer}
+  .btn:hover{background:rgba(255,255,255,.26)}
+</style>
+</head>
+<body>
+<canvas id="garden"></canvas>
+
+<div id="timer" class="panel">
+  <div class="head" id="timerHead">
+    <span class="title">Minuteur</span>
+    <span id="dots" class="dots"></span>
+    <button id="collapse" class="icon" title="Réduire / déplier">–</button>
+  </div>
+  <div class="body">
+    <div class="modes" id="modes">
+      <button data-m="focus">Concentration</button>
+      <button data-m="short">Pause</button>
+      <button data-m="long">Longue pause</button>
+    </div>
+    <div id="time" class="time">25:00</div>
+    <div class="bar"><div id="barFill"></div></div>
+    <div class="ctrls">
+      <button id="reset" class="round" title="Recommencer">↺</button>
+      <button id="play" class="play" title="Démarrer / pause">▶</button>
+      <button id="skip" class="round" title="Passer à la suite">⏭</button>
+    </div>
+    <div id="sub" class="sub"></div>
+  </div>
+</div>
+
+<button id="gear" class="fab" title="Réglages">⚙</button>
+<div id="settings" class="panel hidden">
+  <div class="head"><span class="title">Réglages du jardin</span><button id="closeSet" class="icon" title="Fermer">×</button></div>
+  <div class="body set">
+    <h4>Jardin</h4>
+    <label>Dents du râteau <output id="tinesOut"></output><input type="range" id="tines" min="1" max="9"></label>
+    <label>Pierres <output id="stonesOut"></output><input type="range" id="stones" min="1" max="9"></label>
+    <label>Sable
+      <select id="palette">
+        <option value="clair">Sable clair</option>
+        <option value="gris">Gravier gris</option>
+        <option value="nuit">Clair de lune</option>
+      </select>
+    </label>
+    <label>Saison
+      <select id="season">
+        <option value="printemps">Printemps · sakura</option>
+        <option value="automne">Automne · érable</option>
+      </select>
+    </label>
+    <div class="btns">
+      <button id="smooth" class="btn">Lisser le sable</button>
+      <button id="regen" class="btn">Nouveau jardin</button>
+    </div>
+    <h4>Minuteur</h4>
+    <label>Concentration (min) <output id="focusOut"></output><input type="range" id="focusD" min="5" max="90" step="5"></label>
+    <label>Pause (min) <output id="shortOut"></output><input type="range" id="shortD" min="1" max="20"></label>
+    <label>Longue pause (min) <output id="longOut"></output><input type="range" id="longD" min="5" max="45" step="5"></label>
+    <label class="row"><input type="checkbox" id="sound"> Son de cloche à la fin</label>
+    <label class="row"><input type="checkbox" id="showTimer"> Afficher le minuteur</label>
+    <p style="font-size:11.5px;opacity:.75;line-height:1.45;margin:10px 0 0">
+      Glisser sur le sable : ratisser<br>
+      Glisser une pierre : la déplacer (le sable se reforme autour)<br>
+      Clic sur la branche de sakura : la secouer 🌸<br>
+      Le râteau pousse les pétales et les feuilles<br>
+      À la fin d'une session : une pluie de pétales
+    </p>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+const TAU = Math.PI * 2, SP = 9;
+const rand = (a, b) => a + Math.random() * (b - a);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function mulberry(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+
+/* ---------- état ---------- */
+const KEY = 'jardin-zen-v1';
+const defaults = {
+  settings: { tines: 5, stones: 5, palette: 'clair', season: 'printemps', focus: 25, short: 5, long: 15, sound: true, showTimer: true },
+  panel: { x: null, y: 40, collapsed: false },
+  timer: { mode: 'focus', running: false, endAt: 0, remaining: 25 * 60, done: 0 },
+  stones: [],
+};
+let state;
+try { state = Object.assign({}, defaults, JSON.parse(localStorage.getItem(KEY)) || {}); } catch { state = structuredClone(defaults); }
+for (const k of ['settings', 'panel', 'timer']) state[k] = Object.assign({}, defaults[k], state[k]);
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
+
+const PAL = {
+  clair: { base: [232, 220, 196], groove: 'rgba(205,190,160,0.9)', dark: 'rgba(120,95,60,0.38)', light: 'rgba(255,252,242,0.85)',
+           sun: 'rgba(255,240,210,0.10)', shade: 'rgba(80,60,30,0.10)', body: '#e8dcc4' },
+  gris:  { base: [204, 200, 192], groove: 'rgba(180,175,166,0.9)', dark: 'rgba(60,55,50,0.38)', light: 'rgba(255,255,255,0.75)',
+           sun: 'rgba(255,255,255,0.08)', shade: 'rgba(30,30,40,0.12)', body: '#ccc8c0' },
+  nuit:  { base: [88, 98, 122], groove: 'rgba(76,86,110,0.9)', dark: 'rgba(8,12,28,0.5)', light: 'rgba(200,215,255,0.35)',
+           sun: 'rgba(190,210,255,0.07)', shade: 'rgba(0,5,20,0.25)', body: '#586278' },
+};
+const pal = () => PAL[state.settings.palette] || PAL.clair;
+
+/* ---------- toiles ---------- */
+const cv = document.getElementById('garden'), ctx = cv.getContext('2d');
+const sand = document.createElement('canvas'), sx = sand.getContext('2d');
+const rake = document.createElement('canvas'), rk = rake.getContext('2d');
+const snap = document.createElement('canvas'), sn = snap.getContext('2d');
+let W = 0, H = 0, DPR = 1;
+
+function drawSand() {
+  sand.width = W * DPR; sand.height = H * DPR;
+  const [r, g, b] = pal().base;
+  const img = sx.createImageData(sand.width, sand.height), d = img.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const n = (Math.random() - .5) * 26 + (Math.random() < .015 ? (Math.random() - .5) * 70 : 0);
+    d[i] = r + n; d[i + 1] = g + n; d[i + 2] = b + n * .9; d[i + 3] = 255;
+  }
+  sx.putImageData(img, 0, 0);
+}
+
+/* ---------- sillons ---------- */
+function tracePath(c, p, ox, oy) {
+  if (p.circle) { c.moveTo(p.x + p.r + ox, p.y + oy); c.arc(p.x + ox, p.y + oy, p.r, 0, TAU); return; }
+  const a = p.pts; if (a.length < 2) return;
+  c.moveTo(a[0].x + ox, a[0].y + oy);
+  for (let i = 1; i < a.length - 1; i++) c.quadraticCurveTo(a[i].x + ox, a[i].y + oy, (a[i].x + a[i + 1].x) / 2 + ox, (a[i].y + a[i + 1].y) / 2 + oy);
+  const l = a[a.length - 1]; c.lineTo(l.x + ox, l.y + oy);
+}
+function grooves(c, paths) {
+  const P = pal();
+  c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
+  for (const [col, lw, ox, oy] of [[P.dark, 2.6, .9, 1.4], [P.light, 1.7, -1, -1.2], [P.groove, 2.2, 0, 0]]) {
+    c.strokeStyle = col; c.lineWidth = lw; c.beginPath();
+    for (const p of paths) tracePath(c, p, ox, oy);
+    c.stroke();
+  }
+  c.restore();
+}
+function offsetLines(a, t) {
+  const n = a.length, N = [];
+  for (let i = 0; i < n; i++) {
+    const p = a[Math.max(0, i - 1)], q = a[Math.min(n - 1, i + 1)];
+    const dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 1;
+    N.push({ x: -dy / d, y: dx / d });
+  }
+  const out = [];
+  for (let k = 0; k < t; k++) {
+    const o = (k - (t - 1) / 2) * SP;
+    out.push({ pts: a.map((p, i) => ({ x: p.x + N[i].x * o, y: p.y + N[i].y * o })) });
+  }
+  return out;
+}
+function setDpr(c) { c.setTransform(DPR, 0, 0, DPR, 0, 0); }
+
+function ringsAround(s) {
+  const R0 = s.r * 1.25 + 8, n = 4;
+  setDpr(rk);
+  rk.save(); rk.globalCompositeOperation = 'destination-out';
+  rk.beginPath(); rk.arc(s.x, s.y, R0 + (n - 1) * SP + SP * .6, 0, TAU); rk.fill(); rk.restore();
+  const rings = [];
+  for (let k = 0; k < n; k++) rings.push({ circle: true, x: s.x, y: s.y, r: R0 + k * SP });
+  grooves(rk, rings);
+}
+function freshRake() {
+  rake.width = W * DPR; rake.height = H * DPR; setDpr(rk);
+  const lines = [], ph = Math.random() * TAU;
+  for (let y = -SP; y < H + SP; y += SP) {
+    const pts = [];
+    for (let x = -30; x <= W + 30; x += 40) pts.push({ x, y: y + Math.sin(x * .004 + ph) * 7 });
+    lines.push({ pts });
+  }
+  grooves(rk, lines);
+  for (const s of stones) ringsAround(s);
+}
+
+/* ---------- pierres ---------- */
+class Stone {
+  constructor(x, y, r, seed) {
+    this.x = x; this.y = y; this.r = r; this.seed = seed;
+    const R = mulberry(seed);
+    this.k = 16; this.rad = [];
+    for (let i = 0; i < this.k; i++) this.rad.push(.85 + R() * .2);
+    for (let p = 0; p < 2; p++) this.rad = this.rad.map((v, i, a) => (a[(i + this.k - 1) % this.k] + v * 2 + a[(i + 1) % this.k]) / 4);
+    this.rot = R() * TAU; this.stretch = 1.05 + R() * .3;
+    this.tone = 95 + R() * 45; this.moss = R() < .75; this.mossA = -Math.PI * .75 + (R() - .5);
+    this.specks = []; for (let i = 0; i < 30; i++) this.specks.push([R() * TAU, R() * .85, R() < .5]);
+  }
+  path(c, ox = 0, oy = 0) {
+    const pts = [];
+    for (let i = 0; i < this.k; i++) {
+      const a = i / this.k * TAU, rr = this.r * this.rad[i];
+      const lx = Math.cos(a) * rr * this.stretch, ly = Math.sin(a) * rr;
+      pts.push({ x: this.x + ox + lx * Math.cos(this.rot) - ly * Math.sin(this.rot), y: this.y + oy + lx * Math.sin(this.rot) + ly * Math.cos(this.rot) });
+    }
+    c.beginPath();
+    const k = pts.length;
+    c.moveTo((pts[k - 1].x + pts[0].x) / 2, (pts[k - 1].y + pts[0].y) / 2);
+    for (let i = 0; i < k; i++) { const a = pts[i], b = pts[(i + 1) % k]; c.quadraticCurveTo(a.x, a.y, (a.x + b.x) / 2, (a.y + b.y) / 2); }
+    c.closePath();
+  }
+  hit(x, y) { return Math.hypot(x - this.x, y - this.y) < this.r * 1.05; }
+  draw(c, lifted) {
+    const night = state.settings.palette === 'nuit', L = lifted ? 1.5 : 1;
+    c.save(); c.fillStyle = `rgba(30,20,10,${night ? .4 : .28})`;
+    c.filter = 'blur(6px)'; this.path(c, 10 * L, 14 * L); c.fill(); c.restore();
+    this.path(c);
+    const t = this.tone * (night ? .55 : 1);
+    const g = c.createRadialGradient(this.x - this.r * .4, this.y - this.r * .45, this.r * .1, this.x, this.y, this.r * 1.3);
+    g.addColorStop(0, `rgb(${t + 60},${t + 58},${t + 55})`); g.addColorStop(.55, `rgb(${t},${t - 2},${t - 5})`); g.addColorStop(1, `rgb(${t * .45},${t * .43},${t * .42})`);
+    c.fillStyle = g; c.fill();
+    c.save(); c.clip();
+    for (const [a, d, light] of this.specks) {
+      c.fillStyle = light ? 'rgba(255,255,255,0.18)' : 'rgba(0,0,0,0.18)';
+      c.beginPath(); c.arc(this.x + Math.cos(a) * d * this.r, this.y + Math.sin(a) * d * this.r, 1.2, 0, TAU); c.fill();
+    }
+    if (this.moss) {
+      const R = mulberry(this.seed + 9);
+      for (let i = 0; i < 60; i++) {
+        const a = this.mossA + (R() - .5) * 1.6, d = this.r * (.35 + R() * .7);
+        c.fillStyle = `hsla(${80 + R() * 35},${30 + R() * 20}%,${(night ? 18 : 32) + R() * 14}%,0.45)`;
+        c.beginPath(); c.arc(this.x + Math.cos(a) * d, this.y + Math.sin(a) * d, this.r * (.03 + R() * .07), 0, TAU); c.fill();
+      }
+    }
+    c.restore();
+    this.path(c); c.strokeStyle = 'rgba(0,0,0,0.25)'; c.lineWidth = 1; c.stroke();
+  }
+}
+let stones = [];
+function genStones() {
+  const n = state.settings.stones, out = [];
+  const clusters = n <= 2 ? 1 : n <= 5 ? 2 : 3;
+  const centers = [];
+  for (let i = 0; i < clusters; i++) centers.push({ x: W * rand(.2, .8), y: H * rand(.25, .78) });
+  for (let i = 0; i < n; i++) {
+    const c = centers[i % clusters], first = i < clusters;
+    const r = first ? rand(42, 62) : rand(16, 36);
+    let best = null;
+    for (let tries = 0; tries < 40; tries++) {
+      const x = first ? c.x : c.x + rand(-140, 140), y = first ? c.y : c.y + rand(-100, 100);
+      const ok = out.every(o => Math.hypot(o.x - x, o.y - y) > o.r + r + 18);
+      if (ok) { best = { x, y }; break; }
+    }
+    if (!best) best = { x: rand(80, W - 80), y: rand(80, H - 80) };
+    out.push(new Stone(clamp(best.x, r, W - r), clamp(best.y, r, H - r), r, Math.floor(Math.random() * 1e9)));
+  }
+  return out;
+}
+function saveStones() { state.stones = stones.map(s => ({ fx: s.x / W, fy: s.y / H, r: s.r, seed: s.seed })); save(); }
+function loadStones() {
+  if (state.stones.length === state.settings.stones)
+    stones = state.stones.map(o => new Stone(clamp(o.fx * W, o.r, W - o.r), clamp(o.fy * H, o.r, H - o.r), o.r, o.seed));
+  else { stones = genStones(); saveStones(); }
+}
+
+/* ---------- feuilles d'érable ---------- */
+const LEAF = ['#c0392b', '#d35400', '#e67e22', '#a93226', '#e8a317', '#b03a2e'];
+let leaves = [];
+function spawnLeaf(x, y) {
+  leaves.push({ x: x ?? rand(0, W), y: y ?? rand(0, H), z: 1, ph: rand(0, TAU), rot: rand(0, TAU), vr: rand(-1.2, 1.2),
+    s: rand(9, 15), col: pick(LEAF), life: rand(70, 140), a: 1 });
+}
+const PETAL = [['#ffe3ea', '#f7a9c1'], ['#fff0f4', '#f5b8cb'], ['#ffd5e1', '#ec8fae']];
+const spring = () => state.settings.season === 'printemps';
+function spawnPetal(x, y, z = 1) {
+  const c = PETAL[Math.floor(Math.random() * PETAL.length)];
+  leaves.push({ petal: true, x, y, z, ph: rand(0, TAU), rot: rand(0, TAU), vr: rand(-1.5, 1.5), s: rand(4.5, 7.5), c1: c[0], c2: c[1], life: rand(60, 120), a: 1, flip: rand(0, TAU) });
+}
+function spawnFromBranch(n = 1) {
+  for (let i = 0; i < n; i++) { const b = blossoms[Math.floor(Math.random() * blossoms.length)]; if (b) spawnPetal(b.x + rand(-6, 6), b.y + rand(-6, 6)); }
+}
+function petalPath(c, s) {
+  c.beginPath(); c.moveTo(0, -.7 * s); c.lineTo(.24 * s, -s);
+  c.bezierCurveTo(.95 * s, -.6 * s, .6 * s, .65 * s, 0, s);
+  c.bezierCurveTo(-.6 * s, .65 * s, -.95 * s, -.6 * s, -.24 * s, -s);
+  c.closePath();
+}
+
+/* ---------- branche de sakura ---------- */
+const branch = document.createElement('canvas'), bc = branch.getContext('2d');
+let blossoms = [], shake = 0;
+function buildBranch() {
+  branch.width = W * DPR; branch.height = H * DPR; bc.setTransform(DPR, 0, 0, DPR, 0, 0);
+  blossoms = [];
+  if (!spring()) return;
+  const R = mulberry(2024), U = Math.min(W, H);
+  const segs = [];
+  function grow(x, y, a, len, w, depth) {
+    const bend = (R() - .5) * .7;
+    const cx = x + Math.cos(a + bend) * len * .5, cy = y + Math.sin(a + bend) * len * .5;
+    const x2 = x + Math.cos(a) * len, y2 = y + Math.sin(a) * len;
+    segs.push([x, y, cx, cy, x2, y2, w]);
+    if (depth >= 1) {
+      const k = 1 + Math.round(depth * 1.4);
+      for (let i = 0; i < k; i++) {
+        const t = R(), q = 1 - t;
+        blossoms.push({ x: q * q * x + 2 * q * t * cx + t * t * x2 + (R() - .5) * 18, y: q * q * y + 2 * q * t * cy + t * t * y2 + (R() - .5) * 18,
+          r: U * (.008 + R() * .009), rot: R() * TAU, tone: Math.floor(R() * 3), bud: R() < .18 });
+      }
+    }
+    if (depth < 5 && w > 1.4) {
+      const n = depth < 2 ? 2 : (R() < .65 ? 2 : 1);
+      for (let i = 0; i < n; i++) grow(x2, y2, a + (i === 0 ? -1 : 1) * (.25 + R() * .45) + (R() - .5) * .2, len * (.6 + R() * .2), w * .62, depth + 1);
+    }
+  }
+  grow(-30, U * .05, .38, U * .25, U * .022, 0);
+  grow(W * .03, -30, 1.1, U * .17, U * .013, 1);
+  // bois
+  bc.lineCap = 'round';
+  for (const [x, y, cx, cy, x2, y2, w] of segs) {
+    const g = bc.createLinearGradient(x, y - w, x, y + w);
+    g.addColorStop(0, '#5c4040'); g.addColorStop(1, '#2e2020');
+    bc.strokeStyle = g; bc.lineWidth = w;
+    bc.beginPath(); bc.moveTo(x, y); bc.quadraticCurveTo(cx, cy, x2, y2); bc.stroke();
+  }
+  // fleurs à cinq pétales
+  const tones = [['#ffe6ee', '#f6a3bd'], ['#fff3f6', '#f3b6c8'], ['#ffd2df', '#e7819f']];
+  for (const b of blossoms) {
+    bc.save(); bc.translate(b.x, b.y); bc.rotate(b.rot);
+    const [c1, c2] = tones[b.tone];
+    if (b.bud) { bc.fillStyle = c2; bc.beginPath(); bc.ellipse(0, 0, b.r * .45, b.r * .62, 0, 0, TAU); bc.fill(); bc.restore(); continue; }
+    for (let i = 0; i < 5; i++) {
+      bc.save(); bc.rotate(i / 5 * TAU); bc.translate(0, -b.r * .55);
+      const g = bc.createRadialGradient(0, b.r * .4, 0, 0, 0, b.r * .7); g.addColorStop(0, c2); g.addColorStop(1, c1);
+      bc.fillStyle = g; petalPath(bc, b.r * .55); bc.fill(); bc.restore();
+    }
+    bc.fillStyle = '#d65a82'; bc.beginPath(); bc.arc(0, 0, b.r * .16, 0, TAU); bc.fill();
+    bc.fillStyle = '#ffd36b';
+    for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; bc.beginPath(); bc.arc(Math.cos(a) * b.r * .3, Math.sin(a) * b.r * .3, b.r * .05 + .4, 0, TAU); bc.fill(); }
+    bc.restore();
+  }
+}
+const nearBlossom = (x, y) => blossoms.some(b => Math.hypot(b.x - x, b.y - y) < b.r + 14);
+
+function leafPath(c, s) {
+  const tips = [1, .42, .88, .4, .62, .3, .62, .4, .88, .42];
+  c.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + i * TAU / 10, r = s * tips[i];
+    i ? c.lineTo(Math.cos(a) * r, Math.sin(a) * r) : c.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+  }
+  c.closePath();
+}
+function drawLeaf(c, l) {
+  const sc = 1 + l.z * .7, sh = l.z * 40 + 2;
+  if (l.petal) {
+    const fx = l.z > 0 ? Math.cos(l.flip) : .85;
+    c.save(); c.globalAlpha = l.a * (.22 - l.z * .1);
+    c.translate(l.x + sh * .6, l.y + sh); c.rotate(l.rot); c.scale(sc * fx, sc);
+    petalPath(c, l.s); c.fillStyle = 'rgb(60,30,30)'; c.fill(); c.restore();
+    c.save(); c.globalAlpha = l.a;
+    c.translate(l.x, l.y); c.rotate(l.rot); c.scale(sc * fx, sc);
+    const g = c.createLinearGradient(0, -l.s, 0, l.s); g.addColorStop(0, l.c1); g.addColorStop(1, l.c2);
+    petalPath(c, l.s); c.fillStyle = g; c.fill();
+    c.restore();
+    return;
+  }
+  c.save(); c.globalAlpha = l.a;
+  c.translate(l.x + sh * .6, l.y + sh); c.rotate(l.rot); c.scale(sc, sc);
+  leafPath(c, l.s); c.fillStyle = `rgba(40,25,10,${.25 - l.z * .12})`; c.fill();
+  c.restore();
+  c.save(); c.globalAlpha = l.a;
+  c.translate(l.x, l.y); c.rotate(l.rot); c.scale(sc, sc);
+  leafPath(c, l.s); c.fillStyle = l.col; c.fill();
+  c.strokeStyle = 'rgba(80,20,10,0.45)'; c.lineWidth = .8;
+  c.beginPath(); c.moveTo(0, l.s * .55); c.lineTo(0, -l.s * .8); c.moveTo(0, 0); c.lineTo(l.s * .7, -l.s * .3); c.moveTo(0, 0); c.lineTo(-l.s * .7, -l.s * .3);
+  c.moveTo(0, l.s * .3); c.lineTo(0, l.s * .9); c.stroke();
+  c.restore();
+}
+
+/* ---------- interactions ---------- */
+const mouse = { x: -999, y: -999, in: false, nx: 0, ny: 1 };
+let raking = null, dragStone = null;
+
+function renderRakeStroke() {
+  rk.setTransform(1, 0, 0, 1, 0, 0);
+  rk.clearRect(0, 0, rake.width, rake.height);
+  rk.drawImage(snap, 0, 0);
+  setDpr(rk);
+  const t = state.settings.tines, a = raking.pts;
+  if (a.length < 2) return;
+  rk.save(); rk.globalCompositeOperation = 'destination-out';
+  rk.lineCap = 'round'; rk.lineJoin = 'round'; rk.lineWidth = t * SP + 1;
+  rk.beginPath(); tracePath(rk, { pts: a }, 0, 0); rk.stroke(); rk.restore();
+  grooves(rk, offsetLines(a, t));
+}
+function takeSnap() {
+  snap.width = rake.width; snap.height = rake.height;
+  sn.drawImage(rake, 0, 0);
+}
+
+cv.addEventListener('pointerdown', e => {
+  const x = e.clientX, y = e.clientY;
+  if (spring() && nearBlossom(x, y)) { shake = 1; spawnFromBranch(18); return; }
+  cv.setPointerCapture(e.pointerId);
+  for (let i = stones.length - 1; i >= 0; i--) {
+    if (stones[i].hit(x, y)) {
+      const s = stones.splice(i, 1)[0]; stones.push(s);
+      dragStone = { s, ox: x - s.x, oy: y - s.y, sx: s.x, sy: s.y };
+      cv.style.cursor = 'grabbing';
+      return;
+    }
+  }
+  takeSnap();
+  raking = { pts: [{ x, y }] };
+});
+cv.addEventListener('pointermove', e => {
+  const x = e.clientX, y = e.clientY;
+  const dx = x - mouse.x, dy = y - mouse.y, d = Math.hypot(dx, dy);
+  if (d > 1.5 && d < 200) { mouse.nx += (-dy / d - mouse.nx) * .3; mouse.ny += (dx / d - mouse.ny) * .3; const m = Math.hypot(mouse.nx, mouse.ny) || 1; mouse.nx /= m; mouse.ny /= m; }
+  mouse.x = x; mouse.y = y; mouse.in = true;
+  if (dragStone) {
+    dragStone.s.x = clamp(x - dragStone.ox, 0, W); dragStone.s.y = clamp(y - dragStone.oy, 0, H);
+    return;
+  }
+  if (raking) {
+    const a = raking.pts, l = a[a.length - 1];
+    if (Math.hypot(x - l.x, y - l.y) > 5) {
+      a.push({ x, y });
+      if (a.length > 400) { renderRakeStroke(); takeSnap(); raking.pts = a.slice(-3); }
+      renderRakeStroke();
+      // le râteau pousse les feuilles posées
+      const reach = state.settings.tines * SP / 2 + 10;
+      for (const lf of leaves) if (lf.z <= 0 && Math.hypot(lf.x - x, lf.y - y) < reach) { lf.x += dx * 1.05; lf.y += dy * 1.05; lf.rot += (Math.random() - .5) * .3; }
+    }
+  }
+  cv.style.cursor = stones.some(s => s.hit(x, y)) ? 'grab' : (spring() && nearBlossom(x, y)) ? 'pointer' : 'none';
+});
+function endPointer() {
+  if (dragStone) {
+    const s = dragStone.s;
+    if (Math.hypot(s.x - dragStone.sx, s.y - dragStone.sy) > 4) { ringsAround(s); saveStones(); }
+    dragStone = null; cv.style.cursor = 'grab';
+  }
+  raking = null;
+}
+cv.addEventListener('pointerup', endPointer);
+cv.addEventListener('pointercancel', endPointer);
+cv.addEventListener('pointerleave', () => { mouse.in = false; });
+
+/* ---------- boucle ---------- */
+let last = performance.now(), T = 0, nextLeaf = 3;
+function loop(now) {
+  requestAnimationFrame(loop);
+  const dt = Math.min(.05, (now - last) / 1000); last = now; T += dt;
+  if (!W || !H || !sand.width) return;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.drawImage(sand, 0, 0);
+  ctx.drawImage(rake, 0, 0);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+  // lumière qui passe lentement
+  const P = pal(), R = Math.max(W, H) * .55;
+  const lx = W * (.5 + .4 * Math.sin(T * .02)), ly = H * (.35 + .2 * Math.cos(T * .015));
+  const g = ctx.createRadialGradient(lx, ly, 0, lx, ly, R);
+  g.addColorStop(0, P.sun); g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  const v = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .35, W / 2, H / 2, Math.hypot(W, H) * .6);
+  v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, P.shade);
+  ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
+
+  // feuilles posées sous les pierres, feuilles en l'air au-dessus
+  nextLeaf -= dt;
+  if (nextLeaf <= 0) {
+    if (spring()) { if (leaves.length < 90) spawnFromBranch(1); nextLeaf = rand(.5, 1.6); }
+    else { if (leaves.length < 14) spawnLeaf(); nextLeaf = rand(7, 16); }
+  }
+  for (const l of leaves) {
+    if (l.z > 0 && l.petal) {
+      l.z = Math.max(0, l.z - dt * .09); l.flip += dt * rand(2, 3.5);
+      l.x += (18 + Math.sin(T * .9 + l.ph) * 26) * dt; l.y += (22 + Math.cos(T * 1.4 + l.ph) * 10) * dt; l.rot += l.vr * dt;
+    } else if (l.z > 0) { l.z = Math.max(0, l.z - dt * .11); l.x += Math.sin(T * 1.3 + l.ph) * 22 * dt; l.y += 6 * dt; l.rot += l.vr * dt; }
+    else { l.life -= dt; if (l.life < 4) l.a = Math.max(0, l.life / 4); }
+  }
+  leaves = leaves.filter(l => l.life > 0);
+  for (const l of leaves) if (l.z <= 0) drawLeaf(ctx, l);
+  // ombre de la branche sur le sable (bouge avec elle)
+  shake = Math.max(0, shake - dt * .8);
+  const sway = Math.sin(T * .45) * .006 + Math.sin(T * 1.1) * .002 + shake * Math.sin(T * 18) * .012;
+  if (spring() && blossoms.length) {
+    ctx.save(); ctx.globalAlpha = state.settings.palette === 'nuit' ? .22 : .14; ctx.filter = 'blur(7px) brightness(0)';
+    ctx.translate(70, 110); ctx.rotate(sway * 1.4); ctx.drawImage(branch, 0, 0, W, H); ctx.restore();
+  }
+  for (const s of stones) s.draw(ctx, dragStone && dragStone.s === s);
+  for (const l of leaves) if (l.z > 0) drawLeaf(ctx, l);
+  if (spring() && blossoms.length) { ctx.save(); ctx.rotate(sway); ctx.drawImage(branch, 0, 0, W, H); ctx.restore(); }
+
+  // indicateur du râteau
+  if (mouse.in && !dragStone && !stones.some(s => s.hit(mouse.x, mouse.y))) {
+    const t = state.settings.tines;
+    ctx.fillStyle = state.settings.palette === 'nuit' ? 'rgba(220,230,255,0.55)' : 'rgba(90,60,30,0.45)';
+    for (let k = 0; k < t; k++) {
+      const o = (k - (t - 1) / 2) * SP;
+      ctx.beginPath(); ctx.arc(mouse.x + mouse.nx * o, mouse.y + mouse.ny * o, 2.2, 0, TAU); ctx.fill();
+    }
+  }
+}
+
+/* ---------- minuteur ---------- */
+const tm = state.timer;
+const LABEL = { focus: 'Concentration', short: 'Pause', long: 'Longue pause' };
+const dur = m => state.settings[m] * 60;
+const remaining = () => tm.running ? Math.max(0, (tm.endAt - Date.now()) / 1000) : tm.remaining;
+const timeEl = document.getElementById('time'), barEl = document.getElementById('barFill');
+const playEl = document.getElementById('play'), subEl = document.getElementById('sub'), dotsEl = document.getElementById('dots');
+let ac = null;
+function unlockAudio() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch {} }
+function bell() {
+  if (!state.settings.sound) return;
+  unlockAudio(); if (!ac) return;
+  for (const delay of [0, 1.6]) {
+    const t0 = ac.currentTime + delay;
+    for (const [f, gain] of [[392, .5], [784.6, .22], [1176, .1], [1572, .05]]) {
+      const o = ac.createOscillator(), v = ac.createGain();
+      o.type = 'sine'; o.frequency.value = f;
+      v.gain.setValueAtTime(0, t0); v.gain.linearRampToValueAtTime(gain * .35, t0 + .01);
+      v.gain.exponentialRampToValueAtTime(.0001, t0 + 4.5);
+      o.connect(v).connect(ac.destination); o.start(t0); o.stop(t0 + 4.6);
+    }
+  }
+}
+function setMode(m) { tm.mode = m; tm.running = false; tm.remaining = dur(m); save(); renderTimer(); }
+function finish() {
+  tm.running = false; bell();
+  shake = 1;
+  for (let i = 0; i < 12; i++) setTimeout(() => spring() ? spawnFromBranch(4) : spawnLeaf(), i * 180);
+  if (tm.mode === 'focus') { tm.done++; setMode(tm.done % 4 === 0 ? 'long' : 'short'); }
+  else setMode('focus');
+}
+function renderTimer() {
+  const r = remaining(), m = Math.floor(Math.ceil(r) / 60), s = Math.ceil(r) % 60;
+  timeEl.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  barEl.style.width = (100 * (1 - r / dur(tm.mode))) + '%';
+  playEl.textContent = tm.running ? '⏸' : '▶';
+  document.querySelectorAll('#modes button').forEach(b => b.classList.toggle('on', b.dataset.m === tm.mode));
+  dotsEl.innerHTML = '';
+  const filled = tm.done % 4;
+  for (let i = 0; i < 4; i++) { const d = document.createElement('i'); if (i < filled) d.className = 'on'; dotsEl.append(d); }
+  subEl.textContent = tm.mode === 'focus'
+    ? `Session ${tm.done + 1} · ${tm.running ? 'reste concentré·e' : 'prêt·e quand tu veux'}`
+    : `${LABEL[tm.mode]} · ratisse un peu le sable 🍃`;
+}
+playEl.addEventListener('click', () => {
+  unlockAudio();
+  if (tm.running) { tm.remaining = remaining(); tm.running = false; }
+  else { if (tm.remaining <= 0) tm.remaining = dur(tm.mode); tm.endAt = Date.now() + tm.remaining * 1000; tm.running = true; }
+  save(); renderTimer();
+});
+document.getElementById('reset').addEventListener('click', () => setMode(tm.mode));
+document.getElementById('skip').addEventListener('click', () => {
+  if (tm.mode === 'focus') { tm.done++; setMode(tm.done % 4 === 0 ? 'long' : 'short'); } else setMode('focus');
+});
+document.getElementById('modes').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setMode(b.dataset.m); });
+setInterval(() => { if (tm.running && remaining() <= 0) finish(); else renderTimer(); }, 250);
+
+/* ---------- panneau déplaçable ---------- */
+const panel = document.getElementById('timer'), head = document.getElementById('timerHead');
+function placePanel() {
+  if (!W || !H) return;
+  const r = panel.getBoundingClientRect();
+  if (state.panel.x === null) state.panel.x = W - (r.width || 290) - 40;
+  state.panel.x = clamp(state.panel.x, 0, Math.max(0, W - (r.width || 290)));
+  state.panel.y = clamp(state.panel.y, 0, Math.max(0, H - (r.height || 50)));
+  panel.style.left = state.panel.x + 'px'; panel.style.top = state.panel.y + 'px';
+}
+function applyPanel() {
+  panel.classList.toggle('collapsed', state.panel.collapsed);
+  panel.classList.toggle('hidden', !state.settings.showTimer);
+  document.getElementById('collapse').textContent = state.panel.collapsed ? '+' : '–';
+  placePanel();
+}
+document.getElementById('collapse').addEventListener('click', () => { state.panel.collapsed = !state.panel.collapsed; save(); applyPanel(); });
+let pdrag = null;
+head.addEventListener('pointerdown', e => {
+  if (e.target.closest('button')) return;
+  pdrag = { dx: e.clientX - state.panel.x, dy: e.clientY - state.panel.y }; head.setPointerCapture(e.pointerId);
+});
+head.addEventListener('pointermove', e => { if (pdrag) { state.panel.x = e.clientX - pdrag.dx; state.panel.y = e.clientY - pdrag.dy; placePanel(); } });
+head.addEventListener('pointerup', () => { if (pdrag) { pdrag = null; save(); } });
+
+/* ---------- réglages ---------- */
+const $ = id => document.getElementById(id);
+function applySettingsUI() {
+  const s = state.settings;
+  for (const k of ['tines', 'stones']) { $(k).value = s[k]; $(k + 'Out').textContent = s[k]; }
+  for (const k of ['focus', 'short', 'long']) { $(k + 'D').value = s[k]; $(k + 'Out').textContent = s[k]; }
+  $('palette').value = s.palette; $('season').value = s.season; $('sound').checked = s.sound; $('showTimer').checked = s.showTimer;
+}
+$('gear').addEventListener('click', () => $('settings').classList.toggle('hidden'));
+$('closeSet').addEventListener('click', () => $('settings').classList.add('hidden'));
+$('tines').addEventListener('input', e => { state.settings.tines = +e.target.value; applySettingsUI(); save(); });
+$('stones').addEventListener('change', e => { state.settings.stones = +e.target.value; stones = genStones(); saveStones(); freshRake(); applySettingsUI(); });
+$('stones').addEventListener('input', e => { $('stonesOut').textContent = e.target.value; });
+$('palette').addEventListener('change', e => { state.settings.palette = e.target.value; document.body.style.background = pal().body; drawSand(); freshRake(); save(); });
+for (const k of ['focus', 'short', 'long']) $(k + 'D').addEventListener('input', e => {
+  state.settings[k] = +e.target.value; applySettingsUI();
+  if (tm.mode === k && !tm.running) tm.remaining = dur(k);
+  save(); renderTimer();
+});
+$('sound').addEventListener('change', e => { state.settings.sound = e.target.checked; save(); if (e.target.checked) bell(); });
+$('showTimer').addEventListener('change', e => { state.settings.showTimer = e.target.checked; save(); applyPanel(); });
+$('season').addEventListener('change', e => { state.settings.season = e.target.value; save(); leaves = []; buildBranch(); seedGround(); });
+$('smooth').addEventListener('click', freshRake);
+$('regen').addEventListener('click', () => { stones = genStones(); saveStones(); freshRake(); });
+
+/* ---------- démarrage ---------- */
+function resize() {
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  const nw = innerWidth, nh = innerHeight;
+  if (!nw || !nh) return;
+  const first = !W;
+  W = nw; H = nh;
+  cv.width = W * DPR; cv.height = H * DPR; cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  drawSand();
+  if (first) loadStones(); else for (const s of stones) { s.x = clamp(s.x, s.r, W - s.r); s.y = clamp(s.y, s.r, H - s.r); }
+  freshRake();
+  buildBranch();
+  placePanel();
+}
+function seedGround() {
+  if (spring()) for (let i = 0; i < 25; i++) spawnPetal(rand(0, W * .8), rand(H * .1, H), 0);
+  else for (let i = 0; i < 4; i++) { spawnLeaf(); leaves[leaves.length - 1].z = 0; }
+}
+document.body.style.background = pal().body;
+window.addEventListener('resize', resize);
+resize();
+applySettingsUI();
+applyPanel();
+renderTimer();
+seedGround();
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
