@@ -8,6 +8,16 @@ Des fonds d'écran vivants, à toucher et à personnaliser. Chacun est un seul f
 | `jardin-zen/` | ratisser le sable, déplacer les pierres, secouer le sakura | minuteur de concentration |
 | `fenetre-pluie/` | dessiner dans la buée, son de pluie | bloc-notes |
 | `prairie/` | l'herbe s'écarte, planter des fleurs, ciel à l'heure réelle | horloge et pensée du jour |
+| `chambre-lofi/` | platine qui tourne, lampe, pluie ou neige à la fenêtre | radio lo-fi composée en direct |
+| `chat-dodo/` | caresser le chat (cœurs, ronron), guirlande | mot doux du jour |
+| `ruelle-tokyo/` | lanternes qui se balancent, néons, reflets sous la pluie | kana (hiragana, katakana) |
+| `cafe-pluie/` | remplir la tasse, essuyer la buée, lampe | ambiance sonore (pluie, café, tasses) |
+| `nuages-pastel/` | déplacer et chatouiller les nuages, montgolfières | comptes à rebours |
+| `fuji-printemps/` | coup de vent dans les cerisiers, trois lumières | planning de la semaine |
+| `ville-crepuscule/` | allumer les fenêtres, étoiles filantes, train | humeur du jour |
+| `meduses/` | faire naître des méduses, les écarter | objectifs du mois |
+| `ocean-couchant/` | reflets, mouettes, vague sur le sable | journal de gratitude |
+| `campagne-ete/` | train de campagne, tournesols, vent dans les rizières | carnet de lecture |
 | `ciel-etoile/` | tracer des constellations, étoiles filantes, aurore | suivi d'habitudes |
 | `lampe-lave/` | remuer la lave, ajouter des bulles | suivi de l'hydratation |
 | `feu-de-camp/` | ajouter des bûches, attiser les braises, neige | respiration guidée |
@@ -29,5 +39,6 @@ Des fonds d'écran vivants, à toucher et à personnaliser. Chacun est un seul f
 - Aperçu local : configuration `galerine` de `.claude/launch.json` (port 8774).
 - Mode image : `<nom>/index.html?fond&w=1920&h=1080` cache les outils et fixe la taille (la prairie accepte aussi `&ciel=10` pour l'heure du ciel). Les images sont des captures de ce mode avec Edge sans écran (`--headless=new --window-size` un peu plus grand que l'image, puis recadrage en haut à gauche).
 - Aperçus de la galerie (`apercus/`) : l'image HD réduite à 1100 px, et l'image téléphone réduite à 700 px (`-portrait`) pour les cartes en hauteur.
+- Les dix fonds ajoutés en dernier partagent un petit kit (panneau en verre, réglages, mode image, toile nette) recopié tel quel dans chaque fichier, pour que chacun reste autonome.
 - Après avoir modifié un fond d'écran, refaire ses images, ses aperçus et les deux zips.
 - En ligne : https://nguyenlamha26-design.github.io/galerine/ (dépôt `galerine`, publié depuis la branche `main`).

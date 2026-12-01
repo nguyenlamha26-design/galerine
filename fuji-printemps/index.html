@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fuji au printemps</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#111;font-family:"Segoe UI",system-ui,-apple-system,sans-serif}
+  canvas#c{position:fixed;inset:0;display:block;touch-action:none}
+  .panel{position:fixed;width:270px;background:rgba(25,18,35,.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);
+    border:1px solid rgba(255,255,255,.22);border-radius:22px;color:#fff;box-shadow:0 14px 44px rgba(0,0,0,.25);user-select:none;z-index:2}
+  body.clair .panel{background:rgba(255,255,255,.34);color:#3a2c3e;border-color:rgba(255,255,255,.65);box-shadow:0 14px 44px rgba(90,60,90,.16)}
+  .panel.hidden{display:none}
+  .head{display:flex;align-items:center;gap:8px;padding:13px 16px 4px;cursor:grab}
+  .head:active{cursor:grabbing}
+  .title{font-weight:600;font-size:15px;flex:1}
+  .icon{background:none;border:0;color:inherit;font-size:16px;width:26px;height:26px;border-radius:8px;cursor:pointer;opacity:.7}
+  .icon:hover{background:rgba(255,255,255,.22);opacity:1}
+  .body{padding:4px 16px 16px}
+  .collapsed .body{display:none}
+  .fab{position:fixed;right:18px;bottom:60px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.5);z-index:2;
+    background:rgba(255,255,255,.2);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font-size:20px;cursor:pointer;opacity:.5;transition:.2s}
+  .fab:hover{opacity:1}
+  #settings{right:18px;bottom:110px;width:260px}
+  .set label{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;font-size:13px;margin:10px 0}
+  .set input[type=range]{width:100%;accent-color:#ff8fab;margin-top:4px}
+  .set select{background:rgba(255,255,255,.3);color:inherit;border:1px solid rgba(255,255,255,.5);border-radius:8px;padding:4px 8px;font:inherit}
+  .set select option{color:#000}
+  .set .row{justify-content:flex-start;gap:8px}
+  .hint{font-size:11.5px;opacity:.75;line-height:1.45;margin:10px 0 0}
+  .t{width:100%;box-sizing:border-box;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);border-radius:10px;color:inherit;font:inherit;font-size:13px;padding:7px 9px;outline:none;resize:none}
+  .t:focus{border-color:rgba(255,255,255,.8);background:rgba(255,255,255,.24)}
+  .t::placeholder{color:inherit;opacity:.55}
+  .btn{border:0;border-radius:12px;padding:8px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;background:rgba(255,255,255,.88);color:#3a2c3e;transition:transform .2s}
+  .btn:active{transform:scale(.95)}
+  .btn.soft{background:rgba(255,255,255,.18);color:inherit;border:1px solid rgba(255,255,255,.35)}
+  .panel{width:300px}
+  .wk{display:flex;align-items:center;justify-content:space-between;font-size:12.5px;margin:2px 0 8px}
+  .wk button{background:none;border:0;color:inherit;font-size:17px;cursor:pointer;opacity:.7;width:28px;height:26px;border-radius:8px}
+  .wk button:hover{background:rgba(255,255,255,.3);opacity:1}
+  .day{display:grid;grid-template-columns:46px 1fr;align-items:center;gap:8px;margin:5px 0}
+  .day span{font-size:12px;line-height:1.15;opacity:.8}
+  .day span b{display:block;font-size:13px;opacity:1}
+  .day.now span{color:#c2466e;opacity:1}
+  .day.now .t{border-color:rgba(214,90,130,.7);background:rgba(255,255,255,.4)}
+</style>
+</head>
+<body class="clair">
+<canvas id="c"></canvas>
+
+<div id="tool" class="panel">
+  <div class="head"><span class="title">🌸 Ma semaine</span><button class="icon" data-collapse title="Réduire / déplier">–</button></div>
+  <div class="body">
+    <div class="wk"><button id="prev" title="Semaine précédente">‹</button><span id="wlabel"></span><button id="next" title="Semaine suivante">›</button></div>
+    <div id="days"></div>
+  </div>
+</div>
+
+<button id="gear" class="fab" title="Réglages">⚙</button>
+<div id="settings" class="panel hidden">
+  <div class="head"><span class="title">Réglages</span><button id="closeSet" class="icon" title="Fermer">×</button></div>
+  <div class="body set">
+    <label>Lumière
+      <select data-s="light"><option value="matin">Matin rose</option><option value="midi">Ciel bleu</option><option value="soir">Soir doré</option></select>
+    </label>
+    <label>Pétales <output></output><input type="range" data-s="petals" min="0" max="10"></label>
+    <label class="row"><input type="checkbox" data-s="showTool"> Afficher la semaine</label>
+    <p class="hint">Clique près d'un cerisier : un coup de vent fait voler ses pétales.</p>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+// Mode « image » : ?fond&w=1920&h=1080 cache les outils et fixe la taille, pour exporter un fond d'écran en image.
+const FOND = new URLSearchParams(location.search);
+if (FOND.has('fond')) {
+  document.head.insertAdjacentHTML('beforeend', '<style>.panel,.fab{display:none!important}</style>');
+  const fw = +FOND.get('w'), fh = +FOND.get('h');
+  if (fw && fh) { Object.defineProperty(window, 'innerWidth', { get: () => fw }); Object.defineProperty(window, 'innerHeight', { get: () => fh }); }
+}
+const TAU = Math.PI * 2;
+const rand = (a, b) => a + Math.random() * (b - a);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const pick = a => a[Math.random() * a.length | 0];
+const $ = id => document.getElementById(id);
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+
+function loadState(key, def) {
+  let s = {}; try { s = JSON.parse(localStorage.getItem(key)) || {}; } catch (e) {}
+  const o = {};
+  for (const k in def) { const d = def[k]; o[k] = d && typeof d === 'object' && !Array.isArray(d) ? Object.assign({}, d, s[k]) : (s[k] !== undefined ? s[k] : d); }
+  return o;
+}
+// panneau en verre : se déplace par son en-tête, se replie, reste dans l'écran
+function panelKit(id, st, save, right = 60) {
+  const p = $(id), head = p.querySelector('.head'), btn = p.querySelector('[data-collapse]');
+  const place = () => {
+    if (!innerWidth || !innerHeight) return;
+    const r = p.getBoundingClientRect();
+    if (st.x == null) st.x = innerWidth - (r.width || 270) - right;
+    st.x = clamp(st.x, 0, Math.max(0, innerWidth - (r.width || 270))); st.y = clamp(st.y, 0, Math.max(0, innerHeight - (r.height || 50)));
+    p.style.left = st.x + 'px'; p.style.top = st.y + 'px';
+  };
+  const apply = () => { p.classList.toggle('collapsed', !!st.collapsed); if (btn) btn.textContent = st.collapsed ? '+' : '–'; place(); };
+  if (btn) btn.addEventListener('click', () => { st.collapsed = !st.collapsed; save(); apply(); });
+  let d = null;
+  head.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; d = { dx: e.clientX - st.x, dy: e.clientY - st.y }; head.setPointerCapture(e.pointerId); });
+  head.addEventListener('pointermove', e => { if (d) { st.x = e.clientX - d.dx; st.y = e.clientY - d.dy; place(); } });
+  head.addEventListener('pointerup', () => { if (d) { d = null; save(); } });
+  addEventListener('resize', place);
+  apply();
+  return { place, apply, el: p };
+}
+// réglages : chaque champ data-s="clé" est relié à st[clé]
+function bindSettings(st, save, onChange) {
+  $('gear').addEventListener('click', () => $('settings').classList.toggle('hidden'));
+  $('closeSet').addEventListener('click', () => $('settings').classList.add('hidden'));
+  document.querySelectorAll('[data-s]').forEach(el => {
+    const k = el.dataset.s, out = el.parentElement.querySelector('output'), fmt = v => v + (el.dataset.u || '');
+    if (el.type === 'checkbox') el.checked = !!st[k]; else el.value = st[k];
+    if (out) out.textContent = fmt(st[k]);
+    el.addEventListener('input', () => {
+      st[k] = el.type === 'checkbox' ? el.checked : el.type === 'range' ? +el.value : el.value;
+      if (out) out.textContent = fmt(st[k]);
+      save(); onChange && onChange(k);
+    });
+  });
+}
+// toile plein écran, nette sur les écrans haute densité
+const cv = $('c'), ctx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1, T = 0;
+function layer() { const c = document.createElement('canvas'); c.width = Math.round(W * DPR); c.height = Math.round(H * DPR); const x = c.getContext('2d'); x.setTransform(DPR, 0, 0, DPR, 0, 0); return [c, x]; }
+function startCanvas(build, frame, onResize) {
+  function resize() {
+    W = innerWidth; H = innerHeight; if (!W || !H) return;
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    build(); onResize && onResize();
+  }
+  let last = performance.now();
+  function loop(now) {
+    requestAnimationFrame(loop);
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    if (!W || !H) return;
+    T += dt; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); frame(dt);
+  }
+  addEventListener('resize', resize); resize(); requestAnimationFrame(loop);
+  return resize;
+}
+const pointer = e => ({ x: e.clientX, y: e.clientY });
+
+const KEY = 'fuji-printemps-v1';
+const state = loadState(KEY, { settings: { light: 'matin', petals: 6, showTool: true }, plan: {}, panel: { x: null, y: 60, collapsed: false } });
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+const S = state.settings;
+const tool = panelKit('tool', state.panel, save, 50);
+tool.el.classList.toggle('hidden', !S.showTool);
+bindSettings(S, save, k => { if (k === 'showTool') { tool.el.classList.toggle('hidden', !S.showTool); tool.place(); } if (k === 'light') build(); if (k === 'petals') fill(); });
+
+const LIGHT = {
+  matin: { sky: ['#9dbbe6', '#c9c6ec', '#f6cfe0', '#ffe3d6'], sun: '#fff3ea', mt: ['#7f8fc0', '#b2b5dc'], far: '#a9b3dc', lake: ['#d9c9e8', '#9fb0d9'] },
+  midi:  { sky: ['#5c9be0', '#86b9ef', '#c4def7', '#eef6fc'], sun: '#ffffff', mt: ['#5f7fb8', '#9db5dd'], far: '#93acd6', lake: ['#b6d3f0', '#6f97cc'] },
+  soir:  { sky: ['#6b6aa8', '#c58ab0', '#f6a98f', '#ffd59a'], sun: '#fff0c4', mt: ['#6f5f9a', '#a98cb6'], far: '#9c86b5', lake: ['#f0b9a4', '#8c7fb0'] },
+};
+let L, G, scene, petals = [], trees = [], clouds = [], gust = null;
+
+function petalPath(c, s) { c.beginPath(); c.moveTo(0, -.7 * s); c.lineTo(.24 * s, -s); c.bezierCurveTo(.95 * s, -.6 * s, .6 * s, .65 * s, 0, s); c.bezierCurveTo(-.6 * s, .65 * s, -.95 * s, -.6 * s, -.24 * s, -s); c.closePath(); }
+function fuji(x, cx, base, apex, half, flip) {
+  const sgn = flip ? -1 : 1;
+  x.beginPath(); x.moveTo(cx - half, base);
+  x.quadraticCurveTo(cx - half * .35, base - sgn * (base - apex) * .55 * (flip ? -1 : 1) * sgn, cx - half * .09, apex);
+  x.lineTo(cx + half * .09, apex);
+  x.quadraticCurveTo(cx + half * .35, base - sgn * (base - apex) * .55 * (flip ? -1 : 1) * sgn, cx + half, base);
+  x.closePath();
+}
+function build() {
+  L = LIGHT[S.light] || LIGHT.matin;
+  const port = H > W * 1.1, u = Math.min(W, H) / 1000;
+  const base = H * (port ? .56 : .64), apex = H * (port ? .3 : .24), half = W * (port ? .62 : .4), cx = W * (port ? .5 : .52);
+  const lakeB = H * (port ? .64 : .76);
+  G = { port, u, base, apex, half, cx, lakeB };
+  let x; [scene, x] = layer();
+  let g = x.createLinearGradient(0, 0, 0, base); L.sky.forEach((c, i) => g.addColorStop(i / (L.sky.length - 1), c)); x.fillStyle = g; x.fillRect(0, 0, W, base + 2);
+  // soleil pâle
+  const sx = cx + half * (port ? .45 : .62), sy = apex + (base - apex) * .1, sr = Math.min(W, H) * .07;
+  g = x.createRadialGradient(sx, sy, sr * .6, sx, sy, sr * 5); g.addColorStop(0, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, W, base);
+  x.fillStyle = L.sun; x.globalAlpha = .9; x.beginPath(); x.arc(sx, sy, sr, 0, TAU); x.fill(); x.globalAlpha = 1;
+  // chaînes lointaines
+  x.fillStyle = L.far; x.globalAlpha = .55; x.beginPath(); x.moveTo(0, base);
+  for (let xx = 0; xx <= W; xx += W / 40) x.lineTo(xx, base - H * .05 - Math.abs(Math.sin(xx * .004 + 1)) * H * .06 - Math.sin(xx * .013) * H * .012);
+  x.lineTo(W, base); x.fill(); x.globalAlpha = 1;
+  // le Fuji
+  g = x.createLinearGradient(0, apex, 0, base); g.addColorStop(0, L.mt[0]); g.addColorStop(1, L.mt[1]); x.fillStyle = g; fuji(x, cx, base, apex, half); x.fill();
+  // ombre d'un versant
+  x.save(); fuji(x, cx, base, apex, half); x.clip(); g = x.createLinearGradient(cx - half * .1, 0, cx + half * .6, 0); g.addColorStop(0, 'rgba(40,30,80,0)'); g.addColorStop(1, 'rgba(40,30,80,.16)'); x.fillStyle = g; x.fillRect(cx - half, apex - 10, half * 2, base - apex + 10);
+  // neige
+  const sb = apex + (base - apex) * .3;
+  g = x.createLinearGradient(0, apex, 0, sb); g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#eef0fb'); x.fillStyle = g;
+  x.beginPath(); x.moveTo(cx - half * .5, sb - (base - apex) * .1);
+  const teeth = 11;
+  for (let i = 0; i <= teeth; i++) { const t = i / teeth, xx = cx - half * .32 + t * half * .64, dy = (i % 2 ? 1 : -.3) * (base - apex) * rand(.05, .14) * (1 - Math.abs(t - .5)); x.lineTo(xx, sb - Math.abs(t - .5) * (base - apex) * .12 + dy); }
+  x.lineTo(cx + half * .5, sb - (base - apex) * .1); x.lineTo(cx + half * .5, apex - 10); x.lineTo(cx - half * .5, apex - 10); x.closePath(); x.fill();
+  x.fillStyle = 'rgba(160,170,220,.25)'; x.beginPath(); x.moveTo(cx + half * .09, apex); x.lineTo(cx + half * .4, sb); x.lineTo(cx + half * .12, sb); x.fill();
+  x.restore();
+  // brume au pied
+  g = x.createLinearGradient(0, base - H * .1, 0, base); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(255,255,255,.75)'); x.fillStyle = g; x.fillRect(0, base - H * .1, W, H * .1);
+  // le lac et le reflet
+  g = x.createLinearGradient(0, base, 0, lakeB); g.addColorStop(0, L.lake[0]); g.addColorStop(1, L.lake[1]); x.fillStyle = g; x.fillRect(0, base, W, lakeB - base);
+  x.save(); x.beginPath(); x.rect(0, base, W, lakeB - base); x.clip(); x.globalAlpha = .28; x.translate(0, base * 2); x.scale(1, -1);
+  x.fillStyle = L.mt[0]; fuji(x, cx, base, apex, half); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.moveTo(cx - half * .2, sb); x.lineTo(cx, apex); x.lineTo(cx + half * .2, sb); x.fill(); x.restore();
+  x.fillStyle = 'rgba(255,255,255,.4)'; x.fillRect(0, base, W, 1.5 * u);
+  // collines et cerisiers
+  const hill = (y0, amp, col, f) => { x.fillStyle = col; x.beginPath(); x.moveTo(0, H); for (let xx = 0; xx <= W + 10; xx += 10) x.lineTo(xx, y0 + Math.sin(xx * f + y0) * amp + Math.sin(xx * f * 2.7) * amp * .3); x.lineTo(W, H); x.fill(); };
+  trees = [];
+  hill(lakeB - H * .01, H * .012, '#8fae86', .004);
+  // pagode
+  pagoda(x, W * (port ? .18 : .14), lakeB - H * .005, Math.min(W, H) * (port ? .22 : .2));
+  for (let i = 0; i < (port ? 7 : 11); i++) tree(x, rand(0, W), lakeB + H * rand(.005, .03), rand(.05, .08) * Math.min(W, H), .75);
+  hill(H * (port ? .82 : .86), H * .02, '#6f9469', .003);
+  [[.04, .84], [.92, .8], [.78, .9], [.28, .95]].forEach(([a, b], i) => tree(x, W * a, H * (port ? b - .05 : b), Math.min(W, H) * (port ? .2 : .17) * (i < 2 ? 1 : .8), 1));
+  hill(H * .97, H * .01, '#5c8259', .006);
+  fill();
+  clouds = Array.from({ length: 5 }, () => ({ x: Math.random() * W, y: rand(.06, .4) * base, w: rand(.15, .3) * W, h: rand(14, 26) * u, v: rand(4, 10) * u }));
+}
+function pagoda(x, px, py, s) {
+  const tiers = 5; let y = py, w = s * .5;
+  x.fillStyle = '#7a3b45';
+  for (let i = 0; i < tiers; i++) {
+    const h = s * .14 * (1 - i * .06);
+    x.fillStyle = '#8c4650'; x.fillRect(px - w * .32, y - h, w * .64, h);
+    x.fillStyle = '#e7d6c9'; x.fillRect(px - w * .2, y - h * .8, w * .4, h * .35);
+    y -= h;
+    x.fillStyle = '#3d2c3a'; x.beginPath(); x.moveTo(px - w * .62, y + h * .05); x.quadraticCurveTo(px - w * .45, y - h * .1, px - w * .3, y - h * .28); x.lineTo(px + w * .3, y - h * .28); x.quadraticCurveTo(px + w * .45, y - h * .1, px + w * .62, y + h * .05); x.lineTo(px + w * .62, y + h * .12); x.lineTo(px - w * .62, y + h * .12); x.fill();
+    y -= h * .28; w *= .84;
+  }
+  x.strokeStyle = '#3d2c3a'; x.lineWidth = s * .015; x.beginPath(); x.moveTo(px, y); x.lineTo(px, y - s * .16); x.stroke();
+}
+function tree(x, tx, ty, s, k) {
+  x.strokeStyle = '#5a3d3f'; x.lineCap = 'round';
+  const br = (bx, by, a, len, w, d) => {
+    if (d > 3) return;
+    const ex = bx + Math.cos(a) * len, ey = by + Math.sin(a) * len;
+    x.lineWidth = w; x.beginPath(); x.moveTo(bx, by); x.lineTo(ex, ey); x.stroke();
+    br(ex, ey, a - rand(.3, .6), len * .7, w * .65, d + 1); br(ex, ey, a + rand(.3, .6), len * .7, w * .65, d + 1);
+  };
+  br(tx, ty, -Math.PI / 2 + rand(-.1, .1), s * .45, s * .07, 0);
+  const cy = ty - s * .85, PINK = ['#ffd3e0', '#f9b4c9', '#ffe4ec', '#f39bb6', '#ffc2d4'];
+  // masse douce, puis grappes de fleurs, plus claires en haut
+  x.fillStyle = '#f2a9bf'; x.globalAlpha = .55 * k + .2;
+  for (let i = 0; i < 7; i++) { x.beginPath(); x.ellipse(tx + rand(-.5, .5) * s, cy + rand(-.2, .25) * s, s * rand(.3, .45), s * rand(.22, .32), 0, 0, TAU); x.fill(); }
+  for (let i = 0; i < 260; i++) {
+    const a = Math.random() * TAU, r = Math.sqrt(Math.random()) * s * .62;
+    const bx = tx + Math.cos(a) * r * 1.3, by = cy + Math.sin(a) * r * .72, top = (cy - by) / (s * .5);
+    x.fillStyle = top > .2 ? pick(['#ffe4ec', '#ffd3e0', '#fff0f4']) : pick(PINK); x.globalAlpha = rand(.5, .9) * k + (1 - k) * .45;
+    x.beginPath(); x.arc(bx, by, rand(.03, .075) * s, 0, TAU); x.fill();
+  }
+  x.globalAlpha = 1;
+  trees.push({ x: tx, y: cy, s });
+}
+function petal(x, y) { const u = G.u; return { x: x ?? rand(-W * .2, W), y: y ?? rand(-H, H), s: rand(5, 10) * u, rot: rand(0, TAU), vr: rand(-1.5, 1.5), f: rand(0, TAU), vx: rand(15, 40) * u, vy: rand(30, 60) * u, c: pick(['#ffe3ea', '#f7a9c1', '#ffd5e1', '#ec8fae']) }; }
+function fill() { const n = Math.round(S.petals * 12 * Math.max(1, W * H / 2e6)); while (petals.length < n) petals.push(petal()); petals.length = n; }
+
+function frame(dt) {
+  const u = G.u;
+  ctx.drawImage(scene, 0, 0, W, H);
+  // nuages longs
+  for (const c of clouds) {
+    c.x += c.v * dt; if (c.x - c.w > W) c.x = -c.w;
+    const g = ctx.createRadialGradient(c.x, c.y, 0, c.x, c.y, c.w / 2); g.addColorStop(0, 'rgba(255,255,255,.5)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.save(); ctx.translate(c.x, c.y); ctx.scale(1, c.h / (c.w / 2)); ctx.translate(-c.x, -c.y); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(c.x, c.y, c.w / 2, 0, TAU); ctx.fill(); ctx.restore();
+  }
+  // miroitement du lac
+  ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 1.2 * u;
+  for (let i = 0; i < 26; i++) {
+    const t = (i * .618) % 1, y = G.base + (G.lakeB - G.base) * (.1 + t * .85), x0 = ((i * 377) % W + Math.sin(T * .3 + i) * 30 * u), len = (20 + t * 60) * u;
+    const a = .5 + .5 * Math.sin(T * 1.3 + i * 2); ctx.globalAlpha = a; ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x0 + len, y); ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  // pétales
+  let gx = 0;
+  if (gust) { gust.t += dt; gx = Math.sin(Math.min(1, gust.t / 2) * Math.PI) * 140 * u; if (gust.t > 2) gust = null; }
+  for (const p of petals) {
+    p.f += dt * 2.4; p.rot += p.vr * dt; p.x += (p.vx + gx + Math.sin(T * .9 + p.f) * 18 * u) * dt; p.y += p.vy * dt;
+    if (p.y > H + 20 || p.x > W + 40) Object.assign(p, petal(rand(-W * .3, W * .9), -20));
+    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.scale(.35 + .65 * Math.abs(Math.cos(p.f)), 1); petalPath(ctx, p.s); ctx.fillStyle = p.c; ctx.fill(); ctx.restore();
+  }
+}
+
+cv.addEventListener('pointerdown', e => {
+  const p = pointer(e); gust = { t: 0 };
+  let best = null, bd = 1e9; for (const t of trees) { const d = Math.hypot(t.x - p.x, t.y - p.y); if (d < bd) { bd = d; best = t; } }
+  if (best && bd < best.s * 1.5) for (let i = 0; i < 30; i++) { const q = petal(best.x + rand(-.6, .6) * best.s, best.y + rand(-.4, .4) * best.s); q.vy *= .6; petals.push(q); }
+  if (petals.length > 600) petals.splice(0, petals.length - 600);
+});
+
+/* ---------- la semaine ---------- */
+const JR = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'], MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+let offset = 0;
+function renderWeek() {
+  const now = new Date(), mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7) + offset * 7);
+  const sun = new Date(mon); sun.setDate(mon.getDate() + 6);
+  $('wlabel').textContent = offset === 0 ? 'Cette semaine' : `${mon.getDate()} ${MOIS[mon.getMonth()]} – ${sun.getDate()} ${MOIS[sun.getMonth()]}`;
+  const box = $('days'); box.innerHTML = '';
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(mon); d.setDate(mon.getDate() + i); const k = iso(d);
+    const row = document.createElement('div'); row.className = 'day' + (k === today() ? ' now' : '');
+    row.innerHTML = `<span><b>${JR[d.getDay()]}</b>${d.getDate()} ${MOIS[d.getMonth()]}</span><input class="t" maxlength="80" placeholder="${k === today() ? 'Aujourd\'hui…' : ''}">`;
+    const inp = row.querySelector('input'); inp.value = state.plan[k] || '';
+    inp.addEventListener('input', () => { if (inp.value.trim()) state.plan[k] = inp.value; else delete state.plan[k]; save(); });
+    box.append(row);
+  }
+}
+$('prev').addEventListener('click', () => { offset--; renderWeek(); });
+$('next').addEventListener('click', () => { offset++; renderWeek(); });
+renderWeek();
+
+startCanvas(build, frame, () => tool.place());
+})();
+</script>
+</body>
+</html>

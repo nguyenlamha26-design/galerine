@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Océan au couchant</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#111;font-family:"Segoe UI",system-ui,-apple-system,sans-serif}
+  canvas#c{position:fixed;inset:0;display:block;touch-action:none}
+  .panel{position:fixed;width:270px;background:rgba(25,18,35,.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);
+    border:1px solid rgba(255,255,255,.22);border-radius:22px;color:#fff;box-shadow:0 14px 44px rgba(0,0,0,.25);user-select:none;z-index:2}
+  body.clair .panel{background:rgba(255,255,255,.34);color:#3a2c3e;border-color:rgba(255,255,255,.65);box-shadow:0 14px 44px rgba(90,60,90,.16)}
+  .panel.hidden{display:none}
+  .head{display:flex;align-items:center;gap:8px;padding:13px 16px 4px;cursor:grab}
+  .head:active{cursor:grabbing}
+  .title{font-weight:600;font-size:15px;flex:1}
+  .icon{background:none;border:0;color:inherit;font-size:16px;width:26px;height:26px;border-radius:8px;cursor:pointer;opacity:.7}
+  .icon:hover{background:rgba(255,255,255,.22);opacity:1}
+  .body{padding:4px 16px 16px}
+  .collapsed .body{display:none}
+  .fab{position:fixed;right:18px;bottom:60px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.5);z-index:2;
+    background:rgba(255,255,255,.2);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font-size:20px;cursor:pointer;opacity:.5;transition:.2s}
+  .fab:hover{opacity:1}
+  #settings{right:18px;bottom:110px;width:260px}
+  .set label{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;font-size:13px;margin:10px 0}
+  .set input[type=range]{width:100%;accent-color:#ff8fab;margin-top:4px}
+  .set select{background:rgba(255,255,255,.3);color:inherit;border:1px solid rgba(255,255,255,.5);border-radius:8px;padding:4px 8px;font:inherit}
+  .set select option{color:#000}
+  .set .row{justify-content:flex-start;gap:8px}
+  .hint{font-size:11.5px;opacity:.75;line-height:1.45;margin:10px 0 0}
+  .t{width:100%;box-sizing:border-box;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);border-radius:10px;color:inherit;font:inherit;font-size:13px;padding:7px 9px;outline:none;resize:none}
+  .t:focus{border-color:rgba(255,255,255,.8);background:rgba(255,255,255,.24)}
+  .t::placeholder{color:inherit;opacity:.55}
+  .btn{border:0;border-radius:12px;padding:8px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;background:rgba(255,255,255,.88);color:#3a2c3e;transition:transform .2s}
+  .btn:active{transform:scale(.95)}
+  .btn.soft{background:rgba(255,255,255,.18);color:inherit;border:1px solid rgba(255,255,255,.35)}
+  .q{font-size:12.5px;opacity:.8;margin:2px 0 8px;line-height:1.4}
+  .g{display:flex;align-items:center;gap:8px;margin:7px 0}
+  .g b{width:22px;height:22px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:11px;background:rgba(255,255,255,.55)}
+  .stat{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:12.5px}
+  .souvenir{font-size:12.5px;font-style:italic;line-height:1.45;margin-top:10px;padding:9px 11px;border-radius:12px;background:rgba(255,255,255,.25);display:none}
+</style>
+</head>
+<body class="clair">
+<canvas id="c"></canvas>
+
+<div id="tool" class="panel">
+  <div class="head"><span class="title">🐚 Gratitude</span><button class="icon" data-collapse title="Réduire / déplier">–</button></div>
+  <div class="body">
+    <div class="q" id="date"></div>
+    <div id="lines"></div>
+    <div class="stat"><span id="count"></span><button class="btn soft" id="memo">🌊 Un souvenir</button></div>
+    <div class="souvenir" id="souvenir"></div>
+  </div>
+</div>
+
+<button id="gear" class="fab" title="Réglages">⚙</button>
+<div id="settings" class="panel hidden">
+  <div class="head"><span class="title">Réglages</span><button id="closeSet" class="icon" title="Fermer">×</button></div>
+  <div class="body set">
+    <label>Moment
+      <select data-s="moment"><option value="couchant">Coucher de soleil</option><option value="aube">Matin pastel</option><option value="nuit">Nuit de lune</option></select>
+    </label>
+    <label>Vagues <output></output><input type="range" data-s="waves" min="1" max="10"></label>
+    <label class="row"><input type="checkbox" data-s="birds"> Mouettes</label>
+    <label class="row"><input type="checkbox" data-s="showTool"> Afficher la gratitude</label>
+    <p class="hint">Clic sur la mer : des reflets · clic dans le ciel : une mouette.</p>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+// Mode « image » : ?fond&w=1920&h=1080 cache les outils et fixe la taille, pour exporter un fond d'écran en image.
+const FOND = new URLSearchParams(location.search);
+if (FOND.has('fond')) {
+  document.head.insertAdjacentHTML('beforeend', '<style>.panel,.fab{display:none!important}</style>');
+  const fw = +FOND.get('w'), fh = +FOND.get('h');
+  if (fw && fh) { Object.defineProperty(window, 'innerWidth', { get: () => fw }); Object.defineProperty(window, 'innerHeight', { get: () => fh }); }
+}
+const TAU = Math.PI * 2;
+const rand = (a, b) => a + Math.random() * (b - a);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const pick = a => a[Math.random() * a.length | 0];
+const $ = id => document.getElementById(id);
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+
+function loadState(key, def) {
+  let s = {}; try { s = JSON.parse(localStorage.getItem(key)) || {}; } catch (e) {}
+  const o = {};
+  for (const k in def) { const d = def[k]; o[k] = d && typeof d === 'object' && !Array.isArray(d) ? Object.assign({}, d, s[k]) : (s[k] !== undefined ? s[k] : d); }
+  return o;
+}
+// panneau en verre : se déplace par son en-tête, se replie, reste dans l'écran
+function panelKit(id, st, save, right = 60) {
+  const p = $(id), head = p.querySelector('.head'), btn = p.querySelector('[data-collapse]');
+  const place = () => {
+    if (!innerWidth || !innerHeight) return;
+    const r = p.getBoundingClientRect();
+    if (st.x == null) st.x = innerWidth - (r.width || 270) - right;
+    st.x = clamp(st.x, 0, Math.max(0, innerWidth - (r.width || 270))); st.y = clamp(st.y, 0, Math.max(0, innerHeight - (r.height || 50)));
+    p.style.left = st.x + 'px'; p.style.top = st.y + 'px';
+  };
+  const apply = () => { p.classList.toggle('collapsed', !!st.collapsed); if (btn) btn.textContent = st.collapsed ? '+' : '–'; place(); };
+  if (btn) btn.addEventListener('click', () => { st.collapsed = !st.collapsed; save(); apply(); });
+  let d = null;
+  head.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; d = { dx: e.clientX - st.x, dy: e.clientY - st.y }; head.setPointerCapture(e.pointerId); });
+  head.addEventListener('pointermove', e => { if (d) { st.x = e.clientX - d.dx; st.y = e.clientY - d.dy; place(); } });
+  head.addEventListener('pointerup', () => { if (d) { d = null; save(); } });
+  addEventListener('resize', place);
+  apply();
+  return { place, apply, el: p };
+}
+// réglages : chaque champ data-s="clé" est relié à st[clé]
+function bindSettings(st, save, onChange) {
+  $('gear').addEventListener('click', () => $('settings').classList.toggle('hidden'));
+  $('closeSet').addEventListener('click', () => $('settings').classList.add('hidden'));
+  document.querySelectorAll('[data-s]').forEach(el => {
+    const k = el.dataset.s, out = el.parentElement.querySelector('output'), fmt = v => v + (el.dataset.u || '');
+    if (el.type === 'checkbox') el.checked = !!st[k]; else el.value = st[k];
+    if (out) out.textContent = fmt(st[k]);
+    el.addEventListener('input', () => {
+      st[k] = el.type === 'checkbox' ? el.checked : el.type === 'range' ? +el.value : el.value;
+      if (out) out.textContent = fmt(st[k]);
+      save(); onChange && onChange(k);
+    });
+  });
+}
+// toile plein écran, nette sur les écrans haute densité
+const cv = $('c'), ctx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1, T = 0;
+function layer() { const c = document.createElement('canvas'); c.width = Math.round(W * DPR); c.height = Math.round(H * DPR); const x = c.getContext('2d'); x.setTransform(DPR, 0, 0, DPR, 0, 0); return [c, x]; }
+function startCanvas(build, frame, onResize) {
+  function resize() {
+    W = innerWidth; H = innerHeight; if (!W || !H) return;
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    build(); onResize && onResize();
+  }
+  let last = performance.now();
+  function loop(now) {
+    requestAnimationFrame(loop);
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    if (!W || !H) return;
+    T += dt; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); frame(dt);
+  }
+  addEventListener('resize', resize); resize(); requestAnimationFrame(loop);
+  return resize;
+}
+const pointer = e => ({ x: e.clientX, y: e.clientY });
+
+const KEY = 'ocean-couchant-v1';
+const state = loadState(KEY, { settings: { moment: 'couchant', waves: 5, birds: true, showTool: true }, journal: {}, panel: { x: null, y: 70, collapsed: false } });
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+const S = state.settings;
+const tool = panelKit('tool', state.panel, save);
+tool.el.classList.toggle('hidden', !S.showTool);
+bindSettings(S, save, k => { if (k === 'showTool') { tool.el.classList.toggle('hidden', !S.showTool); tool.place(); } if (k === 'moment' || k === 'birds') build(); });
+
+const PAL = {
+  couchant: { sky: ['#4d5d9c', '#9a7fb8', '#e99ab2', '#ffbe9c', '#ffe1a8'], sun: [255, 236, 190], sea: ['#e7a2a6', '#a37fb0', '#3f4f8a'], sand: ['#f0c3a6', '#d99d86'], cloud: '255,190,190', dark: false },
+  aube:     { sky: ['#8fb7e6', '#b8cdf0', '#f3d3e4', '#ffe4d2', '#fff3df'], sun: [255, 246, 220], sea: ['#f2d6dd', '#a9c3e4', '#5784b5'], sand: ['#f6ddc8', '#e4bfa7'], cloud: '255,255,255', dark: false },
+  nuit:     { sky: ['#070d26', '#121c46', '#283069', '#4a4a86', '#6a5d95'], sun: [240, 240, 255], sea: ['#5e6aa6', '#2c3670', '#0e1638'], sand: ['#4a4566', '#2f2b48'], cloud: '150,150,210', dark: true },
+};
+let P, G, sky, sand, waveRows = [], birds = [], sparks = [], stars = [];
+
+function build() {
+  P = PAL[S.moment] || PAL.couchant;
+  document.body.classList.toggle('clair', !P.dark);
+  const port = H > W * 1.1, u = Math.min(W, H) / 1000;
+  const hor = H * (port ? .5 : .56), shore = H * (port ? .76 : .8);
+  G = { port, u, hor, shore, sun: { x: W * (port ? .5 : .58), y: hor - H * (port ? .06 : .1), r: Math.min(W, H) * (port ? .1 : .085) } };
+  let x; [sky, x] = layer();
+  let g = x.createLinearGradient(0, 0, 0, hor); P.sky.forEach((c, i) => g.addColorStop(i / (P.sky.length - 1), c)); x.fillStyle = g; x.fillRect(0, 0, W, hor + 2);
+  if (P.dark) for (let i = 0; i < 220; i++) { x.fillStyle = `rgba(255,255,255,${rand(.2, .9)})`; x.beginPath(); x.arc(Math.random() * W, Math.random() * hor * .85, rand(.4, 1.5) * u, 0, TAU); x.fill(); }
+  // halo du soleil
+  const { sun } = G, sc = P.sun.join(',');
+  g = x.createRadialGradient(sun.x, sun.y, sun.r * .5, sun.x, sun.y, sun.r * 7); g.addColorStop(0, `rgba(${sc},.55)`); g.addColorStop(.3, `rgba(${sc},.15)`); g.addColorStop(1, `rgba(${sc},0)`);
+  x.fillStyle = g; x.fillRect(0, 0, W, hor);
+  x.fillStyle = `rgb(${sc})`; x.beginPath(); x.arc(sun.x, sun.y, sun.r, 0, TAU); x.fill();
+  if (P.dark) { x.fillStyle = 'rgba(200,205,230,.35)'; [[.3, -.2, .22], [-.25, .3, .15], [.1, .35, .1]].forEach(([a, b, r]) => { x.beginPath(); x.arc(sun.x + a * sun.r, sun.y + b * sun.r, r * sun.r, 0, TAU); x.fill(); }); }
+  // nuages étirés
+  x.filter = `blur(${10 * u}px)`;
+  for (let i = 0; i < 9; i++) {
+    const cy = rand(.12, .8) * hor, cw = rand(.18, .45) * W, cx = Math.random() * W;
+    x.fillStyle = `rgba(${P.cloud},${rand(.18, .4)})`; x.beginPath(); x.ellipse(cx, cy, cw / 2, rand(6, 18) * u, 0, 0, TAU); x.fill();
+  }
+  x.filter = 'none';
+  // île lointaine
+  x.fillStyle = P.dark ? 'rgba(20,24,60,.8)' : 'rgba(120,90,140,.45)';
+  x.beginPath(); const ix = W * (port ? .12 : .16); x.moveTo(ix - W * .12, hor); x.quadraticCurveTo(ix - W * .04, hor - H * .035, ix, hor - H * .03); x.quadraticCurveTo(ix + W * .05, hor - H * .045, ix + W * .14, hor); x.fill();
+  // mer
+  g = x.createLinearGradient(0, hor, 0, shore); P.sea.forEach((c, i) => g.addColorStop(i / (P.sea.length - 1), c)); x.fillStyle = g; x.fillRect(0, hor, W, shore - hor + 2);
+  // sable
+  [sand, x] = layer();
+  g = x.createLinearGradient(0, shore, 0, H); g.addColorStop(0, P.sand[0]); g.addColorStop(1, P.sand[1]); x.fillStyle = g; x.fillRect(0, shore, W, H - shore);
+  for (let i = 0; i < 1200 * (W * H) / 2e6; i++) { x.fillStyle = `rgba(${Math.random() < .5 ? '255,255,255' : '90,60,60'},${rand(.05, .18)})`; x.fillRect(Math.random() * W, shore + Math.random() * (H - shore), 1.5 * u, 1.5 * u); }
+  // coquillages
+  for (let i = 0; i < 6; i++) { const sx = Math.random() * W, sy = shore + (H - shore) * rand(.55, .95), r = rand(5, 10) * u; x.fillStyle = pick(['#fff0e8', '#ffd4c7', '#f4c8d8']); x.beginPath(); x.moveTo(sx, sy); x.arc(sx, sy, r, Math.PI * 1.05, Math.PI * 1.95); x.closePath(); x.fill(); x.strokeStyle = 'rgba(160,100,100,.3)'; x.lineWidth = u; for (let k = 1; k < 4; k++) { x.beginPath(); x.moveTo(sx, sy); x.lineTo(sx + Math.cos(Math.PI * (1 + k / 4)) * r, sy + Math.sin(Math.PI * (1 + k / 4)) * r); x.stroke(); } }
+  waveRows = Array.from({ length: 46 }, (_, i) => ({ t: Math.pow((i + 1) / 47, 1.7), ph: rand(0, TAU), sp: rand(.3, .7), seg: Array.from({ length: 5 }, () => [Math.random(), rand(.05, .3)]) }));
+  birds = S.birds ? Array.from({ length: 4 }, () => bird(Math.random() * W)) : [];
+}
+function bird(x, y) { return { x, y: y ?? rand(.15, .55) * G.hor, s: rand(7, 14) * G.u, v: rand(18, 36) * G.u * (Math.random() < .5 ? 1 : -1), f: rand(0, TAU) }; }
+
+function frame(dt) {
+  const { hor, shore, sun, u } = G, amp = S.waves / 5;
+  ctx.drawImage(sky, 0, 0, W, H);
+  // lignes de houle et reflets du soleil
+  const sc = P.sun.join(',');
+  for (const r of waveRows) {
+    const y = hor + (shore - hor) * r.t, a = .5 + r.t * 3;
+    ctx.strokeStyle = `rgba(255,255,255,${.05 + r.t * .12})`; ctx.lineWidth = (.6 + r.t * 2.2) * u;
+    for (const [sx, sl] of r.seg) {
+      const x0 = ((sx + T * .004 * r.sp * (r.t + .2)) % 1.2 - .1) * W, len = sl * W;
+      ctx.beginPath();
+      for (let k = 0; k <= 8; k++) { const xx = x0 + len * k / 8; const yy = y + Math.sin(xx * .006 / (r.t + .3) + T * r.sp * amp + r.ph) * a * u * amp; k ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy); }
+      ctx.stroke();
+    }
+    const spread = sun.r * (.7 + r.t * 5), n = 3 + Math.round(r.t * 6);
+    for (let k = 0; k < n; k++) {
+      const f = Math.sin(T * (1.2 + k * .3) + r.ph * 3 + k * 2.1); if (f < .1) continue;
+      const xx = sun.x + Math.sin(r.ph * 5 + k * 1.7) * spread * .5, ww = sun.r * (.15 + r.t * .9) * f;
+      ctx.fillStyle = `rgba(${sc},${.55 * f * (1 - r.t * .5)})`; ctx.fillRect(xx - ww / 2, y - .8 * u, ww, (1 + r.t * 2.5) * u);
+    }
+  }
+  // étincelles du clic
+  sparks = sparks.filter(s => (s.t += dt) < s.life);
+  for (const s of sparks) { const k = s.t / s.life, a = Math.sin(k * Math.PI); ctx.fillStyle = `rgba(255,255,255,${a})`; const r = s.r * (1 - k * .5); ctx.beginPath(); ctx.moveTo(s.x, s.y - r * 3); ctx.lineTo(s.x + r * .6, s.y); ctx.lineTo(s.x, s.y + r * 3); ctx.lineTo(s.x - r * .6, s.y); ctx.fill(); ctx.fillRect(s.x - r * 3, s.y - r * .3, r * 6, r * .6); }
+  // la plage et la vague qui vient lécher le sable
+  ctx.drawImage(sand, 0, 0, W, H);
+  const ph = (Math.sin(T * .42 * (.6 + amp * .4)) + 1) / 2, ease = ph * ph * (3 - 2 * ph);
+  const reach = shore + (H - shore) * (.12 + .42 * ease);
+  const edge = xx => reach + Math.sin(xx * .008 + T * .6) * 8 * u + Math.sin(xx * .021 - T) * 4 * u;
+  ctx.fillStyle = 'rgba(80,50,60,.12)'; ctx.beginPath(); ctx.moveTo(0, shore); for (let xx = 0; xx <= W + 20; xx += 20) ctx.lineTo(xx, shore + (H - shore) * .58 + Math.sin(xx * .008) * 8 * u); ctx.lineTo(W, shore); ctx.fill();
+  let g = ctx.createLinearGradient(0, shore, 0, reach); g.addColorStop(0, P.sea[P.sea.length - 1]); g.addColorStop(.6, P.sea[1] + 'cc'); g.addColorStop(1, 'rgba(255,255,255,.25)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, shore - 1); for (let xx = 0; xx <= W + 20; xx += 20) ctx.lineTo(xx, edge(xx)); ctx.lineTo(W, shore - 1); ctx.fill();
+  ctx.lineCap = 'round';
+  [[1, 3.2, .85], [-14, 1.6, .45], [-30, 1, .3]].forEach(([off, lw, a]) => {
+    ctx.strokeStyle = `rgba(255,255,255,${a * (.55 + .45 * (1 - ph))})`; ctx.lineWidth = lw * u; ctx.beginPath();
+    for (let xx = 0; xx <= W + 20; xx += 20) { const yy = edge(xx) + off * u * (1 - ease * .5); xx ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy); }
+    ctx.stroke();
+  });
+  // mouettes
+  ctx.strokeStyle = P.dark ? 'rgba(220,225,255,.7)' : 'rgba(70,55,80,.75)'; ctx.lineWidth = 1.8 * u; ctx.lineJoin = 'round';
+  for (const b of birds) {
+    b.x += b.v * dt; b.f += dt * 5; b.y += Math.sin(T * .7 + b.f * .1) * 4 * u * dt;
+    if (b.x < -60 || b.x > W + 60) Object.assign(b, bird(b.v > 0 ? -50 : W + 50));
+    const w = Math.sin(b.f) * b.s * .45;
+    ctx.beginPath(); ctx.moveTo(b.x - b.s, b.y - w); ctx.quadraticCurveTo(b.x - b.s * .45, b.y - b.s * .35 - w * .3, b.x, b.y); ctx.quadraticCurveTo(b.x + b.s * .45, b.y - b.s * .35 - w * .3, b.x + b.s, b.y - w); ctx.stroke();
+  }
+}
+
+cv.addEventListener('pointerdown', e => {
+  const p = pointer(e);
+  if (p.y < G.hor && S.birds) { birds.push(bird(p.x, p.y)); if (birds.length > 14) birds.shift(); return; }
+  if (p.y < G.shore) for (let i = 0; i < 14; i++) sparks.push({ x: p.x + rand(-60, 60) * G.u, y: p.y + rand(-14, 14) * G.u, r: rand(1, 2.4) * G.u, t: -rand(0, .5), life: rand(.6, 1.3) });
+});
+
+/* ---------- gratitude ---------- */
+const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'], MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+const PH = ['Une petite chose qui m\'a fait sourire…', 'Une personne qui compte pour moi…', 'Un moment doux de ma journée…'];
+function renderJournal() {
+  const d = new Date(), k = today(), e = state.journal[k] || ['', '', ''];
+  $('date').textContent = `Aujourd'hui, ${JOURS[d.getDay()]} ${d.getDate()} ${MOIS[d.getMonth()]}, je suis reconnaissant·e pour :`;
+  const box = $('lines'); box.innerHTML = '';
+  PH.forEach((ph, i) => {
+    const row = document.createElement('div'); row.className = 'g';
+    row.innerHTML = `<b>${i + 1}</b><input class="t" maxlength="90" placeholder="${ph}">`;
+    const inp = row.querySelector('input'); inp.value = e[i] || '';
+    inp.addEventListener('input', () => { const cur = state.journal[k] || ['', '', '']; cur[i] = inp.value; state.journal[k] = cur; if (!cur.some(Boolean)) delete state.journal[k]; save(); stat(); });
+    box.append(row);
+  });
+  stat();
+}
+function stat() { const n = Object.keys(state.journal).length; $('count').textContent = n ? `${n} jour${n > 1 ? 's' : ''} de gratitude` : 'Ton premier jour commence ici'; }
+$('memo').addEventListener('click', () => {
+  const all = []; for (const [k, v] of Object.entries(state.journal)) if (k !== today()) v.filter(Boolean).forEach(t => all.push([k, t]));
+  const el = $('souvenir'); el.style.display = 'block';
+  if (!all.length) { el.textContent = 'Reviens demain : tes souvenirs d\'aujourd\'hui t\'attendront ici. 🌊'; return; }
+  const [k, t] = pick(all), d = new Date(k + 'T12:00');
+  el.textContent = `Le ${d.getDate()} ${MOIS[d.getMonth()]}, tu étais reconnaissant·e pour : « ${t} »`;
+});
+renderJournal();
+
+startCanvas(build, frame, () => tool.place());
+})();
+</script>
+</body>
+</html>

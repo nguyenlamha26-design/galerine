@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Café sous la pluie</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#111;font-family:"Segoe UI",system-ui,-apple-system,sans-serif}
+  canvas#c{position:fixed;inset:0;display:block;touch-action:none}
+  .panel{position:fixed;width:270px;background:rgba(25,18,35,.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);
+    border:1px solid rgba(255,255,255,.22);border-radius:22px;color:#fff;box-shadow:0 14px 44px rgba(0,0,0,.25);user-select:none;z-index:2}
+  body.clair .panel{background:rgba(255,255,255,.34);color:#3a2c3e;border-color:rgba(255,255,255,.65);box-shadow:0 14px 44px rgba(90,60,90,.16)}
+  .panel.hidden{display:none}
+  .head{display:flex;align-items:center;gap:8px;padding:13px 16px 4px;cursor:grab}
+  .head:active{cursor:grabbing}
+  .title{font-weight:600;font-size:15px;flex:1}
+  .icon{background:none;border:0;color:inherit;font-size:16px;width:26px;height:26px;border-radius:8px;cursor:pointer;opacity:.7}
+  .icon:hover{background:rgba(255,255,255,.22);opacity:1}
+  .body{padding:4px 16px 16px}
+  .collapsed .body{display:none}
+  .fab{position:fixed;right:18px;bottom:60px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.5);z-index:2;
+    background:rgba(255,255,255,.2);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font-size:20px;cursor:pointer;opacity:.5;transition:.2s}
+  .fab:hover{opacity:1}
+  #settings{right:18px;bottom:110px;width:260px}
+  .set label{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;font-size:13px;margin:10px 0}
+  .set input[type=range]{width:100%;accent-color:#ff8fab;margin-top:4px}
+  .set select{background:rgba(255,255,255,.3);color:inherit;border:1px solid rgba(255,255,255,.5);border-radius:8px;padding:4px 8px;font:inherit}
+  .set select option{color:#000}
+  .set .row{justify-content:flex-start;gap:8px}
+  .hint{font-size:11.5px;opacity:.75;line-height:1.45;margin:10px 0 0}
+  .t{width:100%;box-sizing:border-box;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);border-radius:10px;color:inherit;font:inherit;font-size:13px;padding:7px 9px;outline:none;resize:none}
+  .t:focus{border-color:rgba(255,255,255,.8);background:rgba(255,255,255,.24)}
+  .t::placeholder{color:inherit;opacity:.55}
+  .btn{border:0;border-radius:12px;padding:8px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;background:rgba(255,255,255,.88);color:#3a2c3e;transition:transform .2s}
+  .btn:active{transform:scale(.95)}
+  .btn.soft{background:rgba(255,255,255,.18);color:inherit;border:1px solid rgba(255,255,255,.35)}
+  .mix{display:grid;gap:12px;margin-top:6px}
+  .mix label{display:grid;grid-template-columns:28px 1fr 34px;align-items:center;gap:8px;font-size:13px}
+  .mix span{font-size:18px;text-align:center}
+  .mix input{width:100%;accent-color:#f2b179}
+  .mix output{font-size:11.5px;opacity:.7;text-align:right;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="tool" class="panel">
+  <div class="head"><span class="title">☕ Ambiance du café</span><button class="icon" data-collapse title="Réduire / déplier">–</button></div>
+  <div class="body">
+    <div class="mix" id="mix"></div>
+    <p class="hint">Le son démarre quand tu montes un curseur. Clique sur la tasse pour la remplir, sur la lampe pour l'allumer ou l'éteindre.</p>
+  </div>
+</div>
+
+<button id="gear" class="fab" title="Réglages">⚙</button>
+<div id="settings" class="panel hidden">
+  <div class="head"><span class="title">Réglages</span><button id="closeSet" class="icon" title="Fermer">×</button></div>
+  <div class="body set">
+    <label>Pluie <output></output><input type="range" data-s="rain" min="0" max="10"></label>
+    <label>Tasse
+      <select data-s="cup"><option value="creme">Crème</option><option value="rose">Rose</option><option value="sauge">Sauge</option><option value="bleu">Bleu nuit</option></select>
+    </label>
+    <label class="row"><input type="checkbox" data-s="lamp"> Lampe allumée</label>
+    <label class="row"><input type="checkbox" data-s="showTool"> Afficher l'ambiance sonore</label>
+    <p class="hint">Glisse sur la vitre pour essuyer la buée.</p>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+// Mode « image » : ?fond&w=1920&h=1080 cache les outils et fixe la taille, pour exporter un fond d'écran en image.
+const FOND = new URLSearchParams(location.search);
+if (FOND.has('fond')) {
+  document.head.insertAdjacentHTML('beforeend', '<style>.panel,.fab{display:none!important}</style>');
+  const fw = +FOND.get('w'), fh = +FOND.get('h');
+  if (fw && fh) { Object.defineProperty(window, 'innerWidth', { get: () => fw }); Object.defineProperty(window, 'innerHeight', { get: () => fh }); }
+}
+const TAU = Math.PI * 2;
+const rand = (a, b) => a + Math.random() * (b - a);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const pick = a => a[Math.random() * a.length | 0];
+const $ = id => document.getElementById(id);
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+
+function loadState(key, def) {
+  let s = {}; try { s = JSON.parse(localStorage.getItem(key)) || {}; } catch (e) {}
+  const o = {};
+  for (const k in def) { const d = def[k]; o[k] = d && typeof d === 'object' && !Array.isArray(d) ? Object.assign({}, d, s[k]) : (s[k] !== undefined ? s[k] : d); }
+  return o;
+}
+// panneau en verre : se déplace par son en-tête, se replie, reste dans l'écran
+function panelKit(id, st, save, right = 60) {
+  const p = $(id), head = p.querySelector('.head'), btn = p.querySelector('[data-collapse]');
+  const place = () => {
+    if (!innerWidth || !innerHeight) return;
+    const r = p.getBoundingClientRect();
+    if (st.x == null) st.x = innerWidth - (r.width || 270) - right;
+    st.x = clamp(st.x, 0, Math.max(0, innerWidth - (r.width || 270))); st.y = clamp(st.y, 0, Math.max(0, innerHeight - (r.height || 50)));
+    p.style.left = st.x + 'px'; p.style.top = st.y + 'px';
+  };
+  const apply = () => { p.classList.toggle('collapsed', !!st.collapsed); if (btn) btn.textContent = st.collapsed ? '+' : '–'; place(); };
+  if (btn) btn.addEventListener('click', () => { st.collapsed = !st.collapsed; save(); apply(); });
+  let d = null;
+  head.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; d = { dx: e.clientX - st.x, dy: e.clientY - st.y }; head.setPointerCapture(e.pointerId); });
+  head.addEventListener('pointermove', e => { if (d) { st.x = e.clientX - d.dx; st.y = e.clientY - d.dy; place(); } });
+  head.addEventListener('pointerup', () => { if (d) { d = null; save(); } });
+  addEventListener('resize', place);
+  apply();
+  return { place, apply, el: p };
+}
+// réglages : chaque champ data-s="clé" est relié à st[clé]
+function bindSettings(st, save, onChange) {
+  $('gear').addEventListener('click', () => $('settings').classList.toggle('hidden'));
+  $('closeSet').addEventListener('click', () => $('settings').classList.add('hidden'));
+  document.querySelectorAll('[data-s]').forEach(el => {
+    const k = el.dataset.s, out = el.parentElement.querySelector('output'), fmt = v => v + (el.dataset.u || '');
+    if (el.type === 'checkbox') el.checked = !!st[k]; else el.value = st[k];
+    if (out) out.textContent = fmt(st[k]);
+    el.addEventListener('input', () => {
+      st[k] = el.type === 'checkbox' ? el.checked : el.type === 'range' ? +el.value : el.value;
+      if (out) out.textContent = fmt(st[k]);
+      save(); onChange && onChange(k);
+    });
+  });
+}
+// toile plein écran, nette sur les écrans haute densité
+const cv = $('c'), ctx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1, T = 0;
+function layer() { const c = document.createElement('canvas'); c.width = Math.round(W * DPR); c.height = Math.round(H * DPR); const x = c.getContext('2d'); x.setTransform(DPR, 0, 0, DPR, 0, 0); return [c, x]; }
+function startCanvas(build, frame, onResize) {
+  function resize() {
+    W = innerWidth; H = innerHeight; if (!W || !H) return;
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    build(); onResize && onResize();
+  }
+  let last = performance.now();
+  function loop(now) {
+    requestAnimationFrame(loop);
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    if (!W || !H) return;
+    T += dt; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); frame(dt);
+  }
+  addEventListener('resize', resize); resize(); requestAnimationFrame(loop);
+  return resize;
+}
+const pointer = e => ({ x: e.clientX, y: e.clientY });
+
+const KEY = 'cafe-pluie-v1';
+const state = loadState(KEY, { settings: { rain: 6, cup: 'creme', lamp: true, showTool: true }, sound: { pluie: 0, cafe: 0, tasses: 0 }, panel: { x: null, y: 70, collapsed: false } });
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+const S = state.settings;
+const tool = panelKit('tool', state.panel, save);
+tool.el.classList.toggle('hidden', !S.showTool);
+bindSettings(S, save, k => { if (k === 'showTool') { tool.el.classList.toggle('hidden', !S.showTool); tool.place(); } if (k === 'rain') makeRain(); });
+
+const CUPS = { creme: ['#efe4d8', '#fffaf4', '#d7c5b4', '#e9a8a0'], rose: ['#f1c7cf', '#ffe6eb', '#d99aa8', '#fff'], sauge: ['#c5d6c0', '#e8f1e4', '#9fb699', '#fff'], bleu: ['#3a4a6b', '#5b6d93', '#24304a', '#f2c879'] };
+let G, bg, glass, wipe, wctx, rain = [], drops = [], heat = 1, sip = 0, lampOn = S.lamp, lampSwing = 0, lampV = 0;
+
+function geo() {
+  const port = H > W * 1.1, u = Math.min(W, H) / 1000;
+  const win = { x: W * (port ? .07 : .1), y: H * (port ? .05 : .07), w: W * (port ? .86 : .8), h: H * (port ? .5 : .55) };
+  const tableY = win.y + win.h + H * (port ? .05 : .06);
+  const s = port ? W * .17 : Math.min(W * .075, H * .12);
+  return { port, u, win, tableY, s,
+    cup: { x: W * (port ? .4 : .42), y: tableY + (H - tableY) * (port ? .32 : .42) },
+    plant: { x: W * (port ? .78 : .72), y: tableY + (H - tableY) * (port ? .2 : .28) },
+    books: { x: W * (port ? .14 : .2), y: tableY + (H - tableY) * (port ? .2 : .26) },
+    lamp: { x: W * (port ? .66 : .6), len: H * (port ? .14 : .2) } };
+}
+
+function build() {
+  G = geo();
+  const { win, u } = G;
+  // décor fixe : mur, vue de la ville floue, cadre et table
+  let x; [bg, x] = layer();
+  let g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#2b1f1d'); g.addColorStop(1, '#3d2a22'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  // la ville derrière la vitre
+  x.save(); x.beginPath(); x.rect(win.x, win.y, win.w, win.h); x.clip();
+  g = x.createLinearGradient(0, win.y, 0, win.y + win.h); g.addColorStop(0, '#1a2034'); g.addColorStop(.6, '#2c3552'); g.addColorStop(1, '#4a3f55'); x.fillStyle = g; x.fillRect(win.x, win.y, win.w, win.h);
+  x.filter = `blur(${7 * u}px)`;
+  for (let i = 0; i < 14; i++) {
+    const bw = rand(.06, .14) * win.w, bh = rand(.25, .7) * win.h, bx = win.x + rand(-.05, 1) * win.w, by = win.y + win.h - bh;
+    x.fillStyle = `rgb(${rand(25, 40)},${rand(28, 44)},${rand(48, 70)})`; x.fillRect(bx, by, bw, bh);
+    for (let k = 0; k < 10; k++) { x.fillStyle = `rgba(255,${rand(180, 220)},${rand(120, 160)},${rand(.25, .6)})`; x.fillRect(bx + rand(.1, .8) * bw, by + rand(.05, .9) * bh, bw * .08, bh * .04); }
+  }
+  x.filter = `blur(${3 * u}px)`;
+  const BOK = ['255,190,120', '255,140,110', '130,200,255', '255,226,170', '255,120,160'];
+  for (let i = 0; i < 70; i++) {
+    const r = rand(6, 30) * u, bx = win.x + Math.random() * win.w, by = win.y + win.h * (.35 + Math.random() * .7), c = pick(BOK);
+    const rg = x.createRadialGradient(bx, by, 0, bx, by, r); rg.addColorStop(0, `rgba(${c},${rand(.35, .7)})`); rg.addColorStop(.75, `rgba(${c},.25)`); rg.addColorStop(1, `rgba(${c},0)`);
+    x.fillStyle = rg; x.beginPath(); x.arc(bx, by, r, 0, TAU); x.fill();
+  }
+  x.filter = 'none'; x.restore();
+  // buée
+  [glass, wctx] = layer();
+  wctx.fillStyle = 'rgba(200,205,225,.16)'; wctx.fillRect(win.x, win.y, win.w, win.h);
+  wipe = glass;
+  // cadre
+  const fw = 14 * u;
+  x = null;
+  const [fr, f] = layer(); bg.frame = fr;
+  f.fillStyle = '#5b3c2c'; f.strokeStyle = '#7a5440'; f.lineWidth = 2 * u;
+  f.fillRect(win.x - fw, win.y - fw, win.w + fw * 2, fw); f.fillRect(win.x - fw, win.y + win.h, win.w + fw * 2, fw * 1.6);
+  f.fillRect(win.x - fw, win.y, fw, win.h); f.fillRect(win.x + win.w, win.y, fw, win.h);
+  f.fillRect(win.x + win.w / 2 - fw / 2, win.y, fw, win.h); f.fillRect(win.x, win.y + win.h * .42 - fw / 2, win.w, fw * .8);
+  f.fillStyle = 'rgba(255,220,180,.12)'; f.fillRect(win.x - fw, win.y + win.h, win.w + fw * 2, 2 * u);
+  // table
+  const ty = G.tableY;
+  g = f.createLinearGradient(0, ty, 0, H); g.addColorStop(0, '#7a4e34'); g.addColorStop(.08, '#5e3b28'); g.addColorStop(1, '#3a2418'); f.fillStyle = g; f.fillRect(0, ty, W, H - ty);
+  f.fillStyle = 'rgba(255,210,170,.18)'; f.fillRect(0, ty, W, 3 * u);
+  f.strokeStyle = 'rgba(0,0,0,.12)'; f.lineWidth = 1.5 * u;
+  for (let i = 0; i < 18; i++) { const yy = ty + (H - ty) * (i + Math.random()) / 18; f.beginPath(); f.moveTo(0, yy); for (let xx = 0; xx <= W; xx += W / 12) f.lineTo(xx, yy + Math.sin(xx * .01 + i) * 3 * u); f.stroke(); }
+  // pile de livres
+  const B = G.books, bs = G.s;
+  [['#c98f8a', 2.1], ['#7f9c8b', 1.9], ['#e3c28d', 2.2]].forEach(([c, w], i) => {
+    const bw = bs * w, bh = bs * .34, by = B.y - (i + 1) * bh, bx = B.x - bw / 2 + (i - 1) * bs * .08;
+    f.fillStyle = 'rgba(0,0,0,.25)'; if (!i) { f.beginPath(); f.ellipse(B.x, B.y + 2 * u, bw * .6, bh * .4, 0, 0, TAU); f.fill(); }
+    f.fillStyle = c; f.beginPath(); f.roundRect(bx, by, bw, bh, 4 * u); f.fill();
+    f.fillStyle = '#f7efe3'; f.fillRect(bx + bw * .05, by + bh * .22, bw * .9, bh * .18);
+    f.fillStyle = 'rgba(0,0,0,.12)'; f.fillRect(bx, by + bh * .75, bw, bh * .25);
+  });
+  makeRain();
+  drops = Array.from({ length: Math.round(90 * (W * H) / 2e6) + 30 }, () => drop(true));
+}
+function makeRain() { const n = Math.round(S.rain * 22 * (G ? G.win.w / 1000 : 1)); rain = Array.from({ length: n }, () => ({ x: Math.random(), y: Math.random(), v: rand(.8, 1.4), l: rand(.03, .07) })); }
+function drop(any) { const w = G.win; return { x: w.x + Math.random() * w.w, y: any ? w.y + Math.random() * w.h : w.y - 5, r: rand(1.2, 3.6) * G.u, v: 0, stick: rand(0, 3) }; }
+
+/* ---------- la tasse ---------- */
+function heart(c, x, y, s) { c.beginPath(); c.moveTo(x, y + s * .35); c.bezierCurveTo(x - s, y - s * .25, x - s * .45, y - s * .9, x, y - s * .35); c.bezierCurveTo(x + s * .45, y - s * .9, x + s, y - s * .25, x, y + s * .35); c.fill(); }
+function drawCup() {
+  const { x, y } = G.cup, s = G.s, col = CUPS[S.cup] || CUPS.creme, k = 1 - sip * .04;
+  ctx.save(); ctx.translate(x, y); ctx.scale(1, k); ctx.translate(-x, -y);
+  ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(x + s * .1, y + s * .08, s * 1.4, s * .3, 0, 0, TAU); ctx.fill();
+  ctx.fillStyle = col[2]; ctx.beginPath(); ctx.ellipse(x, y, s * 1.25, s * .3, 0, 0, TAU); ctx.fill();
+  ctx.fillStyle = col[0]; ctx.beginPath(); ctx.ellipse(x, y - s * .04, s * 1.2, s * .26, 0, 0, TAU); ctx.fill();
+  ctx.strokeStyle = col[0]; ctx.lineWidth = s * .13; ctx.beginPath(); ctx.ellipse(x + s * .74, y - s * .62, s * .22, s * .25, 0, -1.4, 1.4); ctx.stroke();
+  const g = ctx.createLinearGradient(x - s * .7, 0, x + s * .7, 0); g.addColorStop(0, col[2]); g.addColorStop(.45, col[1]); g.addColorStop(1, col[2]);
+  ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x - s * .72, y - s * 1.05); ctx.bezierCurveTo(x - s * .7, y - s * .3, x - s * .5, y - s * .1, x, y - s * .1); ctx.bezierCurveTo(x + s * .5, y - s * .1, x + s * .7, y - s * .3, x + s * .72, y - s * 1.05); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = col[3]; ctx.globalAlpha = .55; ctx.fillRect(x - s * .7, y - s * .78, s * 1.4, s * .07); ctx.globalAlpha = 1;
+  ctx.fillStyle = col[1]; ctx.beginPath(); ctx.ellipse(x, y - s * 1.05, s * .72, s * .17, 0, 0, TAU); ctx.fill();
+  const lvl = .35 + heat * .65;
+  ctx.fillStyle = '#6a3f27'; ctx.beginPath(); ctx.ellipse(x, y - s * (1.02 - (1 - lvl) * .2), s * .62 * (.9 + lvl * .1), s * .13, 0, 0, TAU); ctx.fill();
+  if (heat > .5) { ctx.fillStyle = `rgba(245,226,205,${(heat - .5) * 1.8})`; ctx.save(); ctx.translate(x, y - s * 1.02); ctx.scale(1, .26); heart(ctx, 0, 0, s * .3); ctx.restore(); }
+  ctx.restore();
+  // vapeur
+  ctx.lineCap = 'round';
+  for (let i = 0; i < 3; i++) {
+    const bx = x + (i - 1) * s * .26, top = y - s * 1.15, len = s * (1.6 + i * .3) * (.4 + heat * .6);
+    const g2 = ctx.createLinearGradient(0, top, 0, top - len); g2.addColorStop(0, `rgba(255,255,255,0)`); g2.addColorStop(.25, `rgba(255,248,240,${.22 * heat})`); g2.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.strokeStyle = g2; ctx.lineWidth = s * .1; ctx.beginPath();
+    for (let k = 0; k <= 20; k++) { const p = k / 20, yy = top - p * len, xx = bx + Math.sin(p * 5 - T * 1.6 + i * 2) * s * .14 * p; k ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy); }
+    ctx.stroke();
+  }
+}
+/* ---------- la plante ---------- */
+function drawPlant() {
+  const { x, y } = G.plant, s = G.s * .95;
+  const leaves = [[-1.9, 1.5], [-1.45, 1.9], [-1.05, 2.2], [-.6, 1.85], [-.2, 1.5], [.3, 1.2], [-2.4, 1.1]];
+  leaves.forEach(([a, l], i) => {
+    const sw = Math.sin(T * .7 + i * 1.3) * .035, ang = a + sw, ex = x + Math.cos(ang) * s * l, ey = y - s * .9 + Math.sin(ang) * s * l;
+    ctx.strokeStyle = '#4e6b3a'; ctx.lineWidth = s * .04; ctx.beginPath(); ctx.moveTo(x, y - s * .8); ctx.quadraticCurveTo(x + Math.cos(ang) * s * l * .4, y - s * .9 + Math.sin(ang) * s * l * .7, ex, ey); ctx.stroke();
+    ctx.save(); ctx.translate(ex, ey); ctx.rotate(ang + Math.PI / 2);
+    const g = ctx.createLinearGradient(-s * .4, 0, s * .4, 0); g.addColorStop(0, '#3f6b3c'); g.addColorStop(.5, '#79a85f'); g.addColorStop(1, '#4b7a42');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(0, 0, s * .36, s * .52, 0, 0, TAU); ctx.fill();
+    ctx.strokeStyle = 'rgba(30,60,30,.5)'; ctx.lineWidth = s * .02; ctx.beginPath(); ctx.moveTo(0, -s * .45); ctx.lineTo(0, s * .45); ctx.stroke();
+    ctx.restore();
+  });
+  ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(x, y + s * .04, s * .75, s * .16, 0, 0, TAU); ctx.fill();
+  const g = ctx.createLinearGradient(x - s * .6, 0, x + s * .6, 0); g.addColorStop(0, '#b0603f'); g.addColorStop(.5, '#d98a62'); g.addColorStop(1, '#a4553a');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x - s * .62, y - s * .9); ctx.lineTo(x + s * .62, y - s * .9); ctx.lineTo(x + s * .48, y); ctx.lineTo(x - s * .48, y); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#c57650'; ctx.fillRect(x - s * .68, y - s * .98, s * 1.36, s * .2);
+}
+/* ---------- la lampe ---------- */
+function lampPos() { const L = G.lamp, a = lampSwing + Math.sin(T * .5) * .012; return { x: L.x + Math.sin(a) * L.len, y: Math.cos(a) * L.len, a }; }
+function drawLamp() {
+  const L = G.lamp, p = lampPos(), s = G.s * .9;
+  ctx.strokeStyle = '#1a1310'; ctx.lineWidth = 2 * G.u; ctx.beginPath(); ctx.moveTo(L.x, 0); ctx.lineTo(p.x, p.y); ctx.stroke();
+  ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(-p.a);
+  if (lampOn) { const gl = ctx.createRadialGradient(0, s * .55, 0, 0, s * .55, s * 1.1); gl.addColorStop(0, 'rgba(255,230,170,.95)'); gl.addColorStop(1, 'rgba(255,200,120,0)'); ctx.fillStyle = gl; ctx.fillRect(-s * 1.7, -s * 1.2, s * 3.4, s * 3.4); }
+  ctx.fillStyle = lampOn ? '#fff1c9' : '#8b7f70'; ctx.beginPath(); ctx.arc(0, s * .5, s * .2, 0, TAU); ctx.fill();
+  const g = ctx.createLinearGradient(-s * .8, 0, s * .8, 0); g.addColorStop(0, '#203c33'); g.addColorStop(.5, '#3d6b5b'); g.addColorStop(1, '#1b322b');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-s * .16, 0); ctx.lineTo(s * .16, 0); ctx.quadraticCurveTo(s * .85, s * .12, s * .82, s * .55); ctx.lineTo(-s * .82, s * .55); ctx.quadraticCurveTo(-s * .85, s * .12, -s * .16, 0); ctx.fill();
+  ctx.fillStyle = 'rgba(255,220,160,.5)'; ctx.fillRect(-s * .82, s * .52, s * 1.64, s * .04);
+  ctx.restore();
+}
+function lampLight() {
+  if (!lampOn) return;
+  const p = lampPos(), R = Math.max(W, H) * .6;
+  ctx.globalCompositeOperation = 'lighter';
+  const g = ctx.createRadialGradient(p.x, p.y + G.s * .5, 0, p.x, p.y + G.s * .5, R);
+  g.addColorStop(0, 'rgba(255,190,110,.2)'); g.addColorStop(.4, 'rgba(255,160,90,.07)'); g.addColorStop(1, 'rgba(255,150,80,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.globalCompositeOperation = 'source-over';
+}
+
+function frame(dt) {
+  const { win, u } = G;
+  ctx.drawImage(bg, 0, 0, W, H);
+  // pluie derrière la vitre
+  ctx.save(); ctx.beginPath(); ctx.rect(win.x, win.y, win.w, win.h); ctx.clip();
+  ctx.strokeStyle = 'rgba(190,205,240,.28)'; ctx.lineWidth = 1.1 * u; ctx.beginPath();
+  for (const r of rain) { r.y += r.v * dt * 1.1; if (r.y > 1.05) { r.y = -.08; r.x = Math.random(); } const x = win.x + r.x * win.w, y = win.y + r.y * win.h; ctx.moveTo(x, y); ctx.lineTo(x - r.l * win.h * .12, y - r.l * win.h); }
+  ctx.stroke();
+  // gouttes sur la vitre
+  for (const d of drops) {
+    if (d.stick > 0) d.stick -= dt; else { d.v = Math.min(d.v + dt * 60 * u, 90 * u * d.r / (3 * u)); d.y += d.v * dt; if (Math.random() < .01) { d.stick = rand(.3, 2); d.v = 0; } }
+    if (d.y > win.y + win.h + 5) Object.assign(d, drop(false));
+    ctx.fillStyle = 'rgba(220,230,255,.14)'; ctx.beginPath(); ctx.ellipse(d.x, d.y, d.r * .85, d.r, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.beginPath(); ctx.arc(d.x - d.r * .3, d.y - d.r * .35, d.r * .28, 0, TAU); ctx.fill();
+  }
+  ctx.drawImage(glass, 0, 0, W, H);
+  ctx.restore();
+  // la buée revient doucement
+  if (Math.random() < .25) { wctx.fillStyle = 'rgba(200,205,225,.006)'; wctx.fillRect(win.x, win.y, win.w, win.h); }
+  ctx.drawImage(bg.frame, 0, 0, W, H);
+  drawPlant();
+  heat = Math.max(0, heat - dt / 600); sip = Math.max(0, sip - dt * 3);
+  drawCup();
+  lampV += (-lampSwing * 3 - lampV * .6) * dt; lampSwing += lampV * dt;
+  drawLamp();
+  lampLight();
+  const v = ctx.createRadialGradient(W / 2, H * .45, Math.min(W, H) * .35, W / 2, H * .5, Math.max(W, H) * .8);
+  v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(10,5,5,.5)'); ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
+}
+
+/* ---------- interactions ---------- */
+let wiping = false;
+const near = (p, q, r) => Math.hypot(p.x - q.x, p.y - q.y) < r;
+cv.addEventListener('pointerdown', e => {
+  const p = pointer(e), lp = lampPos();
+  if (near(p, { x: lp.x, y: lp.y + G.s * .3 }, G.s * .9)) { lampOn = !lampOn; S.lamp = lampOn; document.querySelector('[data-s=lamp]').checked = lampOn; lampV += .6; save(); return; }
+  if (near(p, { x: G.cup.x, y: G.cup.y - G.s * .6 }, G.s * 1.1)) { heat = 1; sip = 1; return; }
+  const w = G.win; if (p.x > w.x && p.x < w.x + w.w && p.y > w.y && p.y < w.y + w.h) { wiping = true; cv.setPointerCapture(e.pointerId); wipeAt(p); }
+});
+cv.addEventListener('pointermove', e => { if (wiping) wipeAt(pointer(e)); });
+cv.addEventListener('pointerup', () => { wiping = false; });
+function wipeAt(p) {
+  wctx.save(); wctx.globalCompositeOperation = 'destination-out';
+  const r = 34 * G.u, g = wctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r); g.addColorStop(0, 'rgba(0,0,0,.9)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  wctx.fillStyle = g; wctx.beginPath(); wctx.arc(p.x, p.y, r, 0, TAU); wctx.fill(); wctx.restore();
+}
+addEventListener('keydown', e => { if (e.key === 'l') { lampOn = !lampOn; } });
+lampOn = S.lamp;
+document.querySelector('[data-s=lamp]').addEventListener('input', () => { lampOn = S.lamp; });
+
+/* ---------- ambiance sonore ---------- */
+let AC = null, nodes = {};
+function noise(ac, brown) {
+  const len = ac.sampleRate * 3, b = ac.createBuffer(1, len, ac.sampleRate), d = b.getChannelData(0); let l = 0;
+  for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; if (brown) { l = (l + .02 * w) / 1.02; d[i] = l * 3.5; } else d[i] = w; }
+  const s = ac.createBufferSource(); s.buffer = b; s.loop = true; return s;
+}
+function audio() {
+  if (AC) return; AC = new (window.AudioContext || window.webkitAudioContext)();
+  const out = AC.createGain(); out.gain.value = .8; out.connect(AC.destination);
+  const r = noise(AC, false), hp = AC.createBiquadFilter(), lp = AC.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 700; lp.type = 'lowpass'; lp.frequency.value = 5000;
+  nodes.pluie = AC.createGain(); r.connect(hp).connect(lp).connect(nodes.pluie).connect(out); r.start();
+  const c = noise(AC, true), bp = AC.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 420; bp.Q.value = .6;
+  const swell = AC.createGain(), lfo = AC.createOscillator(), lg = AC.createGain(); lfo.frequency.value = .07; lg.gain.value = .3; lfo.connect(lg).connect(swell.gain); swell.gain.value = .8; lfo.start();
+  nodes.cafe = AC.createGain(); c.connect(bp).connect(swell).connect(nodes.cafe).connect(out); c.start();
+  nodes.tasses = AC.createGain(); nodes.tasses.connect(out);
+  (function clink() {
+    setTimeout(clink, rand(1500, 5000));
+    if (!state.sound.tasses) return;
+    const t = AC.currentTime, f = rand(1800, 3400);
+    [1, 2.76].forEach((m, i) => { const o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = f * m; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(i ? .04 : .12, t + .005); g.gain.exponentialRampToValueAtTime(.0001, t + rand(.3, .8)); o.connect(g).connect(nodes.tasses); o.start(t); o.stop(t + 1); });
+  })();
+  applySound();
+}
+function applySound() { if (!AC) return; const lv = { pluie: .5, cafe: 1.4, tasses: 1 }; for (const k in lv) nodes[k].gain.setTargetAtTime(state.sound[k] * lv[k], AC.currentTime, .3); }
+const MIX = [['pluie', '🌧', 'Pluie'], ['cafe', '🗣', 'Murmure du café'], ['tasses', '☕', 'Tasses qui tintent']];
+const mix = $('mix');
+for (const [k, e, n] of MIX) {
+  const l = document.createElement('label'); l.title = n;
+  l.innerHTML = `<span>${e}</span><input type="range" min="0" max="1" step=".05" value="${state.sound[k]}" aria-label="${n}"><output>${Math.round(state.sound[k] * 100)}</output>`;
+  l.querySelector('input').addEventListener('input', ev => { state.sound[k] = +ev.target.value; l.querySelector('output').textContent = Math.round(state.sound[k] * 100); audio(); if (AC.state === 'suspended') AC.resume(); applySound(); save(); });
+  mix.append(l);
+}
+
+startCanvas(build, frame, () => tool.place());
+})();
+</script>
+</body>
+</html>

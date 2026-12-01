@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ruelle de Tokyo</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#111;font-family:"Segoe UI",system-ui,-apple-system,sans-serif}
+  canvas#c{position:fixed;inset:0;display:block;touch-action:none}
+  .panel{position:fixed;width:270px;background:rgba(25,18,35,.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);
+    border:1px solid rgba(255,255,255,.22);border-radius:22px;color:#fff;box-shadow:0 14px 44px rgba(0,0,0,.25);user-select:none;z-index:2}
+  body.clair .panel{background:rgba(255,255,255,.34);color:#3a2c3e;border-color:rgba(255,255,255,.65);box-shadow:0 14px 44px rgba(90,60,90,.16)}
+  .panel.hidden{display:none}
+  .head{display:flex;align-items:center;gap:8px;padding:13px 16px 4px;cursor:grab}
+  .head:active{cursor:grabbing}
+  .title{font-weight:600;font-size:15px;flex:1}
+  .icon{background:none;border:0;color:inherit;font-size:16px;width:26px;height:26px;border-radius:8px;cursor:pointer;opacity:.7}
+  .icon:hover{background:rgba(255,255,255,.22);opacity:1}
+  .body{padding:4px 16px 16px}
+  .collapsed .body{display:none}
+  .fab{position:fixed;right:18px;bottom:60px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.5);z-index:2;
+    background:rgba(255,255,255,.2);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font-size:20px;cursor:pointer;opacity:.5;transition:.2s}
+  .fab:hover{opacity:1}
+  #settings{right:18px;bottom:110px;width:260px}
+  .set label{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;font-size:13px;margin:10px 0}
+  .set input[type=range]{width:100%;accent-color:#ff8fab;margin-top:4px}
+  .set select{background:rgba(255,255,255,.3);color:inherit;border:1px solid rgba(255,255,255,.5);border-radius:8px;padding:4px 8px;font:inherit}
+  .set select option{color:#000}
+  .set .row{justify-content:flex-start;gap:8px}
+  .hint{font-size:11.5px;opacity:.75;line-height:1.45;margin:10px 0 0}
+  .t{width:100%;box-sizing:border-box;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);border-radius:10px;color:inherit;font:inherit;font-size:13px;padding:7px 9px;outline:none;resize:none}
+  .t:focus{border-color:rgba(255,255,255,.8);background:rgba(255,255,255,.24)}
+  .t::placeholder{color:inherit;opacity:.55}
+  .btn{border:0;border-radius:12px;padding:8px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;background:rgba(255,255,255,.88);color:#3a2c3e;transition:transform .2s}
+  .btn:active{transform:scale(.95)}
+  .btn.soft{background:rgba(255,255,255,.18);color:inherit;border:1px solid rgba(255,255,255,.35)}
+  .card{position:relative;height:150px;border-radius:18px;margin:4px 0 10px;display:grid;place-items:center;text-align:center;
+    background:linear-gradient(160deg,rgba(255,90,120,.22),rgba(90,120,255,.18));border:1px solid rgba(255,255,255,.25);cursor:pointer}
+  .kana{font-size:76px;line-height:1;font-family:"Yu Gothic","Hiragino Sans","Meiryo",sans-serif;text-shadow:0 0 18px rgba(255,140,170,.7)}
+  .rom{font-size:15px;letter-spacing:1px;margin-top:6px;opacity:0;transition:.3s}
+  .card.show .rom{opacity:1}
+  .card small{position:absolute;bottom:8px;left:0;right:0;font-size:11px;opacity:.55}
+  .card.show small{display:none}
+  .acts{display:flex;gap:8px}
+  .acts .btn{flex:1}
+  .prog{height:6px;border-radius:4px;background:rgba(255,255,255,.15);margin-top:12px;overflow:hidden}
+  .prog i{display:block;height:100%;background:linear-gradient(90deg,#ff7aa2,#ffb36b);transition:width .4s}
+  .pl{display:flex;justify-content:space-between;font-size:12px;opacity:.75;margin-top:5px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="tool" class="panel">
+  <div class="head"><span class="title">🏮 Kana du jour</span><button class="icon" data-collapse title="Réduire / déplier">–</button></div>
+  <div class="body">
+    <div class="card" id="card"><div><div class="kana" id="kana"></div><div class="rom" id="rom"></div></div><small>Clique pour voir la lecture</small></div>
+    <div class="acts"><button class="btn soft" id="again">↺ À revoir</button><button class="btn" id="know">✓ Je savais</button></div>
+    <div class="prog"><i id="bar"></i></div>
+    <div class="pl"><span id="known"></span><span id="series"></span></div>
+  </div>
+</div>
+
+<button id="gear" class="fab" title="Réglages">⚙</button>
+<div id="settings" class="panel hidden">
+  <div class="head"><span class="title">Réglages</span><button id="closeSet" class="icon" title="Fermer">×</button></div>
+  <div class="body set">
+    <label>Écriture
+      <select data-s="script"><option value="hira">Hiragana (ひらがな)</option><option value="kata">Katakana (カタカナ)</option></select>
+    </label>
+    <label>Pluie <output></output><input type="range" data-s="rain" min="0" max="10"></label>
+    <label class="row"><input type="checkbox" data-s="showTool"> Afficher les kana</label>
+    <p class="hint">Clic sur une lanterne : elle se balance · clic sur une enseigne : elle clignote.</p>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+// Mode « image » : ?fond&w=1920&h=1080 cache les outils et fixe la taille, pour exporter un fond d'écran en image.
+const FOND = new URLSearchParams(location.search);
+if (FOND.has('fond')) {
+  document.head.insertAdjacentHTML('beforeend', '<style>.panel,.fab{display:none!important}</style>');
+  const fw = +FOND.get('w'), fh = +FOND.get('h');
+  if (fw && fh) { Object.defineProperty(window, 'innerWidth', { get: () => fw }); Object.defineProperty(window, 'innerHeight', { get: () => fh }); }
+}
+const TAU = Math.PI * 2;
+const rand = (a, b) => a + Math.random() * (b - a);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const pick = a => a[Math.random() * a.length | 0];
+const $ = id => document.getElementById(id);
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+
+function loadState(key, def) {
+  let s = {}; try { s = JSON.parse(localStorage.getItem(key)) || {}; } catch (e) {}
+  const o = {};
+  for (const k in def) { const d = def[k]; o[k] = d && typeof d === 'object' && !Array.isArray(d) ? Object.assign({}, d, s[k]) : (s[k] !== undefined ? s[k] : d); }
+  return o;
+}
+// panneau en verre : se déplace par son en-tête, se replie, reste dans l'écran
+function panelKit(id, st, save, right = 60) {
+  const p = $(id), head = p.querySelector('.head'), btn = p.querySelector('[data-collapse]');
+  const place = () => {
+    if (!innerWidth || !innerHeight) return;
+    const r = p.getBoundingClientRect();
+    if (st.x == null) st.x = innerWidth - (r.width || 270) - right;
+    st.x = clamp(st.x, 0, Math.max(0, innerWidth - (r.width || 270))); st.y = clamp(st.y, 0, Math.max(0, innerHeight - (r.height || 50)));
+    p.style.left = st.x + 'px'; p.style.top = st.y + 'px';
+  };
+  const apply = () => { p.classList.toggle('collapsed', !!st.collapsed); if (btn) btn.textContent = st.collapsed ? '+' : '–'; place(); };
+  if (btn) btn.addEventListener('click', () => { st.collapsed = !st.collapsed; save(); apply(); });
+  let d = null;
+  head.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; d = { dx: e.clientX - st.x, dy: e.clientY - st.y }; head.setPointerCapture(e.pointerId); });
+  head.addEventListener('pointermove', e => { if (d) { st.x = e.clientX - d.dx; st.y = e.clientY - d.dy; place(); } });
+  head.addEventListener('pointerup', () => { if (d) { d = null; save(); } });
+  addEventListener('resize', place);
+  apply();
+  return { place, apply, el: p };
+}
+// réglages : chaque champ data-s="clé" est relié à st[clé]
+function bindSettings(st, save, onChange) {
+  $('gear').addEventListener('click', () => $('settings').classList.toggle('hidden'));
+  $('closeSet').addEventListener('click', () => $('settings').classList.add('hidden'));
+  document.querySelectorAll('[data-s]').forEach(el => {
+    const k = el.dataset.s, out = el.parentElement.querySelector('output'), fmt = v => v + (el.dataset.u || '');
+    if (el.type === 'checkbox') el.checked = !!st[k]; else el.value = st[k];
+    if (out) out.textContent = fmt(st[k]);
+    el.addEventListener('input', () => {
+      st[k] = el.type === 'checkbox' ? el.checked : el.type === 'range' ? +el.value : el.value;
+      if (out) out.textContent = fmt(st[k]);
+      save(); onChange && onChange(k);
+    });
+  });
+}
+// toile plein écran, nette sur les écrans haute densité
+const cv = $('c'), ctx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1, T = 0;
+function layer() { const c = document.createElement('canvas'); c.width = Math.round(W * DPR); c.height = Math.round(H * DPR); const x = c.getContext('2d'); x.setTransform(DPR, 0, 0, DPR, 0, 0); return [c, x]; }
+function startCanvas(build, frame, onResize) {
+  function resize() {
+    W = innerWidth; H = innerHeight; if (!W || !H) return;
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    build(); onResize && onResize();
+  }
+  let last = performance.now();
+  function loop(now) {
+    requestAnimationFrame(loop);
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    if (!W || !H) return;
+    T += dt; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); frame(dt);
+  }
+  addEventListener('resize', resize); resize(); requestAnimationFrame(loop);
+  return resize;
+}
+const pointer = e => ({ x: e.clientX, y: e.clientY });
+
+const KEY = 'ruelle-tokyo-v1';
+const state = loadState(KEY, { settings: { script: 'hira', rain: 6, showTool: true }, known: {}, panel: { x: null, y: 70, collapsed: false } });
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+const S = state.settings;
+const tool = panelKit('tool', state.panel, save);
+tool.el.classList.toggle('hidden', !S.showTool);
+bindSettings(S, save, k => { if (k === 'showTool') { tool.el.classList.toggle('hidden', !S.showTool); tool.place(); } if (k === 'script') { nextCard(); renderProg(); } if (k === 'rain') makeRain(); });
+
+/* ---------- perspective ---------- */
+let VP, F, walls, signs = [], lanterns = [], rain = [], splashes = [], steam = [];
+const P = (X, Y, d) => [VP.x + X * F / d, VP.y + Y * F / d];
+function quad(x, pts) { x.beginPath(); pts.forEach(([X, Y, d], i) => { const [sx, sy] = P(X, Y, d); i ? x.lineTo(sx, sy) : x.moveTo(sx, sy); }); x.closePath(); }
+const FAC = ['#2b2236', '#33283f', '#272034', '#3a2b3b', '#2e2a40'];
+const SIGNS = [['居', '酒', '屋'], ['ラ', 'ー', 'メ', 'ン'], ['喫', '茶'], ['本', '屋'], ['湯'], ['夜', '市'], ['宿'], ['寿', '司'], ['カ', 'フ', 'ェ'], ['甘', '味']];
+const NEON = ['255,90,140', '90,220,255', '255,180,80', '190,120,255', '120,255,190'];
+
+function drawWalls(x, mirror) {
+  const m = Y => mirror ? 2 - Y : Y;
+  let seed = 12345; const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  const rr = (a, b) => a + rnd() * (b - a), pk = a => a[rnd() * a.length | 0];
+  for (const side of [-1, 1]) {
+    let d = .7, i = side > 0 ? 2 : 0;
+    while (d < 16) {
+      const d1 = d * rr(1.25, 1.6), top = -rr(3, 7), col = FAC[i++ % FAC.length];
+      x.fillStyle = col; quad(x, [[side, m(1), d], [side, m(top), d], [side, m(top), d1], [side, m(1), d1]]); x.fill();
+      // arête du bâtiment
+      x.fillStyle = 'rgba(0,0,0,.35)'; quad(x, [[side, m(1), d], [side, m(top), d], [side * .97, m(top), d], [side * .97, m(1), d]]); x.fill();
+      // fenêtres
+      for (let y = -1.6; y > top + .5; y -= 1.15) for (let k = .15; k < .85; k += .35) {
+        if (rnd() < .35) continue;
+        const da = lerp(d, d1, k), db = lerp(d, d1, k + .18), lit = rnd() < .55;
+        x.fillStyle = lit ? `rgba(255,${rr(180, 220) | 0},${rr(120, 160) | 0},${rr(.45, .8)})` : 'rgba(10,8,20,.6)';
+        quad(x, [[side, m(y), da], [side, m(y - .55), da], [side, m(y - .55), db], [side, m(y), db]]); x.fill();
+      }
+      // boutique au rez-de-chaussée
+      if (rnd() < .6) {
+        const g = `rgba(255,${rr(170, 210) | 0},120,${rr(.35, .6)})`;
+        x.fillStyle = g; quad(x, [[side, m(1), lerp(d, d1, .1)], [side, m(-.2), lerp(d, d1, .1)], [side, m(-.2), lerp(d, d1, .85)], [side, m(1), lerp(d, d1, .85)]]); x.fill();
+        const nc = pk(['#b8323f', '#2f4f8f', '#e9e2d0']);
+        for (let k = 0; k < 4; k++) { x.fillStyle = nc; const a = lerp(d, d1, .12 + k * .18), b = lerp(d, d1, .27 + k * .18); quad(x, [[side, m(-.2), a], [side, m(.35), a], [side, m(.35), b], [side, m(-.2), b]]); x.fill(); }
+      }
+      // climatiseur et tuyaux
+      if (rnd() < .5) { const da = lerp(d, d1, .5), y0 = -rr(1.5, 3); x.fillStyle = '#4a4458'; quad(x, [[side, m(y0), da], [side * .85, m(y0), da], [side * .85, m(y0 + .4), da], [side, m(y0 + .4), da]]); x.fill(); }
+      x.strokeStyle = 'rgba(0,0,0,.4)'; x.lineWidth = Math.max(1, F / d * .015); const [px1, py1] = P(side, m(1), lerp(d, d1, .9)), [px2, py2] = P(side, m(top), lerp(d, d1, .9)); x.beginPath(); x.moveTo(px1, py1); x.lineTo(px2, py2); x.stroke();
+      const want = rnd() < .75 && d > 1, chars = pk(SIGNS), ncol = pk(NEON), y0 = -rr(1.4, 2.8);
+      if (!mirror && want) signs.push({ side, d: lerp(d, d1, .5), chars, col: ncol, y0, flick: 0, off: false });
+      d = d1;
+    }
+  }
+}
+function build() {
+  const u = Math.min(W, H) / 1000, port = H > W * 1.1;
+  VP = { x: W * .5, y: H * (port ? .5 : .46) }; F = Math.max(W * .5, H * .42);
+  signs = [];
+  let x; [walls, x] = layer();
+  const g = x.createLinearGradient(0, 0, 0, VP.y); g.addColorStop(0, '#0c0a1f'); g.addColorStop(1, '#2d2145'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  // lumière au bout de la ruelle
+  const r = x.createRadialGradient(VP.x, VP.y, 0, VP.x, VP.y, F * .35); r.addColorStop(0, 'rgba(255,200,150,.9)'); r.addColorStop(.2, 'rgba(255,140,120,.4)'); r.addColorStop(1, 'rgba(255,120,120,0)'); x.fillStyle = r; x.fillRect(0, 0, W, H);
+  // sol mouillé
+  const gr = x.createLinearGradient(0, VP.y, 0, H); gr.addColorStop(0, '#3a2a40'); gr.addColorStop(1, '#0c0a16'); x.fillStyle = gr; quad(x, [[-1, 1, .5], [-1, 1, 40], [1, 1, 40], [1, 1, .5]]); x.fill();
+  // reflets : la ruelle à l'envers, floue
+  x.save(); quad(x, [[-1, 1, .5], [-1, 1, 40], [1, 1, 40], [1, 1, .5]]); x.clip(); x.globalAlpha = .28; x.filter = `blur(${4 * u}px)`; drawWalls(x, true); x.filter = 'none'; x.globalAlpha = 1; x.restore();
+  drawWalls(x, false);
+  signs.sort((a, b) => b.d - a.d);
+  // fils au-dessus de la ruelle
+  x.strokeStyle = 'rgba(0,0,0,.7)';
+  for (let i = 0; i < 9; i++) { const d = rand(1.2, 10), y1 = -rand(3, 5.5), y2 = -rand(3, 5.5); const [ax, ay] = P(-1, y1, d), [bx, by] = P(1, y2, d * rand(.9, 1.2)); x.lineWidth = Math.max(1, F / d * .006); x.beginPath(); x.moveTo(ax, ay); x.quadraticCurveTo((ax + bx) / 2, Math.max(ay, by) + F / d * .25, bx, by); x.stroke(); }
+  lanterns = [];
+  for (const d of [1.7, 2.6, 4, 6.5]) for (const X of [-.62, -.2, .22, .64]) if (Math.random() < .85) lanterns.push({ X, d, Y: -1.55 + rand(-.05, .05), a: 0, v: rand(-.3, .3) });
+  lanterns.sort((a, b) => b.d - a.d);
+  makeRain();
+}
+function makeRain() { rain = Array.from({ length: Math.round(S.rain * 40 * Math.max(1, W * H / 2e6)) }, () => ({ x: Math.random() * W, y: Math.random() * H, l: rand(14, 34), v: rand(900, 1300) })); }
+
+function drawSign(s, mirror) {
+  const sc = F / s.d, X0 = s.side * .98, X1 = s.side * .6, n = s.chars.length, y0 = s.y0, y1 = y0 + n * .42 + .15;
+  const m = Y => mirror ? 2 - Y : Y;
+  const [ax, ay] = P(X0, m(y0), s.d), [bx, by] = P(X1, m(y1), s.d);
+  const x = Math.min(ax, bx), w = Math.abs(bx - ax), y = Math.min(ay, by), h = Math.abs(by - ay);
+  const on = !s.off && !(s.flick > 0 && Math.sin(T * 40) > 0);
+  ctx.fillStyle = 'rgba(15,10,25,.92)'; ctx.fillRect(x, y, w, h);
+  ctx.strokeStyle = `rgba(${s.col},${on ? .9 : .2})`; ctx.lineWidth = Math.max(1, sc * .012); ctx.strokeRect(x + w * .08, y + w * .08, w * .84, h - w * .16);
+  if (on) { ctx.shadowColor = `rgb(${s.col})`; ctx.shadowBlur = sc * .06; }
+  ctx.fillStyle = on ? `rgb(${s.col})` : `rgba(${s.col},.25)`; ctx.font = `700 ${sc * .27}px "Yu Gothic","Hiragino Sans","Meiryo",sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  s.chars.forEach((c, i) => { const cy = mirror ? y + h - (i + .5) * h / n : y + (i + .5) * h / n; ctx.fillText(c, x + w / 2, cy); });
+  ctx.shadowBlur = 0;
+}
+function lanternPos(l) { const [px, py] = P(l.X, l.Y - .25, l.d); return { px, py, s: F / l.d * .16 }; }
+function drawLantern(l, mirror) {
+  const { px, py, s } = lanternPos(l);
+  ctx.save(); ctx.translate(px, mirror ? P(0, 2 - l.Y + .25, l.d)[1] : py); ctx.rotate(mirror ? -l.a : l.a); if (mirror) ctx.scale(1, -1);
+  const cy = s * 1.55;
+  if (!mirror) { ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(0, cy, 0, 0, cy, s * 3.2); g.addColorStop(0, 'rgba(255,120,80,.35)'); g.addColorStop(1, 'rgba(255,90,60,0)'); ctx.fillStyle = g; ctx.fillRect(-s * 3.2, cy - s * 3.2, s * 6.4, s * 6.4); ctx.globalCompositeOperation = 'source-over'; }
+  ctx.strokeStyle = '#111'; ctx.lineWidth = Math.max(1, s * .04); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, cy - s * .8); ctx.stroke();
+  const g = ctx.createRadialGradient(-s * .2, cy - s * .2, s * .1, 0, cy, s * .9); g.addColorStop(0, '#ffcf8a'); g.addColorStop(.45, '#ff6a4a'); g.addColorStop(1, '#a3182c');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(0, cy, s * .62, s * .78, 0, 0, TAU); ctx.fill();
+  ctx.strokeStyle = 'rgba(110,10,25,.45)'; ctx.lineWidth = Math.max(.6, s * .025);
+  for (let k = -3; k <= 3; k++) { const yy = cy + k * s * .2, ww = s * .62 * Math.sqrt(Math.max(0, 1 - Math.pow(k * .2 / .78, 2))); ctx.beginPath(); ctx.moveTo(-ww, yy); ctx.lineTo(ww, yy); ctx.stroke(); }
+  ctx.fillStyle = '#18121a'; ctx.fillRect(-s * .32, cy - s * .86, s * .64, s * .14); ctx.fillRect(-s * .32, cy + s * .72, s * .64, s * .14);
+  ctx.restore();
+}
+
+function frame(dt) {
+  const u = Math.min(W, H) / 1000;
+  ctx.drawImage(walls, 0, 0, W, H);
+  // reflets animés des enseignes et lanternes sur le sol mouillé
+  ctx.save(); quad(ctx, [[-1, 1, .5], [-1, 1, 40], [1, 1, 40], [1, 1, .5]]); ctx.clip(); ctx.globalAlpha = .3;
+  for (const s of signs) drawSign(s, true);
+  for (const l of lanterns) drawLantern(l, true);
+  ctx.restore();
+  for (const s of signs) { if (s.flick > 0) s.flick -= dt; else if (Math.random() < .0008) s.flick = rand(.2, .6); drawSign(s, false); }
+  for (const l of lanterns) { l.v += (-l.a * 6 - l.v * .8) * dt + Math.sin(T * .7 + l.X * 3) * .02 * dt; l.a += l.v * dt; drawLantern(l, false); }
+  // vapeur d'une bouche d'aération
+  const [vx, vy] = P(.85, 1, 2.2);
+  if (Math.random() < .3) steam.push({ x: vx + rand(-10, 10) * u, y: vy, r: rand(20, 40) * u, t: 0 });
+  steam = steam.filter(s => (s.t += dt) < 4);
+  for (const s of steam) { const k = s.t / 4; ctx.fillStyle = `rgba(220,210,235,${.07 * (1 - k)})`; ctx.beginPath(); ctx.arc(s.x + Math.sin(s.t * 1.5) * 12 * u, s.y - k * H * .25, s.r * (1 + k * 2), 0, TAU); ctx.fill(); }
+  // pluie et éclaboussures
+  ctx.strokeStyle = 'rgba(200,210,255,.32)'; ctx.lineWidth = 1.1 * u; ctx.beginPath();
+  for (const r of rain) { r.y += r.v * dt * u * 1.2; r.x += r.v * .08 * dt * u; if (r.y > H) { r.y = -r.l; r.x = Math.random() * W; if (Math.random() < .5) { const d = rand(1.2, 12), X = rand(-1, 1), [sx, sy] = P(X, 1, d); splashes.push({ x: sx, y: sy, r: F / d * .03, t: 0 }); } } ctx.moveTo(r.x, r.y); ctx.lineTo(r.x - r.l * .08 * u, r.y - r.l * u); }
+  ctx.stroke();
+  splashes = splashes.filter(s => (s.t += dt) < .45);
+  ctx.strokeStyle = 'rgba(220,225,255,.4)';
+  for (const s of splashes) { const k = s.t / .45; ctx.globalAlpha = 1 - k; ctx.lineWidth = Math.max(.6, s.r * .15); ctx.beginPath(); ctx.ellipse(s.x, s.y, s.r * (.3 + k), s.r * (.1 + k * .3), 0, 0, TAU); ctx.stroke(); }
+  ctx.globalAlpha = 1;
+}
+
+cv.addEventListener('pointerdown', e => {
+  const p = pointer(e);
+  for (const l of [...lanterns].reverse()) { const { px, py, s } = lanternPos(l); if (Math.hypot(p.x - px, p.y - (py + s * 1.55)) < s * .9) { l.v += (p.x < px ? 1 : -1) * 1.6; return; } }
+  for (const s of [...signs].reverse()) { const n = s.chars.length, [ax, ay] = P(s.side * .98, s.y0, s.d), [bx, by] = P(s.side * .6, s.y0 + n * .42 + .15, s.d); if (p.x >= Math.min(ax, bx) && p.x <= Math.max(ax, bx) && p.y >= ay && p.y <= by) { s.off = !s.off; s.flick = .4; return; } }
+});
+
+/* ---------- kana ---------- */
+const ROM = 'a i u e o ka ki ku ke ko sa shi su se so ta chi tsu te to na ni nu ne no ha hi fu he ho ma mi mu me mo ya yu yo ra ri ru re ro wa wo n'.split(' ');
+const HIRA = 'あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん'.split('');
+const KATA = 'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン'.split('');
+let cur = 0, streak = 0;
+const set = () => S.script === 'kata' ? KATA : HIRA;
+const known = () => state.known[S.script] || (state.known[S.script] = {});
+function nextCard() {
+  const K = known(), todo = ROM.map((_, i) => i).filter(i => !K[i]);
+  const pool = todo.length && Math.random() < .85 ? todo : ROM.map((_, i) => i);
+  let n = pick(pool); if (n === cur && pool.length > 1) n = pick(pool); cur = n;
+  $('kana').textContent = set()[cur]; $('rom').textContent = ROM[cur]; $('card').classList.remove('show');
+}
+function renderProg() { const n = Object.keys(known()).length; $('bar').style.width = (n / ROM.length * 100) + '%'; $('known').textContent = `${n} / ${ROM.length} connus`; $('series').textContent = streak > 1 ? `🔥 ${streak} d'affilée` : ''; }
+$('card').addEventListener('click', () => $('card').classList.toggle('show'));
+$('know').addEventListener('click', () => { known()[cur] = 1; streak++; save(); renderProg(); nextCard(); });
+$('again').addEventListener('click', () => { delete known()[cur]; streak = 0; save(); renderProg(); $('card').classList.add('show'); setTimeout(nextCard, 1100); });
+nextCard(); renderProg();
+
+startCanvas(build, frame, () => tool.place());
+})();
+</script>
+</body>
+</html>

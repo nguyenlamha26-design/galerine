@@ -21,7 +21,7 @@
   .seg{display:flex;background:#f1ebe6;border-radius:12px;padding:3px;gap:3px}
   .seg button{flex:1;border:0;background:none;padding:8px 6px;border-radius:9px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
   .seg button.on{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.08);font-weight:600}
-  .scenes{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:10px}
+  .scenes{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:10px}
   .scenes button{aspect-ratio:1;border:0;border-radius:12px;background-size:cover;background-position:center;cursor:pointer;outline:2px solid transparent;outline-offset:2px;transition:.2s}
   .scenes button.on{outline-color:var(--rose)}
   .upload{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px;border:1.5px dashed rgba(224,122,154,.6);border-radius:14px;background:#fff7f9;color:#b2496c;font:inherit;font-weight:600;font-size:14px;cursor:pointer}
@@ -425,7 +425,7 @@ function lecteur() {
 (() => {
 'use strict';
 const $ = id => document.getElementById(id);
-const SCENES = ['jardin-zen', 'etang-koi', 'ciel-etoile', 'lampe-lave', 'fenetre-pluie', 'feu-de-camp', 'prairie'];
+const SCENES = ['jardin-zen', 'chambre-lofi', 'chat-dodo', 'ruelle-tokyo', 'cafe-pluie', 'nuages-pastel', 'fuji-printemps', 'ville-crepuscule', 'meduses', 'ocean-couchant', 'campagne-ete', 'etang-koi', 'ciel-etoile', 'lampe-lave', 'fenetre-pluie', 'feu-de-camp', 'prairie'];
 const GRADS = [['#ffd9e4', '#f6b38e', '#9a8cf0'], ['#a1c4fd', '#c2e9fb', '#e6f7f4'], ['#0f2027', '#203a43', '#2c5364'], ['#fbe3c4', '#f2a679', '#8e5b8a']];
 const ACCENTS = ['#ff8a65', '#e07a9a', '#9a8cf0', '#4fb3a4', '#f2b544', '#5b8def'];
 const RES = { hd: [1920, 1080], qhd: [2560, 1440], '4k': [3840, 2160], tel: [1170, 2532] };

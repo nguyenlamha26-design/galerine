@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ciel barbe à papa</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#111;font-family:"Segoe UI",system-ui,-apple-system,sans-serif}
+  canvas#c{position:fixed;inset:0;display:block;touch-action:none}
+  .panel{position:fixed;width:270px;background:rgba(25,18,35,.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);
+    border:1px solid rgba(255,255,255,.22);border-radius:22px;color:#fff;box-shadow:0 14px 44px rgba(0,0,0,.25);user-select:none;z-index:2}
+  body.clair .panel{background:rgba(255,255,255,.34);color:#3a2c3e;border-color:rgba(255,255,255,.65);box-shadow:0 14px 44px rgba(90,60,90,.16)}
+  .panel.hidden{display:none}
+  .head{display:flex;align-items:center;gap:8px;padding:13px 16px 4px;cursor:grab}
+  .head:active{cursor:grabbing}
+  .title{font-weight:600;font-size:15px;flex:1}
+  .icon{background:none;border:0;color:inherit;font-size:16px;width:26px;height:26px;border-radius:8px;cursor:pointer;opacity:.7}
+  .icon:hover{background:rgba(255,255,255,.22);opacity:1}
+  .body{padding:4px 16px 16px}
+  .collapsed .body{display:none}
+  .fab{position:fixed;right:18px;bottom:60px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.5);z-index:2;
+    background:rgba(255,255,255,.2);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font-size:20px;cursor:pointer;opacity:.5;transition:.2s}
+  .fab:hover{opacity:1}
+  #settings{right:18px;bottom:110px;width:260px}
+  .set label{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;font-size:13px;margin:10px 0}
+  .set input[type=range]{width:100%;accent-color:#ff8fab;margin-top:4px}
+  .set select{background:rgba(255,255,255,.3);color:inherit;border:1px solid rgba(255,255,255,.5);border-radius:8px;padding:4px 8px;font:inherit}
+  .set select option{color:#000}
+  .set .row{justify-content:flex-start;gap:8px}
+  .hint{font-size:11.5px;opacity:.75;line-height:1.45;margin:10px 0 0}
+  .t{width:100%;box-sizing:border-box;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);border-radius:10px;color:inherit;font:inherit;font-size:13px;padding:7px 9px;outline:none;resize:none}
+  .t:focus{border-color:rgba(255,255,255,.8);background:rgba(255,255,255,.24)}
+  .t::placeholder{color:inherit;opacity:.55}
+  .btn{border:0;border-radius:12px;padding:8px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;background:rgba(255,255,255,.88);color:#3a2c3e;transition:transform .2s}
+  .btn:active{transform:scale(.95)}
+  .btn.soft{background:rgba(255,255,255,.18);color:inherit;border:1px solid rgba(255,255,255,.35)}
+  .ev{display:flex;align-items:center;gap:10px;padding:8px 10px;margin:6px 0;border-radius:14px;background:rgba(255,255,255,.35)}
+  .ev .n{font-size:22px;font-weight:300;min-width:54px;text-align:center;line-height:1}
+  .ev .n small{display:block;font-size:10px;font-weight:600;opacity:.7;margin-top:2px}
+  .ev .w{flex:1;font-size:13px;line-height:1.3;overflow:hidden}
+  .ev .w small{display:block;opacity:.65;font-size:11.5px}
+  .ev .x{background:none;border:0;color:inherit;opacity:.35;cursor:pointer;font-size:14px}
+  .ev .x:hover{opacity:1}
+  .ev.soon{background:linear-gradient(120deg,rgba(255,200,225,.7),rgba(255,230,200,.7))}
+  .add{display:grid;grid-template-columns:1fr 118px auto;gap:6px;margin-top:10px}
+  .empty{font-size:12.5px;opacity:.7;text-align:center;padding:8px 0}
+</style>
+</head>
+<body class="clair">
+<canvas id="c"></canvas>
+
+<div id="tool" class="panel">
+  <div class="head"><span class="title">⏳ Bientôt…</span><button class="icon" data-collapse title="Réduire / déplier">–</button></div>
+  <div class="body">
+    <div id="evs"></div>
+    <div class="add"><input class="t" id="en" maxlength="40" placeholder="Anniversaire, voyage…"><input class="t" id="ed" type="date"><button class="btn" id="eadd">+</button></div>
+  </div>
+</div>
+
+<button id="gear" class="fab" title="Réglages">⚙</button>
+<div id="settings" class="panel hidden">
+  <div class="head"><span class="title">Réglages</span><button id="closeSet" class="icon" title="Fermer">×</button></div>
+  <div class="body set">
+    <label>Ciel
+      <select data-s="sky"><option value="barbe">Barbe à papa</option><option value="peche">Pêche et lilas</option><option value="menthe">Menthe glacée</option></select>
+    </label>
+    <label>Nuages <output></output><input type="range" data-s="clouds" min="3" max="14"></label>
+    <label class="row"><input type="checkbox" data-s="faces"> Nuages avec un visage</label>
+    <label class="row"><input type="checkbox" data-s="rainbow"> Arc-en-ciel</label>
+    <label class="row"><input type="checkbox" data-s="showTool"> Afficher les comptes à rebours</label>
+    <p class="hint">Glisse un nuage pour le déplacer · clique dessus pour le chatouiller.</p>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+// Mode « image » : ?fond&w=1920&h=1080 cache les outils et fixe la taille, pour exporter un fond d'écran en image.
+const FOND = new URLSearchParams(location.search);
+if (FOND.has('fond')) {
+  document.head.insertAdjacentHTML('beforeend', '<style>.panel,.fab{display:none!important}</style>');
+  const fw = +FOND.get('w'), fh = +FOND.get('h');
+  if (fw && fh) { Object.defineProperty(window, 'innerWidth', { get: () => fw }); Object.defineProperty(window, 'innerHeight', { get: () => fh }); }
+}
+const TAU = Math.PI * 2;
+const rand = (a, b) => a + Math.random() * (b - a);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const pick = a => a[Math.random() * a.length | 0];
+const $ = id => document.getElementById(id);
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+
+function loadState(key, def) {
+  let s = {}; try { s = JSON.parse(localStorage.getItem(key)) || {}; } catch (e) {}
+  const o = {};
+  for (const k in def) { const d = def[k]; o[k] = d && typeof d === 'object' && !Array.isArray(d) ? Object.assign({}, d, s[k]) : (s[k] !== undefined ? s[k] : d); }
+  return o;
+}
+// panneau en verre : se déplace par son en-tête, se replie, reste dans l'écran
+function panelKit(id, st, save, right = 60) {
+  const p = $(id), head = p.querySelector('.head'), btn = p.querySelector('[data-collapse]');
+  const place = () => {
+    if (!innerWidth || !innerHeight) return;
+    const r = p.getBoundingClientRect();
+    if (st.x == null) st.x = innerWidth - (r.width || 270) - right;
+    st.x = clamp(st.x, 0, Math.max(0, innerWidth - (r.width || 270))); st.y = clamp(st.y, 0, Math.max(0, innerHeight - (r.height || 50)));
+    p.style.left = st.x + 'px'; p.style.top = st.y + 'px';
+  };
+  const apply = () => { p.classList.toggle('collapsed', !!st.collapsed); if (btn) btn.textContent = st.collapsed ? '+' : '–'; place(); };
+  if (btn) btn.addEventListener('click', () => { st.collapsed = !st.collapsed; save(); apply(); });
+  let d = null;
+  head.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; d = { dx: e.clientX - st.x, dy: e.clientY - st.y }; head.setPointerCapture(e.pointerId); });
+  head.addEventListener('pointermove', e => { if (d) { st.x = e.clientX - d.dx; st.y = e.clientY - d.dy; place(); } });
+  head.addEventListener('pointerup', () => { if (d) { d = null; save(); } });
+  addEventListener('resize', place);
+  apply();
+  return { place, apply, el: p };
+}
+// réglages : chaque champ data-s="clé" est relié à st[clé]
+function bindSettings(st, save, onChange) {
+  $('gear').addEventListener('click', () => $('settings').classList.toggle('hidden'));
+  $('closeSet').addEventListener('click', () => $('settings').classList.add('hidden'));
+  document.querySelectorAll('[data-s]').forEach(el => {
+    const k = el.dataset.s, out = el.parentElement.querySelector('output'), fmt = v => v + (el.dataset.u || '');
+    if (el.type === 'checkbox') el.checked = !!st[k]; else el.value = st[k];
+    if (out) out.textContent = fmt(st[k]);
+    el.addEventListener('input', () => {
+      st[k] = el.type === 'checkbox' ? el.checked : el.type === 'range' ? +el.value : el.value;
+      if (out) out.textContent = fmt(st[k]);
+      save(); onChange && onChange(k);
+    });
+  });
+}
+// toile plein écran, nette sur les écrans haute densité
+const cv = $('c'), ctx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1, T = 0;
+function layer() { const c = document.createElement('canvas'); c.width = Math.round(W * DPR); c.height = Math.round(H * DPR); const x = c.getContext('2d'); x.setTransform(DPR, 0, 0, DPR, 0, 0); return [c, x]; }
+function startCanvas(build, frame, onResize) {
+  function resize() {
+    W = innerWidth; H = innerHeight; if (!W || !H) return;
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    build(); onResize && onResize();
+  }
+  let last = performance.now();
+  function loop(now) {
+    requestAnimationFrame(loop);
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    if (!W || !H) return;
+    T += dt; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); frame(dt);
+  }
+  addEventListener('resize', resize); resize(); requestAnimationFrame(loop);
+  return resize;
+}
+const pointer = e => ({ x: e.clientX, y: e.clientY });
+
+const KEY = 'nuages-pastel-v1';
+const plus = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+const state = loadState(KEY, { settings: { sky: 'barbe', clouds: 8, faces: true, rainbow: true, showTool: true }, events: [{ n: 'Vacances 🌴', d: plus(24) }, { n: 'Fin de session 🎓', d: plus(12) }], panel: { x: null, y: 70, collapsed: false } });
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+const S = state.settings;
+const tool = panelKit('tool', state.panel, save);
+tool.el.classList.toggle('hidden', !S.showTool);
+bindSettings(S, save, k => { if (k === 'showTool') { tool.el.classList.toggle('hidden', !S.showTool); tool.place(); } if (k === 'sky' || k === 'rainbow') build(); if (k === 'clouds') syncClouds(); });
+
+const SKIES = { barbe: ['#a9d8ff', '#cdd5ff', '#ffd1ec', '#ffe9e0'], peche: ['#c8b6ff', '#f3c4e4', '#ffcdb6', '#ffeccf'], menthe: ['#9ee7e2', '#c3f0e6', '#e9f6d9', '#fff6e5'] };
+let G, sky, clouds = [], balloons = [], sparkles = [], bits = [], drag = null;
+
+function build() {
+  const u = Math.min(W, H) / 1000, port = H > W * 1.1; G = { u, port };
+  let x; [sky, x] = layer();
+  const cols = SKIES[S.sky] || SKIES.barbe;
+  let g = x.createLinearGradient(0, 0, W * .3, H); cols.forEach((c, i) => g.addColorStop(i / (cols.length - 1), c)); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  if (S.rainbow) {
+    const cx = W * (port ? .5 : .62), cy = H * (port ? .62 : .95), R = Math.min(W, H) * (port ? .7 : .65), bw = R * .045;
+    x.filter = `blur(${6 * u}px)`;
+    ['#ff9bb3', '#ffc59b', '#fff0a0', '#b5f0b5', '#a9d8ff', '#c9b5ff'].forEach((c, i) => { x.strokeStyle = c; x.globalAlpha = .45; x.lineWidth = bw; x.beginPath(); x.arc(cx, cy, R - i * bw, Math.PI, TAU); x.stroke(); });
+    x.filter = 'none'; x.globalAlpha = 1;
+  }
+  sparkles = Array.from({ length: 40 }, () => ({ x: Math.random() * W, y: Math.random() * H * .9, s: rand(3, 8) * u, f: rand(0, TAU) }));
+  balloons = [['#ffb3c7', '#fff'], ['#b9a7ff', '#ffe08a'], ['#9fe0d3', '#ffd1e0']].map(([a, b], i) => ({ x: W * (.15 + i * .33 + rand(-.05, .05)), y: H * rand(.2, .7), s: Math.min(W, H) * rand(.035, .06), v: rand(6, 12) * u, f: rand(0, TAU), a, b }));
+  syncClouds(true);
+}
+function makeCloud(x0) {
+  const u = G.u, s = rand(.07, .14) * Math.min(W, H) * (G.port ? 1.5 : 1);
+  const puffs = [[0, 0, .55], [-.55, .15, .42], [.55, .15, .42], [-.25, -.3, .45], [.28, -.25, .4], [-.9, .3, .28], [.9, .3, .28]];
+  return { x: x0 ?? rand(-.1, 1.1) * W, y: rand(.08, .8) * H, s, v: rand(5, 14) * u, puffs, face: Math.random() < .55, blink: rand(1, 5), squish: 0, f: rand(0, TAU) };
+}
+function syncClouds(reset) { if (reset) clouds = []; while (clouds.length < S.clouds) clouds.push(makeCloud()); clouds.length = S.clouds; clouds.sort((a, b) => a.s - b.s); }
+
+function drawCloud(c) {
+  const sq = Math.sin(c.squish * 12) * c.squish * .12, bob = Math.sin(T * .8 + c.f) * c.s * .04;
+  ctx.save(); ctx.translate(c.x, c.y + bob); ctx.scale(1 + sq, 1 - sq);
+  ctx.fillStyle = 'rgba(190,170,230,.35)'; ctx.beginPath();
+  for (const [dx, dy, k] of c.puffs) { ctx.moveTo(dx * c.s + k * c.s, dy * c.s + c.s * .1); ctx.arc(dx * c.s, dy * c.s + c.s * .1, k * c.s, 0, TAU); } ctx.fill();
+  const g = ctx.createLinearGradient(0, -c.s * .8, 0, c.s * .6); g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#f6efff');
+  ctx.fillStyle = g; ctx.beginPath();
+  for (const [dx, dy, k] of c.puffs) { ctx.moveTo(dx * c.s + k * c.s, dy * c.s); ctx.arc(dx * c.s, dy * c.s, k * c.s, 0, TAU); } ctx.fill();
+  if (S.faces && c.face) {
+    const e = c.s * .07, open = c.blink < .12 ? .15 : 1;
+    ctx.fillStyle = '#4a3a55';
+    for (const side of [-1, 1]) { ctx.beginPath(); ctx.ellipse(side * c.s * .2, c.s * .02, e * .75, e * open, 0, 0, TAU); ctx.fill(); }
+    ctx.fillStyle = '#fff'; for (const side of [-1, 1]) { if (open > .5) { ctx.beginPath(); ctx.arc(side * c.s * .2 + e * .25, c.s * .02 - e * .35, e * .28, 0, TAU); ctx.fill(); } }
+    ctx.fillStyle = 'rgba(255,140,170,.5)'; for (const side of [-1, 1]) { ctx.beginPath(); ctx.ellipse(side * c.s * .36, c.s * .14, e * 1.1, e * .6, 0, 0, TAU); ctx.fill(); }
+    ctx.strokeStyle = '#4a3a55'; ctx.lineWidth = e * .35; ctx.lineCap = 'round'; ctx.beginPath();
+    if (c.squish > .2) ctx.arc(0, c.s * .1, e * 1.1, 0, Math.PI); else ctx.arc(0, c.s * .08, e * .7, .2, Math.PI - .2);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+function drawBalloon(b) {
+  const { x, s } = b, y = b.y + Math.sin(T * .6 + b.f) * s * .3;
+  ctx.strokeStyle = 'rgba(120,90,110,.6)'; ctx.lineWidth = s * .03;
+  ctx.beginPath(); ctx.moveTo(x - s * .45, y + s * .55); ctx.lineTo(x - s * .22, y + s * 1.25); ctx.moveTo(x + s * .45, y + s * .55); ctx.lineTo(x + s * .22, y + s * 1.25); ctx.stroke();
+  ctx.fillStyle = '#c79a74'; ctx.beginPath(); ctx.roundRect(x - s * .25, y + s * 1.2, s * .5, s * .35, s * .06); ctx.fill();
+  ctx.save(); ctx.beginPath(); ctx.moveTo(x, y + s * .75); ctx.bezierCurveTo(x - s * 1.25, y - s * .1, x - s * .9, y - s * 1.2, x, y - s * 1.2); ctx.bezierCurveTo(x + s * .9, y - s * 1.2, x + s * 1.25, y - s * .1, x, y + s * .75); ctx.clip();
+  ctx.fillStyle = b.a; ctx.fillRect(x - s * 1.3, y - s * 1.3, s * 2.6, s * 2.2);
+  ctx.fillStyle = b.b; for (const k of [-.55, 0, .55]) { ctx.beginPath(); ctx.ellipse(x + k * s, y - s * .2, s * .14, s * 1.2, 0, 0, TAU); ctx.fill(); }
+  const gl = ctx.createRadialGradient(x - s * .35, y - s * .65, 0, x - s * .35, y - s * .65, s * .8); gl.addColorStop(0, 'rgba(255,255,255,.55)'); gl.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = gl; ctx.fillRect(x - s * 1.3, y - s * 1.3, s * 2.6, s * 2.2);
+  ctx.restore();
+}
+function star4(x, y, r) { ctx.beginPath(); ctx.moveTo(x, y - r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.quadraticCurveTo(x, y, x, y + r); ctx.quadraticCurveTo(x, y, x - r, y); ctx.quadraticCurveTo(x, y, x, y - r); ctx.fill(); }
+
+function frame(dt) {
+  const u = G.u;
+  ctx.drawImage(sky, 0, 0, W, H);
+  for (const s of sparkles) { const a = Math.max(0, Math.sin(T * 1.3 + s.f)); ctx.fillStyle = `rgba(255,255,255,${a * .9})`; star4(s.x, s.y, s.s * (.6 + a * .4)); }
+  for (const b of balloons) { b.y -= b.v * dt; if (b.y < -b.s * 2) { b.y = H + b.s * 2; b.x = rand(.08, .92) * W; } }
+  balloons.filter(b => b.s < Math.min(W, H) * .045).forEach(drawBalloon);
+  for (const c of clouds) {
+    if (c !== (drag && drag.c)) { c.x += c.v * dt; if (c.x - c.s * 1.4 > W) { c.x = -c.s * 1.4; c.y = rand(.08, .8) * H; } }
+    c.blink -= dt; if (c.blink < 0) c.blink = rand(2.5, 6); c.squish = Math.max(0, c.squish - dt * .8);
+    drawCloud(c);
+  }
+  balloons.filter(b => b.s >= Math.min(W, H) * .045).forEach(drawBalloon);
+  bits = bits.filter(b => (b.t += dt) < 1.6);
+  for (const b of bits) { const k = b.t / 1.6; b.vy += 120 * u * dt; b.x += b.vx * dt; b.y += b.vy * dt; ctx.fillStyle = b.c.replace('A', 1 - k); star4(b.x, b.y, b.r); }
+}
+
+const hit = p => [...clouds].reverse().find(c => Math.abs(p.x - c.x) < c.s * 1.2 && Math.abs(p.y - c.y) < c.s * .7);
+cv.addEventListener('pointerdown', e => {
+  const p = pointer(e), c = hit(p); if (!c) return;
+  drag = { c, dx: p.x - c.x, dy: p.y - c.y, moved: 0 }; cv.setPointerCapture(e.pointerId);
+});
+cv.addEventListener('pointermove', e => {
+  const p = pointer(e);
+  if (drag) { drag.moved += 1; drag.c.x = p.x - drag.dx; drag.c.y = p.y - drag.dy; return; }
+  cv.style.cursor = hit(p) ? 'grab' : 'default';
+});
+cv.addEventListener('pointerup', () => {
+  if (drag && drag.moved < 4) { const c = drag.c; c.squish = 1; c.blink = .5; for (let i = 0; i < 12; i++) bits.push({ x: c.x + rand(-.5, .5) * c.s, y: c.y, vx: rand(-80, 80) * G.u, vy: rand(-160, -60) * G.u, r: rand(4, 9) * G.u, t: 0, c: pick(['rgba(255,150,190,A)', 'rgba(255,215,120,A)', 'rgba(170,150,255,A)', 'rgba(140,220,200,A)']) }); }
+  drag = null;
+});
+
+/* ---------- comptes à rebours ---------- */
+const MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+function renderEvents() {
+  const t0 = new Date(today() + 'T00:00'), box = $('evs'); box.innerHTML = '';
+  const L = state.events.map((e, i) => ({ ...e, i, days: Math.round((new Date(e.d + 'T00:00') - t0) / 864e5) })).sort((a, b) => a.days - b.days);
+  if (!L.length) box.innerHTML = '<div class="empty">Ajoute un moment que tu attends avec impatience ☁️</div>';
+  for (const e of L) {
+    const el = document.createElement('div'); el.className = 'ev' + (e.days >= 0 && e.days <= 7 ? ' soon' : ''); const d = new Date(e.d + 'T00:00');
+    el.innerHTML = `<div class="n">${e.days > 0 ? e.days : e.days === 0 ? '🎉' : '✓'}<small>${e.days > 1 ? 'jours' : e.days === 1 ? 'jour' : e.days === 0 ? 'aujourd\'hui' : 'passé'}</small></div><div class="w"><span></span><small>${d.getDate()} ${MOIS[d.getMonth()]} ${d.getFullYear()}</small></div><button class="x" title="Retirer">×</button>`;
+    el.querySelector('span').textContent = e.n;
+    el.querySelector('.x').onclick = () => { state.events.splice(e.i, 1); save(); renderEvents(); };
+    box.append(el);
+  }
+}
+$('ed').value = plus(30);
+$('eadd').addEventListener('click', () => { const n = $('en').value.trim(), d = $('ed').value; if (!n || !d) return; state.events.push({ n, d }); $('en').value = ''; save(); renderEvents(); });
+renderEvents();
+
+startCanvas(build, frame, () => tool.place());
+})();
+</script>
+</body>
+</html>
