@@ -4,6 +4,12 @@ Des fonds d'écran vivants, à toucher et à personnaliser. Chacun est un seul f
 
 | Fond d'écran | Ce qu'on peut faire | Outil caché |
 | --- | --- | --- |
+| `mochis/` | attraper et lancer des mochis tout mous, en faire apparaître, les faire sauter | roue des décisions |
+| `bulles-savon/` | souffler des bulles irisées en glissant, les éclater, vent | pause des yeux 20-20-20 |
+| `galaxie/` | trou noir sous la souris, étoiles qui s'éparpillent, supernova | boîte à pensées |
+| `jardin-pousse/` | semer des fleurs qui poussent et fleurissent, papillons, cueillir | petites victoires |
+| `pluie-musicale/` | chaque goutte joue une note, composer en glissant, poissons | minuteur de méditation et respiration |
+| `foret-lucioles/` | lucioles qui suivent la souris, gerbe, lanterne | rituel du coucher |
 | `etang-koi/` | ondes, nourrir les koïs, déplacer les nénuphars | liste de tâches |
 | `jardin-zen/` | ratisser le sable, déplacer les pierres, secouer le sakura | minuteur de concentration |
 | `fenetre-pluie/` | dessiner dans la buée, son de pluie | bloc-notes |
@@ -29,16 +35,22 @@ Des fonds d'écran vivants, à toucher et à personnaliser. Chacun est un seul f
 
 ## Atelier
 
-`atelier/` compose un fond d'écran personnel : une photo (gardée sur l'appareil, jamais envoyée), une scène Galerine ou un dégradé ; des éléments à glisser (horloge, calendrier du mois, tâches, minuteur, citation, compte à rebours) ; des effets (pétales, neige, pluie, lucioles, bulles, feuilles, étoiles) et un mouvement de la photo (zoom lent, suit la souris).
+`atelier/` compose un fond d'écran personnel : une photo (gardée sur l'appareil, jamais envoyée), une scène Galerine ou un dégradé ; des éléments à glisser (horloge, calendrier du mois, tâches, suivi d'habitudes, minuteur, avancée de l'année, citation, compte à rebours, texte libre, stickers) ; des effets (pétales, neige, pluie, lucioles, bulles, feuilles, étoiles, cœurs, confettis), un mouvement de la photo (zoom lent, suit la souris) et des réactions à la souris (traînée d'étincelles, effets qui s'écartent, onde au clic).
 
-- **Image** : JPG à la taille choisie. L'horloge et le minuteur n'y figurent pas, puisqu'ils changent avec le temps.
-- **Version animée** : un seul fichier HTML qui contient la photo, le moteur de rendu (`<script id="moteur">`) et le lecteur (`lecteur()`). Les tâches s'y cochent et le minuteur démarre d'un clic.
+- **Modèles** : six points de départ (Focus étude, Café cosy, Kawaii, Zen, Nuit étoilée, C'est la fête).
+- **Style** : verre sombre, verre clair, papier ou sans cadre ; quatre polices (Moderne, Élégante, Arrondie, Manuscrite) ; opacité des cadres et coins arrondis.
+- **Photo** : choisie, glissée sur l'aperçu ou collée (Ctrl + V) ; filtres (chaud, froid, vintage, noir et blanc, rêve, pastel), vignette et grain.
+- **Aperçu** : clic pour choisir un élément, poignée pour sa taille, flèches pour l'ajuster, Suppr pour le masquer, aimant au centre.
+- **Mes créations** : jusqu'à 12 compositions gardées dans le navigateur, avec leur vignette.
+
+- **Image** : JPG à la taille choisie, ou les deux formats d'un coup (ordinateur + téléphone, éléments rangés pour chacun). L'horloge, le minuteur et le compte à rebours n'y figurent pas, puisqu'ils changent avec le temps.
+- **Version animée** : un seul fichier HTML qui contient la photo, le moteur de rendu (`<script id="moteur">`) et le lecteur (`lecteur()`). Les tâches et les habitudes du jour s'y cochent, le minuteur démarre d'un clic, et ce qui est coché reste d'une visite à l'autre.
 
 ## Développement
 
 - Aperçu local : configuration `galerine` de `.claude/launch.json` (port 8774).
 - Mode image : `<nom>/index.html?fond&w=1920&h=1080` cache les outils et fixe la taille (la prairie accepte aussi `&ciel=10` pour l'heure du ciel). Les images sont des captures de ce mode avec Edge sans écran (`--headless=new --window-size` un peu plus grand que l'image, puis recadrage en haut à gauche).
 - Aperçus de la galerie (`apercus/`) : l'image HD réduite à 1100 px, et l'image téléphone réduite à 700 px (`-portrait`) pour les cartes en hauteur.
-- Les dix fonds ajoutés en dernier partagent un petit kit (panneau en verre, réglages, mode image, toile nette) recopié tel quel dans chaque fichier, pour que chacun reste autonome.
+- Les seize fonds ajoutés en dernier partagent un petit kit (panneau en verre, réglages, mode image, toile nette) recopié tel quel dans chaque fichier, pour que chacun reste autonome.
 - Après avoir modifié un fond d'écran, refaire ses images, ses aperçus et les deux zips.
 - En ligne : https://nguyenlamha26-design.github.io/galerine/ (dépôt `galerine`, publié depuis la branche `main`).

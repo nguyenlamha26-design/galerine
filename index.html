@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Galerine · Fonds d'écran vivants</title>
-<meta name="description" content="Dix-sept fonds d'écran animés, mignons et apaisants : chambre lo-fi, chat qui dort, ruelle de Tokyo, Fuji en fleurs, méduses, océan, café sous la pluie, étang koï, jardin zen… Chacun cache un petit outil : tâches, minuteur, radio lo-fi, kana, gratitude, humeur, lecture. Gratuits, en images HD, 4K et téléphone.">
+<meta name="description" content="Vingt-trois fonds d'écran animés et interactifs, mignons et apaisants : mochis tout mous, galaxie, pluie musicale, forêt aux lucioles, chambre lo-fi, chat qui dort, ruelle de Tokyo, Fuji en fleurs, méduses, océan, café sous la pluie, étang koï, jardin zen… Chacun cache un petit outil : tâches, minuteur, radio lo-fi, kana, gratitude, humeur, lecture. Gratuits, en images HD, 4K et téléphone.">
 <meta property="og:title" content="Galerine · Fonds d'écran vivants">
 <meta property="og:description" content="Des fonds d'écran animés, calmes et interactifs, avec un petit outil caché dans chacun.">
 <meta property="og:image" content="apercus/jardin-zen.jpg">
@@ -197,38 +197,59 @@ const FONDS = [
 ];
 // les dix nouveaux, en tête de la galerie
 FONDS.unshift(
-  { id: 'chambre-lofi', nom: 'Chambre lo-fi', ratio: '16/10', nouveau: true, widget: '📻 Radio lo-fi', tags: ['Anime', 'Nuit', 'Productivité'],
+  { id: 'chambre-lofi', nom: 'Chambre lo-fi', ratio: '16/10', widget: '📻 Radio lo-fi', tags: ['Anime', 'Nuit', 'Productivité'],
     desc: 'Une chambre de nuit, la lune à la fenêtre, une platine qui tourne et une musique lo-fi composée en direct.',
     tips: 'Clic sur la platine : lancer la musique · clic sur la lampe : l\'allumer · pluie ou neige dans les réglages ⚙.' },
-  { id: 'chat-dodo', nom: 'Chat qui fait dodo', ratio: '16/11', nouveau: true, widget: '💌 Mot doux du jour', tags: ['Mignon', 'Calme', 'Bien-être'],
+  { id: 'chat-dodo', nom: 'Chat qui fait dodo', ratio: '16/11', widget: '💌 Mot doux du jour', tags: ['Mignon', 'Calme', 'Bien-être'],
     desc: 'Un chat roulé en boule respire doucement sur son coussin. Caresse-le : il ronronne et envoie des cœurs.',
     tips: 'Clic sur le chat : une caresse · choisis sa couleur et la nuit étoilée dans les réglages ⚙.' },
-  { id: 'ruelle-tokyo', nom: 'Ruelle de Tokyo', ratio: '4/5', portrait: true, nouveau: true, widget: 'あ Kana du jour', tags: ['Japon', 'Anime', 'Nuit'],
+  { id: 'ruelle-tokyo', nom: 'Ruelle de Tokyo', ratio: '4/5', portrait: true, widget: 'あ Kana du jour', tags: ['Japon', 'Anime', 'Nuit'],
     desc: 'Une ruelle sous la pluie, ses lanternes rouges et ses enseignes au néon qui se reflètent dans les flaques.',
     tips: 'Clic sur une lanterne : elle se balance · clic sur une enseigne : elle clignote · apprends les hiragana et katakana.' },
-  { id: 'cafe-pluie', nom: 'Café sous la pluie', ratio: '16/10', nouveau: true, widget: '☕ Ambiance sonore', tags: ['Calme', 'Nuit', 'Bien-être'],
+  { id: 'cafe-pluie', nom: 'Café sous la pluie', ratio: '16/10', widget: '☕ Ambiance sonore', tags: ['Calme', 'Nuit', 'Bien-être'],
     desc: 'Un café chaud près d\'une grande vitre, la ville floue sous la pluie et une lampe qui se balance.',
     tips: 'Clic sur la tasse : la remplir · glisse sur la vitre : essuyer la buée · mélange pluie, murmures et tasses.' },
-  { id: 'nuages-pastel', nom: 'Ciel barbe à papa', ratio: '3/4', portrait: true, nouveau: true, widget: '⏳ Comptes à rebours', tags: ['Mignon', 'Calme'],
+  { id: 'nuages-pastel', nom: 'Ciel barbe à papa', ratio: '3/4', portrait: true, widget: '⏳ Comptes à rebours', tags: ['Mignon', 'Calme'],
     desc: 'Des nuages tout doux qui clignent des yeux, un arc-en-ciel pastel et des montgolfières qui montent.',
     tips: 'Glisse un nuage pour le déplacer · clique dessus pour le chatouiller.' },
-  { id: 'fuji-printemps', nom: 'Fuji au printemps', ratio: '16/11', nouveau: true, widget: '🗓 Ma semaine', tags: ['Japon', 'Nature', 'Productivité'],
+  { id: 'fuji-printemps', nom: 'Fuji au printemps', ratio: '16/11', widget: '🗓 Ma semaine', tags: ['Japon', 'Nature', 'Productivité'],
     desc: 'Le mont Fuji se reflète dans le lac, une pagode veille et les cerisiers laissent filer leurs pétales.',
     tips: 'Clique près d\'un cerisier : un coup de vent · choisis la lumière du matin, de midi ou du soir.' },
-  { id: 'ville-crepuscule', nom: 'Ville au crépuscule', ratio: '1/1', nouveau: true, widget: '🌈 Humeur du jour', tags: ['Anime', 'Nuit'],
+  { id: 'ville-crepuscule', nom: 'Ville au crépuscule', ratio: '1/1', widget: '🌈 Humeur du jour', tags: ['Anime', 'Nuit'],
     desc: 'Les fenêtres s\'allument une à une sous un ciel rose et violet, pendant qu\'un train traverse la ville.',
     tips: 'Clic sur un immeuble : ses fenêtres s\'allument · clic dans le ciel : une étoile filante et le train.' },
-  { id: 'meduses', nom: 'Méduses', ratio: '3/4', portrait: true, nouveau: true, widget: '🎯 Objectifs du mois', tags: ['Océan', 'Calme', 'Productivité'],
+  { id: 'meduses', nom: 'Méduses', ratio: '3/4', portrait: true, widget: '🎯 Objectifs du mois', tags: ['Océan', 'Calme', 'Productivité'],
     desc: 'Des méduses lumineuses dansent dans les rayons du soleil, loin sous la surface.',
     tips: 'Clic : une méduse de plus · approche la souris pour les écarter · chaque objectif atteint en fait naître une.' },
-  { id: 'ocean-couchant', nom: 'Océan au couchant', ratio: '16/10', nouveau: true, widget: '🐚 Journal de gratitude', tags: ['Océan', 'Nature', 'Bien-être'],
+  { id: 'ocean-couchant', nom: 'Océan au couchant', ratio: '16/10', widget: '🐚 Journal de gratitude', tags: ['Océan', 'Nature', 'Bien-être'],
     desc: 'Les vagues viennent lécher le sable, le soleil scintille sur la mer et les mouettes passent.',
     tips: 'Clic sur la mer : des reflets · clic dans le ciel : une mouette · aube ou nuit de lune dans les réglages ⚙.' },
-  { id: 'campagne-ete', nom: 'Campagne d\'été', ratio: '16/11', nouveau: true, widget: '📚 Carnet de lecture', tags: ['Anime', 'Nature'],
+  { id: 'campagne-ete', nom: 'Campagne d\'été', ratio: '16/11', widget: '📚 Carnet de lecture', tags: ['Anime', 'Nature'],
     desc: 'De grands nuages d\'été, des rizières qui ondulent, des tournesols et un petit train de campagne.',
     tips: 'Clic dans le ciel : le train arrive · clic sur un tournesol : il te salue.' },
 );
-const FILTRES = ['Tous', 'Calme', 'Nature', 'Nuit', 'Mignon', 'Japon', 'Anime', 'Océan', 'Productivité', 'Bien-être'];
+// les six très interactifs, tout en haut
+FONDS.unshift(
+  { id: 'mochis', nom: 'Mochis tout mous', ratio: '16/10', nouveau: true, widget: '🎡 Roue des décisions', tags: ['Interactif', 'Mignon', 'Japon'],
+    desc: 'Des mochis moelleux qui rebondissent, s\'écrasent et se serrent les uns contre les autres. On peut les attraper et les lancer.',
+    tips: 'Attrape un mochi et lance-le · clic dans le vide : un mochi de plus · double-clic : il saute · fraise, matcha ou nuit dans les réglages ⚙.' },
+  { id: 'bulles-savon', nom: 'Bulles de savon', ratio: '4/5', portrait: true, nouveau: true, widget: '👀 Pause des yeux 20-20-20', tags: ['Interactif', 'Calme', 'Bien-être'],
+    desc: 'Des bulles irisées qui flottent au vent. Souffle les tiennes en glissant la souris, puis éclate-les.',
+    tips: 'Glisse : souffler une bulle (plus tu vas vite, plus elle est grande) · clic : l\'éclater · jardin, coucher ou nuit dans les réglages ⚙.' },
+  { id: 'galaxie', nom: 'Galaxie', ratio: '1/1', nouveau: true, widget: '💭 Boîte à pensées', tags: ['Interactif', 'Nuit', 'Bien-être'],
+    desc: 'Une galaxie spirale de milliers d\'étoiles. Ta souris devient un trou noir qui les attire, puis les relâche.',
+    tips: 'Maintiens le clic : attirer les étoiles · relâche : elles s\'éparpillent · double-clic : une supernova · laisse partir une pensée dans les étoiles.' },
+  { id: 'jardin-pousse', nom: 'Jardin qui pousse', ratio: '16/11', nouveau: true, widget: '🌷 Petites victoires', tags: ['Interactif', 'Nature', 'Bien-être'],
+    desc: 'Sème des fleurs d\'un clic et regarde-les pousser, se déplier et fleurir, pendant que les papillons les visitent.',
+    tips: 'Clic dans l\'herbe : semer · passe la souris : les tiges s\'écartent · double-clic : cueillir · chaque victoire notée plante une fleur.' },
+  { id: 'pluie-musicale', nom: 'Pluie musicale', ratio: '3/4', portrait: true, nouveau: true, widget: '🪷 Minuteur de méditation', tags: ['Interactif', 'Calme', 'Japon'],
+    desc: 'Un bassin vu du dessus : chaque goutte qui tombe joue une note douce. Glisse la souris pour composer une mélodie.',
+    tips: 'Clic : une goutte et sa note · glisse : une mélodie · les poissons suivent ta souris · guide de respiration pendant la méditation.' },
+  { id: 'foret-lucioles', nom: 'Forêt aux lucioles', ratio: '16/10', nouveau: true, widget: '🌙 Rituel du coucher', tags: ['Interactif', 'Nuit', 'Nature'],
+    desc: 'Une forêt de sapins sous la lune, la brume, et des centaines de lucioles qui suivent ta souris.',
+    tips: 'Bouge la souris : elles te suivent · clic : elles s\'envolent en gerbe · maintiens : elles forment une lanterne.' },
+);
+const FILTRES = ['Tous', 'Interactif', 'Calme', 'Nature', 'Nuit', 'Mignon', 'Japon', 'Anime', 'Océan', 'Productivité', 'Bien-être'];
 
 const TAILLES = [
   ['hd', '🖥 Ordinateur', '1920 × 1080'], ['qhd', '🖥 Grand écran', '2560 × 1440'],

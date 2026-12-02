@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bulles de savon</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#111;font-family:"Segoe UI",system-ui,-apple-system,sans-serif}
+  canvas#c{position:fixed;inset:0;display:block;touch-action:none}
+  .panel{position:fixed;width:270px;background:rgba(25,18,35,.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);
+    border:1px solid rgba(255,255,255,.22);border-radius:22px;color:#fff;box-shadow:0 14px 44px rgba(0,0,0,.25);user-select:none;z-index:2}
+  body.clair .panel{background:rgba(255,255,255,.34);color:#3a2c3e;border-color:rgba(255,255,255,.65);box-shadow:0 14px 44px rgba(90,60,90,.16)}
+  .panel.hidden{display:none}
+  .head{display:flex;align-items:center;gap:8px;padding:13px 16px 4px;cursor:grab}
+  .head:active{cursor:grabbing}
+  .title{font-weight:600;font-size:15px;flex:1}
+  .icon{background:none;border:0;color:inherit;font-size:16px;width:26px;height:26px;border-radius:8px;cursor:pointer;opacity:.7}
+  .icon:hover{background:rgba(255,255,255,.22);opacity:1}
+  .body{padding:4px 16px 16px}
+  .collapsed .body{display:none}
+  .fab{position:fixed;right:18px;bottom:60px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.5);z-index:2;
+    background:rgba(255,255,255,.2);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font-size:20px;cursor:pointer;opacity:.5;transition:.2s}
+  .fab:hover{opacity:1}
+  #settings{right:18px;bottom:110px;width:260px}
+  .set label{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;font-size:13px;margin:10px 0}
+  .set input[type=range]{width:100%;accent-color:#ff8fab;margin-top:4px}
+  .set select{background:rgba(255,255,255,.3);color:inherit;border:1px solid rgba(255,255,255,.5);border-radius:8px;padding:4px 8px;font:inherit}
+  .set select option{color:#000}
+  .set .row{justify-content:flex-start;gap:8px}
+  .hint{font-size:11.5px;opacity:.75;line-height:1.45;margin:10px 0 0}
+  .t{width:100%;box-sizing:border-box;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);border-radius:10px;color:inherit;font:inherit;font-size:13px;padding:7px 9px;outline:none;resize:none}
+  .t:focus{border-color:rgba(255,255,255,.8);background:rgba(255,255,255,.24)}
+  .t::placeholder{color:inherit;opacity:.55}
+  .btn{border:0;border-radius:12px;padding:8px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;background:rgba(255,255,255,.88);color:#3a2c3e;transition:transform .2s}
+  .btn:active{transform:scale(.95)}
+  .btn.soft{background:rgba(255,255,255,.18);color:inherit;border:1px solid rgba(255,255,255,.35)}
+  .ring{position:relative;width:150px;height:150px;margin:6px auto 10px}
+  .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+  .ring .lbl{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-size:30px;font-weight:300;font-variant-numeric:tabular-nums;line-height:1.1}
+  .ring .lbl small{display:block;font-size:11.5px;opacity:.7;font-weight:500}
+  .msg{text-align:center;font-size:13px;min-height:36px;line-height:1.4;margin-bottom:8px}
+  .row2{display:flex;gap:8px}.row2 .btn{flex:1}
+  .panel.due{animation:due 1.4s ease-in-out infinite}
+  @keyframes due{50%{box-shadow:0 0 0 6px rgba(255,255,255,.6),0 14px 44px rgba(90,60,90,.2)}}
+</style>
+</head>
+<body class="clair">
+<canvas id="c"></canvas>
+
+<div id="tool" class="panel">
+  <div class="head"><span class="title">👀 Pause des yeux</span><button class="icon" data-collapse title="Réduire / déplier">–</button></div>
+  <div class="body">
+    <div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="6"/><circle id="arc" cx="50" cy="50" r="44" fill="none" stroke="#8fc9ff" stroke-width="6" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="0"/></svg><div class="lbl" id="lbl"></div></div>
+    <div class="msg" id="msg"></div>
+    <div class="row2"><button class="btn" id="go">▶ Démarrer</button><button class="btn soft" id="rest">Faire la pause</button></div>
+    <p class="hint">Règle du 20-20-20 : toutes les 20 minutes, regarde au loin pendant 20 secondes. Tes yeux te diront merci.</p>
+  </div>
+</div>
+
+<button id="gear" class="fab" title="Réglages">⚙</button>
+<div id="settings" class="panel hidden">
+  <div class="head"><span class="title">Réglages</span><button id="closeSet" class="icon" title="Fermer">×</button></div>
+  <div class="body set">
+    <label>Décor
+      <select data-s="scene"><option value="jardin">Jardin pastel</option><option value="coucher">Coucher de soleil</option><option value="nuit">Nuit douce</option></select>
+    </label>
+    <label>Vent <output></output><input type="range" data-s="wind" min="0" max="10"></label>
+    <label>Intervalle (min) <output></output><input type="range" data-s="every" min="10" max="60" step="5"></label>
+    <label class="row"><input type="checkbox" data-s="auto"> Des bulles flottent toutes seules</label>
+    <label class="row"><input type="checkbox" data-s="showTool"> Afficher la pause des yeux</label>
+    <p class="hint">Glisse pour souffler des bulles (vite : des petites, lentement : des grosses) · clic sur une bulle : elle éclate.</p>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+// Mode « image » : ?fond&w=1920&h=1080 cache les outils et fixe la taille, pour exporter un fond d'écran en image.
+const FOND = new URLSearchParams(location.search);
+if (FOND.has('fond')) {
+  document.head.insertAdjacentHTML('beforeend', '<style>.panel,.fab{display:none!important}</style>');
+  const fw = +FOND.get('w'), fh = +FOND.get('h');
+  if (fw && fh) { Object.defineProperty(window, 'innerWidth', { get: () => fw }); Object.defineProperty(window, 'innerHeight', { get: () => fh }); }
+}
+const TAU = Math.PI * 2;
+const rand = (a, b) => a + Math.random() * (b - a);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const pick = a => a[Math.random() * a.length | 0];
+const $ = id => document.getElementById(id);
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+
+function loadState(key, def) {
+  let s = {}; try { s = JSON.parse(localStorage.getItem(key)) || {}; } catch (e) {}
+  const o = {};
+  for (const k in def) { const d = def[k]; o[k] = d && typeof d === 'object' && !Array.isArray(d) ? Object.assign({}, d, s[k]) : (s[k] !== undefined ? s[k] : d); }
+  return o;
+}
+// panneau en verre : se déplace par son en-tête, se replie, reste dans l'écran
+function panelKit(id, st, save, right = 60) {
+  const p = $(id), head = p.querySelector('.head'), btn = p.querySelector('[data-collapse]');
+  const place = () => {
+    if (!innerWidth || !innerHeight) return;
+    const r = p.getBoundingClientRect();
+    if (st.x == null) st.x = innerWidth - (r.width || 270) - right;
+    st.x = clamp(st.x, 0, Math.max(0, innerWidth - (r.width || 270))); st.y = clamp(st.y, 0, Math.max(0, innerHeight - (r.height || 50)));
+    p.style.left = st.x + 'px'; p.style.top = st.y + 'px';
+  };
+  const apply = () => { p.classList.toggle('collapsed', !!st.collapsed); if (btn) btn.textContent = st.collapsed ? '+' : '–'; place(); };
+  if (btn) btn.addEventListener('click', () => { st.collapsed = !st.collapsed; save(); apply(); });
+  let d = null;
+  head.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; d = { dx: e.clientX - st.x, dy: e.clientY - st.y }; head.setPointerCapture(e.pointerId); });
+  head.addEventListener('pointermove', e => { if (d) { st.x = e.clientX - d.dx; st.y = e.clientY - d.dy; place(); } });
+  head.addEventListener('pointerup', () => { if (d) { d = null; save(); } });
+  addEventListener('resize', place);
+  apply();
+  return { place, apply, el: p };
+}
+// réglages : chaque champ data-s="clé" est relié à st[clé]
+function bindSettings(st, save, onChange) {
+  $('gear').addEventListener('click', () => $('settings').classList.toggle('hidden'));
+  $('closeSet').addEventListener('click', () => $('settings').classList.add('hidden'));
+  document.querySelectorAll('[data-s]').forEach(el => {
+    const k = el.dataset.s, out = el.parentElement.querySelector('output'), fmt = v => v + (el.dataset.u || '');
+    if (el.type === 'checkbox') el.checked = !!st[k]; else el.value = st[k];
+    if (out) out.textContent = fmt(st[k]);
+    el.addEventListener('input', () => {
+      st[k] = el.type === 'checkbox' ? el.checked : el.type === 'range' ? +el.value : el.value;
+      if (out) out.textContent = fmt(st[k]);
+      save(); onChange && onChange(k);
+    });
+  });
+}
+// toile plein écran, nette sur les écrans haute densité
+const cv = $('c'), ctx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1, T = 0;
+function layer() { const c = document.createElement('canvas'); c.width = Math.round(W * DPR); c.height = Math.round(H * DPR); const x = c.getContext('2d'); x.setTransform(DPR, 0, 0, DPR, 0, 0); return [c, x]; }
+function startCanvas(build, frame, onResize) {
+  function resize() {
+    W = innerWidth; H = innerHeight; if (!W || !H) return;
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    build(); onResize && onResize();
+  }
+  let last = performance.now();
+  function loop(now) {
+    requestAnimationFrame(loop);
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    if (!W || !H) return;
+    T += dt; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); frame(dt);
+  }
+  addEventListener('resize', resize); resize(); requestAnimationFrame(loop);
+  return resize;
+}
+const pointer = e => ({ x: e.clientX, y: e.clientY });
+
+const KEY = 'bulles-savon-v1';
+const state = loadState(KEY, { settings: { scene: 'jardin', wind: 4, every: 20, auto: true, showTool: true }, timer: { end: 0, running: false }, done: {}, panel: { x: null, y: 70, collapsed: false } });
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+const S = state.settings;
+const tool = panelKit('tool', state.panel, save);
+tool.el.classList.toggle('hidden', !S.showTool);
+bindSettings(S, save, k => { if (k === 'showTool') { tool.el.classList.toggle('hidden', !S.showTool); tool.place(); } if (k === 'scene') build(); });
+
+const SCENES = {
+  jardin: { sky: ['#bfe3ff', '#e2ecff', '#ffe6f0'], bokeh: ['180,230,170', '255,210,230', '255,240,180', '200,235,255'], ground: ['#b9e3a6', '#8cc98a'], clair: true },
+  coucher: { sky: ['#8f8fd6', '#f2a7c3', '#ffd3a8'], bokeh: ['255,200,150', '255,170,200', '255,230,170'], ground: ['#c79bb6', '#9c7aa6'], clair: true },
+  nuit: { sky: ['#141a3d', '#2c2f6b', '#4f4585'], bokeh: ['140,170,255', '255,190,230', '255,230,160'], ground: ['#1e2447', '#12162e'], clair: false },
+};
+let G, bg, bubbles = [], drops = [], autoT = 0;
+
+function build() {
+  const sc = SCENES[S.scene] || SCENES.jardin, u = Math.min(W, H) / 1000;
+  document.body.classList.toggle('clair', sc.clair);
+  G = { u, sc, ground: H * .82 };
+  let x; [bg, x] = layer();
+  let g = x.createLinearGradient(0, 0, 0, H); sc.sky.forEach((c, i) => g.addColorStop(i / (sc.sky.length - 1), c)); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  // feuillage flou en bokeh
+  x.filter = `blur(${14 * u}px)`;
+  for (let i = 0; i < 40; i++) { const r = rand(30, 110) * u, bx = Math.random() * W, by = Math.random() < .5 ? rand(0, .25) * H : rand(.6, .9) * H; x.fillStyle = `rgba(${pick(sc.bokeh)},${rand(.25, .55)})`; x.beginPath(); x.arc(bx, by, r, 0, TAU); x.fill(); }
+  x.filter = `blur(${4 * u}px)`;
+  for (let i = 0; i < 60; i++) { const r = rand(6, 22) * u; x.fillStyle = `rgba(255,255,255,${rand(.2, .5)})`; x.beginPath(); x.arc(Math.random() * W, Math.random() * H, r, 0, TAU); x.fill(); }
+  x.filter = 'none';
+  g = x.createLinearGradient(0, G.ground, 0, H); g.addColorStop(0, sc.ground[0]); g.addColorStop(1, sc.ground[1]);
+  x.fillStyle = g; x.beginPath(); x.moveTo(0, H); for (let xx = 0; xx <= W + 10; xx += 10) x.lineTo(xx, G.ground + Math.sin(xx * .004) * 18 * u); x.lineTo(W, H); x.fill();
+  if (!bubbles.length) for (let i = 0; i < 12; i++) bubbles.push(bubble(Math.random() * W, rand(.1, .8) * H, rand(20, 70) * u, rand(-20, 20) * u, rand(-30, -5) * u));
+}
+function bubble(x, y, r, vx, vy) { return { x, y, r, vx, vy, ph: rand(0, TAU), hue: rand(0, 360), age: 0, life: rand(14, 40) }; }
+
+function drawBubble(b) {
+  const w = 1 + Math.sin(T * 3 + b.ph) * .04, h = 1 - Math.sin(T * 3 + b.ph) * .04;
+  ctx.save(); ctx.translate(b.x, b.y); ctx.scale(w, h);
+  // voile irisé
+  const cg = ctx.createConicGradient(T * .4 + b.ph, 0, 0);
+  ['255,120,200', '120,200,255', '160,255,200', '255,240,140', '200,140,255', '255,120,200'].forEach((c, i) => cg.addColorStop(i / 5, `rgba(${c},.55)`));
+  ctx.fillStyle = 'rgba(255,255,255,.06)'; ctx.beginPath(); ctx.arc(0, 0, b.r, 0, TAU); ctx.fill();
+  ctx.strokeStyle = cg; ctx.lineWidth = Math.max(1.5, b.r * .09); ctx.beginPath(); ctx.arc(0, 0, b.r * .95, 0, TAU); ctx.stroke();
+  const rg = ctx.createRadialGradient(0, 0, b.r * .6, 0, 0, b.r); rg.addColorStop(0, 'rgba(255,255,255,0)'); rg.addColorStop(1, 'rgba(255,255,255,.35)');
+  ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(0, 0, b.r, 0, TAU); ctx.fill();
+  // reflets
+  ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.ellipse(-b.r * .38, -b.r * .42, b.r * .2, b.r * .1, -.7, 0, TAU); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.beginPath(); ctx.arc(b.r * .42, b.r * .38, b.r * .06, 0, TAU); ctx.fill();
+  ctx.restore();
+}
+function pop(b) {
+  b.dead = true;
+  for (let i = 0; i < Math.round(8 + b.r / 4); i++) { const a = rand(0, TAU), s = rand(60, 200) * G.u; drops.push({ x: b.x + Math.cos(a) * b.r, y: b.y + Math.sin(a) * b.r, vx: Math.cos(a) * s, vy: Math.sin(a) * s, t: 0, r: rand(1.2, 3) * G.u }); }
+  ring.push({ x: b.x, y: b.y, r: b.r, t: 0 });
+}
+let ring = [];
+
+function frame(dt) {
+  const u = G.u, wind = S.wind;
+  ctx.drawImage(bg, 0, 0, W, H);
+  if (S.auto) { autoT -= dt; if (autoT < 0) { autoT = rand(.8, 2.5); bubbles.push(bubble(rand(-.05, .3) * W, H * rand(.6, .85), rand(15, 60) * u, rand(10, 40) * u, -rand(10, 30) * u)); } }
+  for (const b of bubbles) {
+    b.age += dt;
+    b.vx += (wind * 6 * u + Math.sin(T * .5 + b.ph) * 20 * u - b.vx) * dt * .6;
+    b.vy += (-8 * u + Math.cos(T * .7 + b.ph) * 10 * u - b.vy) * dt * .5;
+    b.x += b.vx * dt; b.y += b.vy * dt;
+    if (b.y + b.r > G.ground) { b.y = G.ground - b.r; b.vy *= -.5; if (Math.random() < .3) pop(b); }
+    if (b.age > b.life || b.x - b.r > W + 40 || b.y + b.r < -40) { if (b.age > b.life) pop(b); else b.dead = true; }
+  }
+  // les bulles se repoussent doucement
+  for (let i = 0; i < bubbles.length; i++) for (let j = i + 1; j < bubbles.length; j++) {
+    const a = bubbles[i], b = bubbles[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy), m = a.r + b.r;
+    if (d < m && d > 0) { const k = (m - d) / d * .25; a.x -= dx * k; a.y -= dy * k; b.x += dx * k; b.y += dy * k; }
+  }
+  bubbles = bubbles.filter(b => !b.dead);
+  if (bubbles.length > 90) bubbles.splice(0, bubbles.length - 90);
+  for (const b of bubbles) drawBubble(b);
+  ring = ring.filter(r => (r.t += dt) < .35);
+  for (const r of ring) { ctx.strokeStyle = `rgba(255,255,255,${.7 * (1 - r.t / .35)})`; ctx.lineWidth = 2 * u; ctx.beginPath(); ctx.arc(r.x, r.y, r.r * (1 + r.t * 2), 0, TAU); ctx.stroke(); }
+  drops = drops.filter(d => (d.t += dt) < .6);
+  ctx.fillStyle = 'rgba(255,255,255,.8)';
+  for (const d of drops) { d.vy += 400 * u * dt; d.x += d.vx * dt; d.y += d.vy * dt; ctx.globalAlpha = 1 - d.t / .6; ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, TAU); ctx.fill(); }
+  ctx.globalAlpha = 1;
+}
+
+/* ---------- souffler et éclater ---------- */
+let blow = null;
+cv.addEventListener('pointerdown', e => {
+  const p = pointer(e);
+  const hit = [...bubbles].reverse().find(b => Math.hypot(b.x - p.x, b.y - p.y) < b.r);
+  if (hit) { pop(hit); hit.dead = true; return; }
+  blow = { x: p.x, y: p.y, t: performance.now(), acc: 0 }; cv.setPointerCapture(e.pointerId);
+});
+cv.addEventListener('pointermove', e => {
+  if (!blow) return;
+  const p = pointer(e), d = Math.hypot(p.x - blow.x, p.y - blow.y), now = performance.now(), sp = d / Math.max(1, now - blow.t);
+  blow.acc += d;
+  const gap = 30 * G.u + sp * 18 * G.u;
+  if (blow.acc > gap) { blow.acc = 0; const r = clamp(70 / (1 + sp * 2), 8, 70) * G.u; bubbles.push(bubble(p.x, p.y, r, (p.x - blow.x) * 3, (p.y - blow.y) * 3 - 20 * G.u)); }
+  blow.x = p.x; blow.y = p.y; blow.t = now;
+});
+const stop = () => { if (blow && blow.acc === 0 && false) {} blow = null; };
+cv.addEventListener('pointerup', e => { if (blow) { const r = rand(40, 90) * G.u; if (!bubbles.some(b => b.age < .05)) bubbles.push(bubble(blow.x, blow.y, r, 0, -20 * G.u)); } stop(); });
+cv.addEventListener('pointercancel', stop);
+
+/* ---------- pause des yeux (20-20-20) ---------- */
+const T0 = state.timer;
+let resting = 0;
+function fmt(s) { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+function tickTimer() {
+  const arc = $('arc'), lbl = $('lbl'), msg = $('msg'), n = state.done[today()] || 0;
+  if (resting > 0) {
+    resting -= .25; arc.style.strokeDashoffset = 276.5 * (1 - resting / 20); arc.style.stroke = '#9fe0b0';
+    lbl.innerHTML = `${Math.ceil(resting)}<small>secondes</small>`; msg.textContent = 'Regarde loin par la fenêtre… et laisse les bulles flotter. 🫧';
+    if (resting <= 0) { state.done[today()] = n + 1; T0.end = Date.now() + S.every * 60000; T0.running = true; save(); tool.el.classList.remove('due'); for (let i = 0; i < 10; i++) bubbles.push(bubble(rand(.2, .8) * W, H * .8, rand(20, 60) * G.u, rand(-30, 30) * G.u, -rand(40, 90) * G.u)); }
+    return;
+  }
+  arc.style.stroke = '#8fc9ff';
+  if (!T0.running) { arc.style.strokeDashoffset = 0; lbl.innerHTML = `${S.every}<small>minutes</small>`; msg.textContent = n ? `${n} pause${n > 1 ? 's' : ''} aujourd'hui, bravo !` : 'Lance le minuteur pendant que tu travailles.'; $('go').textContent = '▶ Démarrer'; return; }
+  const left = (T0.end - Date.now()) / 1000, total = S.every * 60;
+  $('go').textContent = '❚❚ Arrêter';
+  if (left <= 0) { arc.style.strokeDashoffset = 276.5; lbl.innerHTML = `👀<small>c'est l'heure</small>`; msg.textContent = 'Petite pause : 20 secondes à regarder au loin.'; tool.el.classList.add('due'); return; }
+  arc.style.strokeDashoffset = 276.5 * (1 - left / total); lbl.innerHTML = `${fmt(left)}<small>avant la pause</small>`; msg.textContent = n ? `${n} pause${n > 1 ? 's' : ''} aujourd'hui` : 'Travaille tranquille, je te préviens.';
+}
+$('go').addEventListener('click', () => { T0.running = !T0.running; if (T0.running) T0.end = Date.now() + S.every * 60000; tool.el.classList.remove('due'); save(); tickTimer(); });
+$('rest').addEventListener('click', () => { resting = 20; });
+setInterval(tickTimer, 250); tickTimer();
+
+startCanvas(build, frame, () => tool.place());
+})();
+</script>
+</body>
+</html>

@@ -53,6 +53,29 @@
   .btn.alt{background:linear-gradient(120deg,#f6b3c7,#f6c4a2);color:#4a1f2e}
   .btn.ghost{background:#fff;box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);font-weight:500;font-size:13px;padding:10px}
   .note{font-size:12px;color:var(--soft);line-height:1.5;margin:8px 2px 0}
+  .presets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .presets button{border:0;border-radius:12px;padding:0;cursor:pointer;overflow:hidden;background:#fff;box-shadow:inset 0 0 0 1px var(--line);font:inherit;font-size:12px;color:var(--ink);text-align:left;transition:transform .2s}
+  .presets button:hover{transform:translateY(-2px)}
+  .presets i{display:block;aspect-ratio:16/10;background-size:cover;background-position:center;position:relative}
+  .presets i b{position:absolute;inset:auto 6px 5px auto;font-size:16px;font-style:normal}
+  .presets span{display:block;padding:6px 8px}
+  .mine{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}
+  .mine .c{position:relative;border-radius:12px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line);background:#fff;cursor:pointer}
+  .mine .c img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+  .mine .c span{display:block;font-size:11.5px;padding:5px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mine .c button{position:absolute;top:5px;right:5px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;cursor:pointer;font-size:13px;line-height:1}
+  .mine p{grid-column:1/-1;margin:0}
+  .checks{display:grid;gap:7px;margin-top:12px;font-size:13px}
+  .checks label{display:flex;gap:8px;align-items:center}
+  .ftl{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .ftl .chip{padding:6px 10px;font-size:12.5px}
+  main.drop::after{content:"Dépose ta photo ici 📷";position:absolute;inset:16px;border:3px dashed var(--rose);border-radius:22px;background:rgba(255,247,249,.85);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:600;color:#b2496c;z-index:5}
+  .seltools{position:absolute;top:14px;left:50%;transform:translateX(-50%);display:none;gap:6px;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-radius:999px;padding:5px;box-shadow:0 4px 14px rgba(0,0,0,.1);z-index:3}
+  .seltools.on{display:flex}
+  .seltools b,.seltools button{white-space:nowrap}
+  .seltools button{border:0;background:none;border-radius:999px;padding:6px 11px;font:inherit;font-size:12.5px;cursor:pointer;color:var(--ink)}
+  .seltools button:hover{background:#f3ece8}
+  .seltools b{font-weight:600;font-size:12.5px;padding:6px 6px 6px 10px}
   main{position:relative;height:100vh;display:flex;align-items:center;justify-content:center;padding:34px;overflow:hidden;
     background:radial-gradient(circle at 20% 10%,#ffe3ec,transparent 45%),radial-gradient(circle at 90% 90%,#e3e6ff,transparent 45%),#f4efe9}
   .stagewrap{position:relative;box-shadow:0 30px 80px rgba(40,25,50,.28);border-radius:18px;overflow:hidden;background:#000}
@@ -74,12 +97,20 @@
   <div class="brand"><a href="../">Gale<i>rine</i></a><span>· Atelier</span></div>
   <p class="note" style="margin:0">Compose ton fond d'écran, glisse les éléments sur l'aperçu, puis télécharge-le.</p>
 
+  <h3>✨ Partir d'un modèle</h3>
+  <div class="presets" id="presets"></div>
+
+  <h3>💾 Mes créations</h3>
+  <button class="btn ghost" id="saveMine" style="margin-top:0">＋ Enregistrer cette création</button>
+  <div class="mine" id="mine"></div>
+
   <h3>1 · Format</h3>
   <div class="seg" id="format"><button data-v="ordi">🖥 Ordinateur</button><button data-v="tel">📱 Téléphone</button></div>
   <div class="seg" id="res" style="margin-top:7px"><button data-v="hd">1920 × 1080</button><button data-v="qhd">2560 × 1440</button><button data-v="4k">4K</button></div>
 
   <h3>2 · Fond</h3>
   <button class="upload" id="pick">📷 Choisir ma photo</button>
+  <p class="note" style="margin-top:6px">Tu peux aussi la glisser sur l'aperçu, ou la coller avec Ctrl + V.</p>
   <input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden>
   <div class="scenes" id="scenes"></div>
   <label class="sl">Zoom <output id="o-zoom"></output><input type="range" id="zoom" min="1" max="2.5" step=".01"></label>
@@ -89,32 +120,47 @@
   <label class="sl">Couleurs <output id="o-sat"></output><input type="range" id="sat" min="0" max="1.6" step=".01"></label>
   <label class="sl">Flou <output id="o-blur"></output><input type="range" id="blur" min="0" max="24" step=".5"></label>
   <label class="sl">Voile sombre (lisibilité) <output id="o-veil"></output><input type="range" id="veil" min="0" max=".6" step=".01"></label>
+  <div class="ftl" id="filtres"></div>
+  <label class="sl">Vignette <output id="o-vignette"></output><input type="range" id="vignette" min="0" max="1" step=".01"></label>
+  <label class="sl">Grain de film <output id="o-grain"></output><input type="range" id="grain" min="0" max="1" step=".01"></label>
 
   <h3>3 · Éléments</h3>
   <div id="widgets"></div>
   <button class="btn ghost" id="auto">✨ Ranger automatiquement</button>
+  <p class="note">Sur l'aperçu : clique un élément pour le choisir, tire sa poignée pour l'agrandir, flèches pour l'ajuster, Suppr pour le masquer. Il s'aimante au centre.</p>
 
   <h3>4 · Style des cadres</h3>
-  <div class="seg" id="style"><button data-v="sombre">Verre sombre</button><button data-v="clair">Verre clair</button><button data-v="nu">Sans cadre</button></div>
+  <div class="seg" id="style"><button data-v="sombre">Verre sombre</button><button data-v="clair">Verre clair</button><button data-v="papier">Papier</button><button data-v="nu">Sans cadre</button></div>
+  <div class="seg" id="font" style="margin-top:7px"><button data-v="moderne">Moderne</button><button data-v="elegante" style="font-family:'Palatino Linotype',Georgia,serif">Élégante</button><button data-v="arrondie" style="font-family:'Segoe UI Rounded','Arial Rounded MT Bold',sans-serif">Arrondie</button><button data-v="manuscrite" style="font-family:'Segoe Print','Comic Sans MS',cursive">Manuscrite</button></div>
+  <label class="sl">Opacité des cadres <output id="o-glassOp"></output><input type="range" id="glassOp" min="0" max="2.5" step=".05"></label>
+  <label class="sl">Coins arrondis <output id="o-radius"></output><input type="range" id="radius" min="0" max="60" step="1"></label>
   <div class="colors" id="colors"></div>
 
   <h3>5 · Ce qui bouge <span class="badge" style="text-transform:none;letter-spacing:0">version animée</span></h3>
   <div class="chips" id="effects"></div>
   <label class="sl">Intensité <output id="o-intensity"></output><input type="range" id="intensity" min=".3" max="2" step=".05"></label>
   <div class="seg" id="motion" style="margin-top:10px"><button data-v="aucun">Photo fixe</button><button data-v="zoom">Zoom lent</button><button data-v="souris">Suit la souris</button></div>
+  <div class="checks">
+    <label><input type="checkbox" id="trainee"> ✨ Traînée d'étincelles derrière la souris</label>
+    <label><input type="checkbox" id="fuir"> 🌬 Les effets s'écartent de la souris</label>
+    <label><input type="checkbox" id="ondes"> 💧 Une onde à chaque clic</label>
+  </div>
+  <p class="note">Essaie-les directement sur l'aperçu.</p>
 
   <h3>6 · Télécharger</h3>
   <button class="btn main" id="dl-img">🖼 Télécharger l'image</button>
   <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin:8px 2px 0"><input type="checkbox" id="keepFx"> Garder les effets sur l'image (figés)</label>
   <p class="note" id="img-note"></p>
+  <button class="btn ghost" id="dl-pack">📦 Ordinateur + téléphone d'un coup</button>
   <button class="btn alt" id="dl-html">✨ Télécharger la version animée</button>
   <p class="note">La version animée s'ouvre dans un navigateur ou avec Lively Wallpaper (Windows) et Plash (Mac) : l'heure avance, les tâches se cochent d'un clic et le minuteur démarre en cliquant dessus.</p>
   <button class="btn ghost" id="reset" style="margin-top:18px">Recommencer à zéro</button>
 </aside>
 
 <main>
+  <div class="seltools" id="seltools"><b id="selName"></b><button id="selSmaller" title="Plus petit">－</button><button id="selBigger" title="Plus grand">＋</button><button id="selCenter" title="Centrer horizontalement">↔ Centrer</button><button id="selHide" title="Masquer (Suppr)">🙈 Masquer</button></div>
   <div class="stagewrap" id="wrap"><canvas id="stage"></canvas></div>
-  <div class="tip">Glisse un élément pour le déplacer · molette dessus pour changer sa taille</div>
+  <div class="tip">Glisse un élément pour le déplacer · poignée ou molette pour sa taille · bouge la souris pour voir les effets</div>
 </main>
 <div class="toast" id="toast"></div>
 
@@ -129,12 +175,22 @@ const GR = (() => {
   const rand = (a, b) => a + Math.random() * (b - a);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
-  const SANS = '"Segoe UI",system-ui,-apple-system,sans-serif', SERIF = '"Iowan Old Style","Palatino Linotype",Georgia,serif';
+  // familles de polices : on reste sur des polices déjà installées pour que l'image et la version animée se ressemblent partout
+  const FONTS = {
+    moderne: ['"Segoe UI",system-ui,-apple-system,sans-serif', '"Iowan Old Style","Palatino Linotype",Georgia,serif'],
+    elegante: ['"Palatino Linotype","Book Antiqua",Palatino,Georgia,serif', '"Bodoni MT",Didot,"Palatino Linotype",Georgia,serif'],
+    arrondie: ['"Segoe UI Rounded","Arial Rounded MT Bold","Nunito","Varela Round","Trebuchet MS",sans-serif', '"Segoe UI Rounded","Arial Rounded MT Bold","Trebuchet MS",sans-serif'],
+    manuscrite: ['"Segoe Print","Bradley Hand","Comic Sans MS",cursive', '"Segoe Script","Brush Script MT","Snell Roundhand","Segoe Print",cursive'],
+  };
+  let SANS = FONTS.moderne[0], SERIF = FONTS.moderne[1];
+  const dayKey = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 
   function loadImage(src) {
     return new Promise((ok, ko) => { if (!src) return ok(null); const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = src; });
   }
 
+  const FILTRES = { chaud: 'sepia(.25) saturate(1.15) hue-rotate(-8deg)', froid: 'saturate(.9) hue-rotate(12deg)', vintage: 'sepia(.45) contrast(.9) brightness(1.04)', nb: 'grayscale(1) contrast(1.1)', reve: 'contrast(.85) brightness(1.08) saturate(1.2)', pastel: 'contrast(.8) brightness(1.12) saturate(.85)' };
+  const TEINTES = { chaud: 'rgba(255,170,90,.35)', froid: 'rgba(90,150,255,.35)', reve: 'rgba(255,150,220,.4)', pastel: 'rgba(255,230,240,.5)' };
   // fond : photo recadrée et retouchée + version floue pour l'effet verre
   function makeBg(cfg, img, W, H) {
     const p = cfg.photo;
@@ -142,7 +198,7 @@ const GR = (() => {
     if (img) {
       const s = Math.max(W / img.width, H / img.height) * p.zoom * (p.blur ? 1.04 : 1);
       const dw = img.width * s, dh = img.height * s;
-      c.filter = `brightness(${p.bright}) saturate(${p.sat})` + (p.blur ? ` blur(${p.blur * W / 1920}px)` : '');
+      c.filter = `brightness(${p.bright}) saturate(${p.sat}) ${FILTRES[p.filtre] || ''}` + (p.blur ? ` blur(${p.blur * W / 1920}px)` : '');
       c.drawImage(img, (W - dw) * p.px, (H - dh) * p.py, dw, dh);
       c.filter = 'none';
     } else {
@@ -151,7 +207,14 @@ const GR = (() => {
       cols.forEach((col, i) => g.addColorStop(i / (cols.length - 1), col));
       c.fillStyle = g; c.fillRect(0, 0, W, H);
     }
+    if (TEINTES[p.filtre]) { c.fillStyle = TEINTES[p.filtre]; c.globalCompositeOperation = 'soft-light'; c.fillRect(0, 0, W, H); c.globalCompositeOperation = 'source-over'; }
     if (p.veil > 0) { c.fillStyle = `rgba(0,0,0,${p.veil})`; c.fillRect(0, 0, W, H); }
+    if (p.vignette > 0) { const v = c.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .35, W / 2, H / 2, Math.hypot(W, H) * .55); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, `rgba(0,0,0,${p.vignette * .75})`); c.fillStyle = v; c.fillRect(0, 0, W, H); }
+    if (p.grain > 0) { // grain de film : une petite tuile de bruit répétée
+      const n = document.createElement('canvas'); n.width = n.height = 160; const nc = n.getContext('2d'), id = nc.createImageData(160, 160);
+      for (let i = 0; i < id.data.length; i += 4) { const v = Math.random() * 255; id.data[i] = id.data[i + 1] = id.data[i + 2] = v; id.data[i + 3] = 255 * p.grain * .22; }
+      nc.putImageData(id, 0, 0); c.save(); const k = Math.max(1, W / 1920); c.scale(k, k); c.fillStyle = c.createPattern(n, 'repeat'); c.globalCompositeOperation = 'overlay'; c.fillRect(0, 0, W / k, H / k); c.restore();
+    }
     const b = document.createElement('canvas'); b.width = W; b.height = H; const bc = b.getContext('2d');
     const r = Math.round(Math.max(W, H) / 70), pad = r * 3;
     bc.filter = `blur(${r}px)`; bc.drawImage(a, -pad, -pad, W + pad * 2, H + pad * 2); bc.filter = 'none';
@@ -159,9 +222,11 @@ const GR = (() => {
   }
 
   function theme(cfg) {
-    if (cfg.style === 'clair') return { ink: '#2a2430', soft: 'rgba(42,36,48,.6)', faint: 'rgba(42,36,48,.15)', fill: 'rgba(255,255,255,0.5)', line: 'rgba(255,255,255,0.8)', glass: true };
-    if (cfg.style === 'nu') return { ink: '#ffffff', soft: 'rgba(255,255,255,.82)', faint: 'rgba(255,255,255,.3)', glass: false, shadow: true };
-    return { ink: '#ffffff', soft: 'rgba(255,255,255,.72)', faint: 'rgba(255,255,255,.22)', fill: 'rgba(14,12,22,0.32)', line: 'rgba(255,255,255,0.26)', glass: true };
+    const op = cfg.glassOp == null ? 1 : cfg.glassOp, rad = cfg.radius == null ? 28 : cfg.radius;
+    if (cfg.style === 'clair') return { ink: '#2a2430', soft: 'rgba(42,36,48,.6)', faint: 'rgba(42,36,48,.15)', fill: `rgba(255,255,255,${.5 * op})`, line: `rgba(255,255,255,${.8 * Math.min(1, op + .3)})`, glass: true, rad };
+    if (cfg.style === 'nu') return { ink: '#ffffff', soft: 'rgba(255,255,255,.82)', faint: 'rgba(255,255,255,.3)', glass: false, shadow: true, rad };
+    if (cfg.style === 'papier') return { ink: '#3a3036', soft: 'rgba(58,48,54,.62)', faint: 'rgba(58,48,54,.14)', fill: `rgba(253,248,240,${.92 * op})`, line: 'rgba(0,0,0,0.06)', glass: true, solid: true, rad };
+    return { ink: '#ffffff', soft: 'rgba(255,255,255,.72)', faint: 'rgba(255,255,255,.22)', fill: `rgba(14,12,22,${.32 * op})`, line: `rgba(255,255,255,${.26 * Math.min(1, op + .3)})`, glass: true, rad };
   }
   function bgDraw(c, S, src) {
     const { s, dx, dy } = S.tf || { s: 1, dx: 0, dy: 0 };
@@ -169,11 +234,11 @@ const GR = (() => {
   }
   function panel(c, S, x, y, w, h, u, T) {
     if (!T.glass) return;
-    const r = 28 * u;
+    const r = Math.min(T.rad * u, w / 2, h / 2);
     c.save(); c.shadowColor = 'rgba(0,0,0,0.22)'; c.shadowBlur = 40 * u; c.shadowOffsetY = 12 * u;
     c.fillStyle = 'rgba(0,0,0,0.12)'; c.beginPath(); c.roundRect(x, y, w, h, r); c.fill(); c.restore();
     c.save(); c.beginPath(); c.roundRect(x, y, w, h, r); c.clip();
-    bgDraw(c, S, S.bg.blur);
+    if (!T.solid) bgDraw(c, S, S.bg.blur);
     c.fillStyle = T.fill; c.fillRect(x, y, w, h); c.restore();
     c.beginPath(); c.roundRect(x + .5, y + .5, w - 1, h - 1, r); c.strokeStyle = T.line; c.lineWidth = Math.max(1, 1.5 * u); c.stroke();
   }
@@ -295,6 +360,67 @@ const GR = (() => {
         } else txt(c, d === 0 ? 'C\'est aujourd\'hui ! 🎉' : 'C\'est passé ✨', x + bw / 2, y + 128 * u, 36 * u, T, { align: 'center', weight: 600 });
       } };
     },
+    texte(c, S, w, u, T) {
+      const size = (w.size || 64) * u, fam = w.serif ? SERIF : SANS, pad = (w.panel ? 34 : 6) * u, maxW = 1100 * u;
+      c.font = `${w.weight || 600} ${size}px ${fam}`;
+      const lines = wrap(c, w.text || '…', maxW), lh = size * 1.22;
+      const tw = Math.max(...lines.map(l => c.measureText(l).width), size);
+      const bw = tw + pad * 2, bh = lines.length * lh + pad * 2 - size * .1;
+      return { bw, bh, bare: !w.panel, draw(x, y) {
+        const al = w.align || 'center', ax = al === 'left' ? x + pad : al === 'right' ? x + bw - pad : x + bw / 2;
+        lines.forEach((l, i) => { c.font = `${w.weight || 600} ${size}px ${fam}`; txt(c, l, ax, y + pad + size * .95 + i * lh, size, w.panel ? T : Object.assign({}, T, { shadow: true }), { weight: w.weight || 600, serif: !!w.serif, align: al, color: w.color || (w.panel ? T.ink : '#ffffff') }); });
+      } };
+    },
+    sticker(c, S, w, u) {
+      const s = 150 * u, list = Array.from(w.emoji || '🌸').filter(ch => ch.trim()).slice(0, 6), gap = s * .15;
+      const n = Math.max(1, list.length), bw = n * s + (n - 1) * gap, bh = s * 1.1;
+      return { bw, bh, bare: true, draw(x, y) {
+        c.font = `${s * .86}px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+        list.forEach((e, i) => { const bob = S.live ? Math.sin((S.t || 0) * 1.6 + i) * 6 * u : 0, rot = S.live ? Math.sin((S.t || 0) * .9 + i * 2) * .06 : 0;
+          c.save(); c.translate(x + s / 2 + i * (s + gap), y + bh / 2 + bob); c.rotate(rot); c.shadowColor = 'rgba(0,0,0,.25)'; c.shadowBlur = 18 * u; c.shadowOffsetY = 6 * u; c.fillText(e, 0, 0); c.restore(); });
+      } };
+    },
+    habitudes(c, S, w, u, T, now) {
+      const items = (w.items || []).slice(0, 8), pad = 30 * u, rowH = 54 * u, dot = 15 * u, cols = 7, cw = 40 * u, nameW = 230 * u;
+      const bw = pad * 2 + nameW + cols * cw, bh = pad + 86 * u + Math.max(1, items.length) * rowH + pad * .4;
+      const mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (now.getDay() + 6) % 7), tk = dayKey(now);
+      return { bw, bh, draw(x, y) {
+        const hits = [];
+        txt(c, w.title || 'Mes habitudes', x + pad, y + pad + 26 * u, 30 * u, T, { weight: 600, serif: true });
+        ['L', 'M', 'M', 'J', 'V', 'S', 'D'].forEach((j, i) => txt(c, j, x + pad + nameW + i * cw + cw / 2, y + pad + 70 * u, 17 * u, T, { align: 'center', weight: 600, color: T.soft }));
+        if (!items.length) txt(c, 'Ajoute tes habitudes dans l\'atelier', x + pad, y + pad + 86 * u + rowH / 2, 21 * u, T, { color: T.soft, base: 'middle', italic: true });
+        items.forEach((h, r) => {
+          const cy = y + pad + 86 * u + r * rowH + rowH / 2, log = (w.log || {})[r] || {};
+          c.font = `400 ${22 * u}px ${SANS}`; txt(c, fit(c, h, nameW - 12 * u), x + pad, cy + 1 * u, 22 * u, T, { base: 'middle' });
+          let streak = 0;
+          for (let i = 0; i < 7; i++) {
+            const d = new Date(mon); d.setDate(mon.getDate() + i); const k = dayKey(d), on = !!log[k], cx = x + pad + nameW + i * cw + cw / 2, isT = k === tk;
+            if (on) streak++;
+            c.beginPath(); c.arc(cx, cy, dot, 0, TAU);
+            if (on) { c.fillStyle = S.cfg.accent; c.fill(); } else { c.lineWidth = 2 * u; c.strokeStyle = isT ? T.ink : T.faint; c.stroke(); }
+            if (isT) hits.push({ type: 'habit', i: r, key: k, x: cx - cw / 2, y: cy - rowH / 2, w: cw, h: rowH });
+          }
+        });
+        return hits;
+      } };
+    },
+    progression(c, S, w, u, T, now) {
+      const pad = 30 * u, bw = 470 * u, rowH = 66 * u, y0 = new Date(now.getFullYear(), 0, 1), y1 = new Date(now.getFullYear() + 1, 0, 1);
+      const m0 = new Date(now.getFullYear(), now.getMonth(), 1), m1 = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+      const mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (now.getDay() + 6) % 7);
+      const rows = [[String(now.getFullYear()), (now - y0) / (y1 - y0)], [cap(MOIS[now.getMonth()]), (now - m0) / (m1 - m0)], ['Semaine', (now - mon) / 6048e5]];
+      if (w.jour !== false) { const a = (w.debut || 8), b = (w.fin || 22), h = now.getHours() + now.getMinutes() / 60; rows.push(['Journée', clamp((h - a) / (b - a), 0, 1)]); }
+      const bh = pad * 2 + rows.length * rowH - 10 * u;
+      return { bw, bh, draw(x, y) {
+        rows.forEach(([n, k], i) => {
+          const yy = y + pad + i * rowH;
+          txt(c, n, x + pad, yy + 22 * u, 21 * u, T, { weight: 600 });
+          txt(c, Math.floor(k * 100) + ' %', x + bw - pad, yy + 22 * u, 20 * u, T, { align: 'right', color: T.soft });
+          c.fillStyle = T.faint; c.beginPath(); c.roundRect(x + pad, yy + 36 * u, bw - pad * 2, 10 * u, 5 * u); c.fill();
+          c.fillStyle = S.cfg.accent; c.beginPath(); c.roundRect(x + pad, yy + 36 * u, Math.max(10 * u, (bw - pad * 2) * k), 10 * u, 5 * u); c.fill();
+        });
+      } };
+    },
   };
 
   // ---------- effets ----------
@@ -307,6 +433,8 @@ const GR = (() => {
     lucioles: { n: 34, make: (W, H, u) => ({ x: rand(0, W), y: rand(0, H), s: rand(10, 22) * u, f: rand(0, TAU), sp: rand(.3, .9) }) },
     bulles: { n: 26, make: (W, H, u) => ({ x: rand(0, W), y: rand(0, H * 1.3), s: rand(6, 26) * u, vy: -rand(25, 60) * u, f: rand(0, TAU) }) },
     etoiles: { n: 90, make: (W, H, u) => ({ x: rand(0, W), y: rand(0, H * .65), s: rand(.8, 2.4) * u, f: rand(0, TAU), sp: rand(.8, 2.5) }) },
+    coeurs: { n: 22, make: (W, H, u) => ({ x: rand(0, W), y: rand(0, H * 1.2), s: rand(10, 22) * u, vy: -rand(25, 55) * u, f: rand(0, TAU), c: ['#ff8fb1', '#ffb3c8', '#ff6f91', '#ffd1dc'][Math.random() * 4 | 0] }) },
+    confettis: { n: 70, make: (W, H, u) => ({ x: rand(0, W), y: rand(-H * .1, H), s: rand(6, 11) * u, rot: rand(0, TAU), vr: rand(-4, 4), f: rand(0, TAU), vx: rand(-15, 15) * u, vy: rand(50, 100) * u, c: ['#ff8a65', '#ffd54f', '#81d4fa', '#ce93d8', '#a5d6a7', '#f48fb1'][Math.random() * 6 | 0] }) },
   };
   function makeFx(cfg, W, H) {
     const u = Math.min(W, H) / 1080, area = (W * H) / (u * u * 1920 * 1080);
@@ -321,6 +449,10 @@ const GR = (() => {
       else if (type === 'lucioles') { p.f += dt * p.sp; p.x += Math.cos(p.f * 1.3) * 18 * u * dt; p.y += Math.sin(p.f) * 13 * u * dt; if (p.x < 0) p.x = W; if (p.x > W) p.x = 0; if (p.y < 0) p.y = H; if (p.y > H) p.y = 0; }
       else if (type === 'bulles') { p.y += p.vy * dt; p.x += Math.sin(S.t + p.f) * 12 * u * dt; if (p.y < -40 * u) { p.y = H + 40 * u; p.x = rand(0, W); } }
       else if (type === 'etoiles') p.f += dt * p.sp;
+      else if (type === 'coeurs') { p.f += dt; p.y += p.vy * dt; p.x += Math.sin(S.t * 1.2 + p.f) * 20 * u * dt; if (p.y < -40 * u) { p.y = H + 40 * u; p.x = rand(0, W); } }
+      else if (type === 'confettis') { p.f += dt * 5; p.rot += p.vr * dt; p.x += (p.vx + Math.sin(S.t + p.f) * 25 * u) * dt; p.y += p.vy * dt; }
+      // les effets s'écartent du curseur
+      if (S.cfg.fuir && S.mp) { const dx = p.x - S.mp.x, dy = p.y - S.mp.y, d2 = dx * dx + dy * dy, R = 170 * u; if (d2 < R * R && d2 > 1) { const d = Math.sqrt(d2), k = (1 - d / R) * 420 * u * dt; p.x += dx / d * k; p.y += dy / d * k; } }
       if (p.y > H + 60 * u) { p.y = -60 * u; p.x = rand(-W * .1, W); }
       if (p.x > W + 80 * u) p.x = -60 * u;
     }
@@ -345,6 +477,11 @@ const GR = (() => {
           c.fillStyle = 'rgba(255,255,255,0.08)'; c.strokeStyle = 'rgba(255,255,255,0.55)'; c.lineWidth = 1.4 * u;
           c.beginPath(); c.arc(p.x, p.y, p.s, 0, TAU); c.fill(); c.stroke();
           c.fillStyle = 'rgba(255,255,255,0.7)'; c.beginPath(); c.arc(p.x - p.s * .35, p.y - p.s * .4, p.s * .18, 0, TAU); c.fill();
+        } else if (type === 'coeurs') {
+          c.save(); c.translate(p.x, p.y); c.rotate(Math.sin(p.f * 2) * .25); c.fillStyle = p.c; c.globalAlpha = .85; const k = p.s;
+          c.beginPath(); c.moveTo(0, k * .35); c.bezierCurveTo(-k * 1.1, -k * .35, -k * .45, -k * 1.05, 0, -k * .45); c.bezierCurveTo(k * .45, -k * 1.05, k * 1.1, -k * .35, 0, k * .35); c.fill(); c.restore();
+        } else if (type === 'confettis') {
+          c.save(); c.translate(p.x, p.y); c.rotate(p.rot); c.scale(1, Math.cos(p.f)); c.fillStyle = p.c; c.fillRect(-p.s / 2, -p.s * .3, p.s, p.s * .6); c.restore();
         } else if (type === 'etoiles') {
           const a = .35 + .65 * (.5 + .5 * Math.sin(p.f));
           c.fillStyle = `rgba(255,255,255,${a})`; c.beginPath(); c.arc(p.x, p.y, p.s, 0, TAU); c.fill();
@@ -368,23 +505,47 @@ const GR = (() => {
   // live : effets animés et éléments qui changent ; forImage : on retire les éléments qui ne vivent qu'en version animée
   function render(c, S, t, now, live, forImage) {
     const T = theme(S.cfg), u0 = Math.min(S.W, S.H) / 1080;
-    S.timers = S.timers || {};
+    [SANS, SERIF] = FONTS[S.cfg.font] || FONTS.moderne;
+    S.timers = S.timers || {}; S.live = live;
     S.tf = live ? motionTf(S, t) : { s: 1, dx: 0, dy: 0 };
     c.clearRect(0, 0, S.W, S.H);
     bgDraw(c, S, S.bg.sharp);
     drawFx(c, S);
+    if (live) drawInteractions(c, S, t);
     const hits = []; S.boxes = [];
     for (const w of S.cfg.widgets) {
       if (!w.on || !WID[w.type] || (forImage && LIVE[w.type])) continue;
       const u = u0 * w.scale, m = WID[w.type](c, S, w, u, T, now);
       const x = clamp(w.x * S.W - m.bw / 2, 0, Math.max(0, S.W - m.bw)), y = clamp(w.y * S.H - m.bh / 2, 0, Math.max(0, S.H - m.bh));
-      panel(c, S, x, y, m.bw, m.bh, u, T);
-      const h = m.draw(x, y); if (h) hits.push(...h);
+      if (!m.bare) panel(c, S, x, y, m.bw, m.bh, u, T);
+      const h = m.draw(x, y); if (h) hits.push(...h.map(o => Object.assign(o, { w })));
       S.boxes.push({ w, x, y, bw: m.bw, bh: m.bh });
     }
     return hits;
   }
-  return { loadImage, makeBg, makeFx, stepFx, render, toggleTimer, LIVE };
+  // interactions de la version animée : traînée d'étincelles, ondes au clic
+  function pointerAt(S, x, y) {
+    const prev = S.mp; S.mp = { x, y };
+    if (S.cfg.trainee && prev) { const d = Math.hypot(x - prev.x, y - prev.y), n = Math.min(6, Math.ceil(d / 14)); S.sparks = S.sparks || []; for (let i = 0; i < n; i++) S.sparks.push({ x: prev.x + (x - prev.x) * i / n + rand(-4, 4), y: prev.y + (y - prev.y) * i / n + rand(-4, 4), t: 0, s: rand(.6, 1.4), h: Math.random() }); if (S.sparks.length > 220) S.sparks.splice(0, S.sparks.length - 220); }
+  }
+  function clickAt(S, x, y) {
+    if (S.cfg.ondes) { (S.rips = S.rips || []).push({ x, y, t: 0 }); }
+    if (S.cfg.fuir) for (const [, arr] of S.parts || []) for (const p of arr) { const dx = p.x - x, dy = p.y - y, d = Math.hypot(dx, dy) + 1, R = Math.min(S.W, S.H) * .25; if (d < R) { const k = (1 - d / R) * Math.min(S.W, S.H) * .08; p.x += dx / d * k; p.y += dy / d * k; } }
+  }
+  function drawInteractions(c, S, t) {
+    const u = Math.min(S.W, S.H) / 1080, dt = Math.min(.05, t - (S.lt || t)); S.lt = t;
+    if (S.sparks && S.sparks.length) {
+      c.save(); c.globalCompositeOperation = 'lighter';
+      S.sparks = S.sparks.filter(p => (p.t += dt) < .9);
+      for (const p of S.sparks) { const k = 1 - p.t / .9, r = 9 * u * p.s * k; p.y += 20 * u * dt; const g = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, r * 2.2); g.addColorStop(0, `rgba(255,255,255,${k})`); g.addColorStop(.35, p.h < .5 ? `rgba(255,210,235,${k * .7})` : `rgba(200,225,255,${k * .7})`); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(p.x - r * 2.2, p.y - r * 2.2, r * 4.4, r * 4.4); }
+      c.restore();
+    }
+    if (S.rips && S.rips.length) {
+      S.rips = S.rips.filter(r => (r.t += dt) < 1.6);
+      for (const r of S.rips) for (let j = 0; j < 3; j++) { const k = r.t - j * .18; if (k <= 0) continue; c.strokeStyle = `rgba(255,255,255,${Math.max(0, .6 * (1 - k / 1.4))})`; c.lineWidth = 2.5 * u; c.beginPath(); c.arc(r.x, r.y, k * 220 * u, 0, TAU); c.stroke(); }
+    }
+  }
+  return { loadImage, makeBg, makeFx, stepFx, render, toggleTimer, pointerAt, clickAt, dayKey, LIVE };
 })();
 </script>
 
@@ -393,9 +554,9 @@ const GR = (() => {
 function lecteur() {
   const cv = document.getElementById('c'), ctx = cv.getContext('2d');
   const KEY = 'galerine-atelier-' + CONFIG.uid;
-  const tw = CONFIG.widgets.find(w => w.type === 'taches');
-  try { const saved = JSON.parse(localStorage.getItem(KEY)) || {}; if (tw && saved.done) tw.items.forEach((it, i) => { it.done = !!saved.done[i]; }); } catch (e) {}
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ done: tw ? tw.items.map(i => i.done) : [] })); } catch (e) {} };
+  const tw = CONFIG.widgets.find(w => w.type === 'taches'), hw = CONFIG.widgets.find(w => w.type === 'habitudes');
+  try { const saved = JSON.parse(localStorage.getItem(KEY)) || {}; if (tw && saved.done) tw.items.forEach((it, i) => { it.done = !!saved.done[i]; }); if (hw && saved.log) hw.log = saved.log; } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ done: tw ? tw.items.map(i => i.done) : [], log: hw ? hw.log || {} : {} })); } catch (e) {} };
   const S = { cfg: CONFIG, mouse: { x: .5, y: .5 } };
   let img = null, hits = [], DPR = 1, last = performance.now(); const t0 = last;
   function resize() {
@@ -409,11 +570,13 @@ function lecteur() {
     if (!S.bg) return;
     GR.stepFx(S, dt); hits = GR.render(ctx, S, (now - t0) / 1000, new Date(), true, false);
   }
-  addEventListener('pointermove', e => { S.mouse = { x: e.clientX / innerWidth, y: e.clientY / innerHeight }; const x = e.clientX * DPR, y = e.clientY * DPR; cv.style.cursor = hits.some(h => x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) ? 'pointer' : 'default'; });
+  addEventListener('pointermove', e => { S.mouse = { x: e.clientX / innerWidth, y: e.clientY / innerHeight }; const x = e.clientX * DPR, y = e.clientY * DPR; GR.pointerAt(S, x, y); cv.style.cursor = hits.some(h => x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) ? 'pointer' : 'default'; });
+  addEventListener('pointerleave', () => { S.mp = null; });
   addEventListener('click', e => {
     const x = e.clientX * DPR, y = e.clientY * DPR;
-    const h = hits.find(h => x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h); if (!h) return;
+    const h = hits.find(h => x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h); if (!h) { GR.clickAt(S, x, y); return; }
     if (h.type === 'task') { tw.items[h.i].done = !tw.items[h.i].done; save(); }
+    if (h.type === 'habit') { const L = hw.log = hw.log || {}, r = L[h.i] = L[h.i] || {}; if (r[h.key]) delete r[h.key]; else r[h.key] = 1; save(); }
     if (h.type === 'timer') GR.toggleTimer(S);
   });
   GR.loadImage(CONFIG.photoData).then(i => { img = i; resize(); addEventListener('resize', resize); requestAnimationFrame(loop); });
@@ -425,35 +588,52 @@ function lecteur() {
 (() => {
 'use strict';
 const $ = id => document.getElementById(id);
-const SCENES = ['jardin-zen', 'chambre-lofi', 'chat-dodo', 'ruelle-tokyo', 'cafe-pluie', 'nuages-pastel', 'fuji-printemps', 'ville-crepuscule', 'meduses', 'ocean-couchant', 'campagne-ete', 'etang-koi', 'ciel-etoile', 'lampe-lave', 'fenetre-pluie', 'feu-de-camp', 'prairie'];
-const GRADS = [['#ffd9e4', '#f6b38e', '#9a8cf0'], ['#a1c4fd', '#c2e9fb', '#e6f7f4'], ['#0f2027', '#203a43', '#2c5364'], ['#fbe3c4', '#f2a679', '#8e5b8a']];
+const SCENES = ['mochis', 'bulles-savon', 'galaxie', 'jardin-pousse', 'pluie-musicale', 'foret-lucioles', 'jardin-zen', 'chambre-lofi', 'chat-dodo', 'ruelle-tokyo', 'cafe-pluie', 'nuages-pastel', 'fuji-printemps', 'ville-crepuscule', 'meduses', 'ocean-couchant', 'campagne-ete', 'etang-koi', 'ciel-etoile', 'lampe-lave', 'fenetre-pluie', 'feu-de-camp', 'prairie'];
+const GRADS = [['#ffd9e4', '#f6b38e', '#9a8cf0'], ['#a1c4fd', '#c2e9fb', '#e6f7f4'], ['#0f2027', '#203a43', '#2c5364'], ['#fbe3c4', '#f2a679', '#8e5b8a'], ['#fdfbfb', '#ebedee', '#d7d2cc'], ['#1f1c2c', '#928dab', '#f4c4f3']];
 const ACCENTS = ['#ff8a65', '#e07a9a', '#9a8cf0', '#4fb3a4', '#f2b544', '#5b8def'];
 const RES = { hd: [1920, 1080], qhd: [2560, 1440], '4k': [3840, 2160], tel: [1170, 2532] };
-const NAMES = { horloge: 'Horloge et date', calendrier: 'Calendrier du mois', taches: 'Liste de tâches', minuteur: 'Minuteur', citation: 'Citation ou mot doux', rebours: 'Compte à rebours' };
+const NAMES = { horloge: 'Horloge et date', calendrier: 'Calendrier du mois', taches: 'Liste de tâches', habitudes: 'Suivi d\'habitudes', minuteur: 'Minuteur', progression: 'Avancée de l\'année', citation: 'Citation ou mot doux', rebours: 'Compte à rebours', texte: 'Texte libre', sticker: 'Stickers' };
+const ORDER = ['horloge', 'calendrier', 'taches', 'habitudes', 'minuteur', 'progression', 'citation', 'rebours', 'texte', 'sticker'];
 const LAYOUT = {
-  ordi: { horloge: [.82, .17, 1], calendrier: [.84, .6, .9], taches: [.17, .3, 1], minuteur: [.15, .76, .9], citation: [.5, .88, .9], rebours: [.5, .14, .9] },
-  tel: { horloge: [.5, .12, 1.25], rebours: [.5, .29, 1.15], calendrier: [.5, .47, 1.2], taches: [.5, .67, 1.2], minuteur: [.5, .83, 1.15], citation: [.5, .93, 1.1] },
+  ordi: { horloge: [.82, .17, 1], calendrier: [.84, .6, .9], taches: [.17, .3, 1], habitudes: [.18, .72, .85], minuteur: [.15, .76, .9], progression: [.5, .8, .85], citation: [.5, .88, .9], rebours: [.5, .14, .9], texte: [.5, .45, 1], sticker: [.62, .7, .8] },
+  tel: { horloge: [.5, .12, 1.25], rebours: [.5, .29, 1.15], calendrier: [.5, .47, 1.2], taches: [.5, .67, 1.2], habitudes: [.5, .72, 1.1], minuteur: [.5, .83, 1.15], progression: [.5, .84, 1.1], citation: [.5, .93, 1.1], texte: [.5, .38, 1.2], sticker: [.75, .25, 1] },
 };
 const plus30 = () => { const d = new Date(); d.setDate(d.getDate() + 30); return d.toISOString().slice(0, 10); };
+const WDEF = {
+  horloge: { on: true, h24: true },
+  calendrier: { on: true },
+  taches: { on: true, title: 'Mes tâches', items: [{ t: 'Boire un grand verre d\'eau', done: false }, { t: 'Ma tâche la plus importante', done: false }, { t: 'Marcher 20 minutes', done: false }] },
+  habitudes: { on: false, title: 'Mes habitudes', items: ['Lire 10 pages', 'Bouger', 'Dormir avant 23 h'], log: {} },
+  minuteur: { on: false, dur: 25, label: 'Concentration' },
+  progression: { on: false, jour: true, debut: 8, fin: 22 },
+  citation: { on: false, text: 'Petit à petit, l\'oiseau fait son nid.', author: '' },
+  rebours: { on: false, title: 'Vacances', date: plus30() },
+  texte: { on: false, text: 'Une chose à la fois', size: 72, weight: 600, serif: false, align: 'center', color: '#ffffff', panel: false },
+  sticker: { on: false, emoji: '🌸🐱☕' },
+};
 const DEFAULT = () => ({
   format: 'ordi', res: 'hd', bgKind: 'scene', scene: 'jardin-zen', grad: 0,
-  photo: { zoom: 1, px: .5, py: .5, bright: 1, sat: 1, blur: 0, veil: .1 },
-  style: 'sombre', accent: '#ff8a65', effects: ['petales'], intensity: 1, motion: 'zoom', keepFx: false,
-  widgets: [
-    { type: 'horloge', on: true, h24: true },
-    { type: 'calendrier', on: true },
-    { type: 'taches', on: true, title: 'Mes tâches', items: [{ t: 'Boire un grand verre d\'eau', done: false }, { t: 'Ma tâche la plus importante', done: false }, { t: 'Marcher 20 minutes', done: false }] },
-    { type: 'minuteur', on: false, dur: 25, label: 'Concentration' },
-    { type: 'citation', on: false, text: 'Petit à petit, l\'oiseau fait son nid.', author: '' },
-    { type: 'rebours', on: false, title: 'Vacances', date: plus30() },
-  ],
+  photo: { zoom: 1, px: .5, py: .5, bright: 1, sat: 1, blur: 0, veil: .1, filtre: '', vignette: 0, grain: 0 },
+  style: 'sombre', font: 'moderne', glassOp: 1, radius: 28, accent: '#ff8a65', effects: ['petales'], intensity: 1, motion: 'zoom', keepFx: false,
+  trainee: true, fuir: false, ondes: true,
+  widgets: ORDER.map(type => Object.assign({ type }, JSON.parse(JSON.stringify(WDEF[type])))),
 });
+// complète une config ancienne (v1) ou partielle avec ce qui manque
+function migrate(c) {
+  const d = DEFAULT();
+  for (const k in d) if (c[k] === undefined) c[k] = d[k];
+  c.photo = Object.assign({}, d.photo, c.photo);
+  const have = new Set(c.widgets.map(w => w.type));
+  for (const w of d.widgets) if (!have.has(w.type)) { const [x, y, s] = LAYOUT[c.format][w.type]; c.widgets.push(Object.assign(w, { x, y, scale: s })); }
+  c.widgets = c.widgets.filter(w => NAMES[w.type]).sort((a, b) => ORDER.indexOf(a.type) - ORDER.indexOf(b.type));
+  return c;
+}
 function autoLayout(cfg) { const L = LAYOUT[cfg.format]; for (const w of cfg.widgets) { const [x, y, s] = L[w.type]; w.x = x; w.y = y; w.scale = s; } }
 
-const KEY = 'galerine-atelier-v1', PKEY = 'galerine-atelier-photo';
+const KEY = 'galerine-atelier-v1', PKEY = 'galerine-atelier-photo', MKEY = 'galerine-atelier-creations';
 let cfg;
 try { cfg = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
-if (!cfg || !cfg.widgets) { cfg = DEFAULT(); autoLayout(cfg); }
+if (!cfg || !cfg.widgets) { cfg = DEFAULT(); autoLayout(cfg); } else migrate(cfg);
 let photoURL = null;
 try { photoURL = localStorage.getItem(PKEY); } catch (e) {}
 if (cfg.bgKind === 'photo' && !photoURL) cfg.bgKind = 'scene';
@@ -461,18 +641,19 @@ let saveT;
 const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {} }, 300); };
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2600); }
 
-const dims = () => cfg.format === 'tel' ? RES.tel : RES[cfg.res];
-function bgSrc(full) {
-  if (cfg.bgKind === 'photo') return photoURL;
-  if (cfg.bgKind === 'scene') return `../images/galerine-${cfg.scene}-${cfg.format === 'tel' ? 'telephone' : (full ? cfg.res : 'hd')}.jpg`;
+const dims = (c = cfg) => c.format === 'tel' ? RES.tel : RES[c.res];
+function bgSrc(full, c = cfg) {
+  if (c.bgKind === 'photo') return photoURL;
+  if (c.bgKind === 'scene') return `../images/galerine-${c.scene}-${c.format === 'tel' ? 'telephone' : (full ? c.res : 'hd')}.jpg`;
   return null;
 }
 
 /* ---------- aperçu ---------- */
-const cv = $('stage'), ctx = cv.getContext('2d'), wrapEl = $('wrap');
+const cv = $('stage'), ctx = cv.getContext('2d'), wrapEl = $('wrap'), mainEl = wrapEl.parentElement;
 const S = { cfg, mouse: { x: .5, y: .5 } };
 let img = null, imgSrc = null, last = performance.now(), T0 = last, dirty = true;
-function cfgForRender() { const c = Object.assign({}, cfg); c.photo = Object.assign({}, cfg.photo, { grad: cfg.bgKind === 'grad' ? GRADS[cfg.grad] : undefined }); return c; }
+const LIVE_KEYS = ['widgets', 'style', 'accent', 'motion', 'font', 'glassOp', 'radius', 'trainee', 'fuir', 'ondes'];
+function cfgForRender(c = cfg) { const o = Object.assign({}, c); o.photo = Object.assign({}, c.photo, { grad: c.bgKind === 'grad' ? GRADS[c.grad] : undefined }); return o; }
 async function ensureImg() {
   const src = bgSrc(false);
   if (src === imgSrc) return;
@@ -481,8 +662,8 @@ async function ensureImg() {
   dirty = true;
 }
 function layoutStage() {
-  const [tw, th] = dims(), main = wrapEl.parentElement.getBoundingClientRect();
-  const maxW = main.width - 68, maxH = main.height - 110;
+  const [tw, th] = dims(), main = mainEl.getBoundingClientRect();
+  const maxW = main.width - 68, maxH = main.height - 130;
   const k = Math.min(maxW / tw, maxH / th);
   const cw = Math.floor(tw * k), ch = Math.floor(th * k), dpr = Math.min(window.devicePixelRatio || 1, 2);
   cv.style.width = cw + 'px'; cv.style.height = ch + 'px';
@@ -495,37 +676,73 @@ function rebuild() {
   S.bg = GR.makeBg(S.cfg, img, S.W, S.H); S.parts = GR.makeFx(S.cfg, S.W, S.H);
   dirty = false;
 }
+let sel = null, guides = null;
 function loop(now) {
   requestAnimationFrame(loop);
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   if (dirty) rebuild();
-  S.cfg.widgets = cfg.widgets; S.cfg.style = cfg.style; S.cfg.accent = cfg.accent; S.cfg.motion = cfg.motion;
+  for (const k of LIVE_KEYS) S.cfg[k] = cfg[k];
   GR.stepFx(S, dt);
   GR.render(ctx, S, (now - T0) / 1000, new Date(), true, false);
-  if (drag) { const b = S.boxes.find(b => b.w === drag.w); if (b) { ctx.save(); ctx.setLineDash([8, 6]); ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 2; ctx.strokeRect(b.x - 4, b.y - 4, b.bw + 8, b.bh + 8); ctx.restore(); } }
+  const dpr = cv.width / cv.getBoundingClientRect().width || 1;
+  if (guides) { ctx.save(); ctx.strokeStyle = 'rgba(255,90,150,.9)'; ctx.lineWidth = 1.5 * dpr; ctx.setLineDash([6 * dpr, 5 * dpr]); ctx.beginPath(); if (guides.x) { ctx.moveTo(S.W / 2, 0); ctx.lineTo(S.W / 2, S.H); } if (guides.y) { ctx.moveTo(0, S.H / 2); ctx.lineTo(S.W, S.H / 2); } ctx.stroke(); ctx.restore(); }
+  const b = sel && sel.on && S.boxes.find(b => b.w === sel);
+  if (b) {
+    ctx.save(); ctx.setLineDash([7 * dpr, 5 * dpr]); ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = 1.6 * dpr; ctx.strokeRect(b.x - 5 * dpr, b.y - 5 * dpr, b.bw + 10 * dpr, b.bh + 10 * dpr);
+    ctx.setLineDash([]); ctx.fillStyle = '#fff'; ctx.strokeStyle = cfg.accent; ctx.lineWidth = 2.5 * dpr;
+    ctx.beginPath(); ctx.arc(b.x + b.bw + 5 * dpr, b.y + b.bh + 5 * dpr, 8 * dpr, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
+  }
+  $('seltools').classList.toggle('on', !!b);
 }
 const changed = () => { dirty = true; save(); };
 
-/* glisser les éléments */
+/* sélection, déplacement, poignée de taille, aimant au centre */
 let drag = null;
 const toCanvas = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * cv.width / r.width, y: (e.clientY - r.top) * cv.height / r.height }; };
 const boxAt = p => [...(S.boxes || [])].reverse().find(b => p.x >= b.x && p.x <= b.x + b.bw && p.y >= b.y && p.y <= b.y + b.bh);
+const handleAt = p => { const b = sel && S.boxes.find(b => b.w === sel), r = 16 * cv.width / cv.getBoundingClientRect().width; return b && Math.hypot(p.x - (b.x + b.bw + 5), p.y - (b.y + b.bh + 5)) < r ? b : null; };
+function select(w) { sel = w; $('selName').textContent = w ? NAMES[w.type] : ''; }
 cv.addEventListener('pointerdown', e => {
-  const p = toCanvas(e), b = boxAt(p); if (!b) return;
+  const p = toCanvas(e), hb = handleAt(p);
+  if (hb) { const cx = hb.x + hb.bw / 2, cy = hb.y + hb.bh / 2; drag = { w: hb.w, resize: true, d0: Math.hypot(p.x - cx, p.y - cy), s0: hb.w.scale, cx, cy }; cv.setPointerCapture(e.pointerId); return; }
+  const b = boxAt(p);
+  if (!b) { select(null); GR.clickAt(S, p.x, p.y); return; }
+  select(b.w);
   drag = { w: b.w, ox: p.x - (b.x + b.bw / 2), oy: p.y - (b.y + b.bh / 2) };
   cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing';
 });
 cv.addEventListener('pointermove', e => {
-  const p = toCanvas(e); S.mouse = { x: p.x / cv.width, y: p.y / cv.height };
-  if (drag) { drag.w.x = Math.min(1, Math.max(0, (p.x - drag.ox) / cv.width)); drag.w.y = Math.min(1, Math.max(0, (p.y - drag.oy) / cv.height)); return; }
-  cv.style.cursor = boxAt(p) ? 'grab' : 'default';
+  const p = toCanvas(e); S.mouse = { x: p.x / cv.width, y: p.y / cv.height }; GR.pointerAt(S, p.x, p.y);
+  if (drag && drag.resize) { drag.w.scale = Math.min(2.5, Math.max(.35, drag.s0 * Math.hypot(p.x - drag.cx, p.y - drag.cy) / drag.d0)); return; }
+  if (drag) {
+    let x = (p.x - drag.ox) / cv.width, y = (p.y - drag.oy) / cv.height; const snap = 10 / cv.getBoundingClientRect().width;
+    guides = { x: Math.abs(x - .5) < snap, y: Math.abs(y - .5) < snap * cv.width / cv.height };
+    if (guides.x) x = .5; if (guides.y) y = .5;
+    drag.w.x = Math.min(1, Math.max(0, x)); drag.w.y = Math.min(1, Math.max(0, y)); return;
+  }
+  cv.style.cursor = handleAt(p) ? 'nwse-resize' : boxAt(p) ? 'grab' : 'default';
 });
-const endDrag = () => { if (drag) { drag = null; cv.style.cursor = 'grab'; save(); } };
+const endDrag = () => { if (drag) { drag = null; guides = null; cv.style.cursor = 'grab'; renderWidgetUI(); save(); } };
 cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
+cv.addEventListener('pointerleave', () => { S.mp = null; });
 cv.addEventListener('wheel', e => {
   const b = boxAt(toCanvas(e)); if (!b) return; e.preventDefault();
-  b.w.scale = Math.min(2.2, Math.max(.45, b.w.scale * (e.deltaY < 0 ? 1.06 : 1 / 1.06))); renderWidgetUI(); save();
+  b.w.scale = Math.min(2.5, Math.max(.35, b.w.scale * (e.deltaY < 0 ? 1.06 : 1 / 1.06))); renderWidgetUI(); save();
 }, { passive: false });
+addEventListener('keydown', e => {
+  if (!sel || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+  const step = e.shiftKey ? .05 : .005;
+  if (e.key === 'Delete' || e.key === 'Backspace') { sel.on = false; select(null); renderWidgetUI(); updateImgNote(); save(); e.preventDefault(); }
+  else if (e.key === 'Escape') select(null);
+  else if (e.key.startsWith('Arrow')) {
+    if (e.key === 'ArrowLeft') sel.x -= step; if (e.key === 'ArrowRight') sel.x += step; if (e.key === 'ArrowUp') sel.y -= step; if (e.key === 'ArrowDown') sel.y += step;
+    sel.x = Math.min(1, Math.max(0, sel.x)); sel.y = Math.min(1, Math.max(0, sel.y)); save(); e.preventDefault();
+  }
+});
+const scaleSel = k => { if (!sel) return; sel.scale = Math.min(2.5, Math.max(.35, sel.scale * k)); renderWidgetUI(); save(); };
+$('selSmaller').onclick = () => scaleSel(1 / 1.1); $('selBigger').onclick = () => scaleSel(1.1);
+$('selCenter').onclick = () => { if (sel) { sel.x = .5; save(); } };
+$('selHide').onclick = () => { if (sel) { sel.on = false; select(null); renderWidgetUI(); updateImgNote(); save(); } };
 
 /* ---------- panneau ---------- */
 function seg(id, get, set) {
@@ -534,11 +751,12 @@ function seg(id, get, set) {
   el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; set(b.dataset.v); paint(); });
   paint(); return paint;
 }
-const paintFormat = seg('format', () => cfg.format, v => { cfg.format = v; autoLayout(cfg); $('res').style.display = v === 'tel' ? 'none' : 'flex'; imgSrc = null; ensureImg(); layoutStage(); renderWidgetUI(); changed(); });
-$('res').style.display = cfg.format === 'tel' ? 'none' : 'flex';
-seg('res', () => cfg.res, v => { cfg.res = v; layoutStage(); changed(); });
-seg('style', () => cfg.style, v => { cfg.style = v; save(); });
-seg('motion', () => cfg.motion, v => { cfg.motion = v; save(); });
+const paints = [];
+paints.push(seg('format', () => cfg.format, v => { cfg.format = v; autoLayout(cfg); $('res').style.display = v === 'tel' ? 'none' : 'flex'; imgSrc = null; ensureImg(); layoutStage(); renderWidgetUI(); changed(); }));
+paints.push(seg('res', () => cfg.res, v => { cfg.res = v; layoutStage(); changed(); }));
+paints.push(seg('style', () => cfg.style, v => { cfg.style = v; save(); }));
+paints.push(seg('font', () => cfg.font, v => { cfg.font = v; save(); }));
+paints.push(seg('motion', () => cfg.motion, v => { cfg.motion = v; save(); }));
 
 // fonds
 const scenes = $('scenes');
@@ -546,10 +764,10 @@ function paintScenes() {
   scenes.querySelectorAll('button').forEach(b => b.classList.toggle('on', (b.dataset.kind === cfg.bgKind) && (cfg.bgKind === 'scene' ? b.dataset.v === cfg.scene : cfg.bgKind === 'grad' ? +b.dataset.v === cfg.grad : true)));
 }
 for (const id of SCENES) {
-  const b = document.createElement('button'); b.dataset.kind = 'scene'; b.dataset.v = id; b.title = id.replace('-', ' ');
+  const b = document.createElement('button'); b.dataset.kind = 'scene'; b.dataset.v = id; b.title = id.replace(/-/g, ' ');
   b.style.backgroundImage = `url(../apercus/${id}.jpg)`; scenes.append(b);
 }
-GRADS.forEach((g, i) => { const b = document.createElement('button'); b.dataset.kind = 'grad'; b.dataset.v = i; b.title = 'Dégradé'; b.style.background = `linear-gradient(135deg,${g.join(',')})`; if (i < 1) scenes.append(b); else scenes.append(b); });
+GRADS.forEach((g, i) => { const b = document.createElement('button'); b.dataset.kind = 'grad'; b.dataset.v = i; b.title = 'Dégradé'; b.style.background = `linear-gradient(135deg,${g.join(',')})`; scenes.append(b); });
 const photoBtn = document.createElement('button'); photoBtn.dataset.kind = 'photo'; photoBtn.title = 'Ma photo'; photoBtn.style.display = 'none'; scenes.prepend(photoBtn);
 function paintPhotoBtn() { if (photoURL) { photoBtn.style.display = ''; photoBtn.style.backgroundImage = `url(${photoURL})`; } }
 scenes.addEventListener('click', e => {
@@ -557,9 +775,8 @@ scenes.addEventListener('click', e => {
   cfg.bgKind = b.dataset.kind; if (b.dataset.kind === 'scene') cfg.scene = b.dataset.v; if (b.dataset.kind === 'grad') cfg.grad = +b.dataset.v;
   paintScenes(); ensureImg(); changed();
 });
-$('pick').addEventListener('click', () => $('file').click());
-$('file').addEventListener('change', async e => {
-  const f = e.target.files[0]; if (!f) return;
+async function usePhoto(f) {
+  if (!f || !/^image\//.test(f.type)) { toast('Ce fichier n\'est pas une image.'); return; }
   try {
     const url = URL.createObjectURL(f), i = await GR.loadImage(url);
     const k = Math.min(1, 3840 / Math.max(i.width, i.height));
@@ -571,39 +788,79 @@ $('file').addEventListener('change', async e => {
     paintPhotoBtn(); paintScenes(); syncSliders(); await ensureImg(); changed();
     toast('Ta photo est en place 🌸');
   } catch (err) { toast('Cette image ne s\'ouvre pas. Essaie un fichier JPG ou PNG.'); }
-  e.target.value = '';
-});
+}
+$('pick').addEventListener('click', () => $('file').click());
+$('file').addEventListener('change', e => { usePhoto(e.target.files[0]); e.target.value = ''; });
+// glisser-déposer et coller
+let dragDepth = 0;
+mainEl.addEventListener('dragenter', e => { if ([...e.dataTransfer.types].includes('Files')) { dragDepth++; mainEl.classList.add('drop'); } });
+mainEl.addEventListener('dragleave', () => { if (--dragDepth <= 0) { dragDepth = 0; mainEl.classList.remove('drop'); } });
+mainEl.addEventListener('dragover', e => e.preventDefault());
+mainEl.addEventListener('drop', e => { e.preventDefault(); dragDepth = 0; mainEl.classList.remove('drop'); usePhoto(e.dataTransfer.files[0]); });
+addEventListener('paste', e => { const it = [...(e.clipboardData || {}).items || []].find(i => i.type.startsWith('image/')); if (it) usePhoto(it.getAsFile()); });
 
 // réglages de la photo
-const SL = { zoom: v => '×' + (+v).toFixed(2), px: v => Math.round(v * 100) + ' %', py: v => Math.round(v * 100) + ' %', bright: v => Math.round(v * 100) + ' %', sat: v => Math.round(v * 100) + ' %', blur: v => v + ' px', veil: v => Math.round(v * 100) + ' %' };
+const pct = v => Math.round(v * 100) + ' %';
+const SL = { zoom: v => '×' + (+v).toFixed(2), px: pct, py: pct, bright: pct, sat: pct, blur: v => v + ' px', veil: pct, vignette: pct, grain: pct };
 function syncSliders() { for (const k in SL) { $(k).value = cfg.photo[k]; $('o-' + k).textContent = SL[k](cfg.photo[k]); } }
 for (const k in SL) $(k).addEventListener('input', e => { cfg.photo[k] = +e.target.value; $('o-' + k).textContent = SL[k](e.target.value); changed(); });
+const FILTRES = { '': 'Naturel', chaud: '🌅 Chaud', froid: '🧊 Froid', vintage: '📼 Vintage', nb: '🖤 Noir et blanc', reve: '💭 Rêve', pastel: '🍬 Pastel' };
+const ftl = $('filtres');
+for (const k in FILTRES) { const b = document.createElement('button'); b.className = 'chip'; b.dataset.v = k; b.textContent = FILTRES[k]; b.onclick = () => { cfg.photo.filtre = k; paintFiltres(); changed(); }; ftl.append(b); }
+function paintFiltres() { ftl.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === (cfg.photo.filtre || ''))); }
+
+// style des cadres
+const ST = { glassOp: v => Math.round(v * 100) + ' %', radius: v => v + ' px' };
+function syncStyle() { for (const k in ST) { $(k).value = cfg[k]; $('o-' + k).textContent = ST[k](cfg[k]); } }
+for (const k in ST) $(k).addEventListener('input', e => { cfg[k] = +e.target.value; $('o-' + k).textContent = ST[k](cfg[k]); save(); });
 
 // éléments
 const WIDGET_OPTS = {
   horloge: w => `<label style="display:flex;gap:8px;align-items:center;font-size:13px"><input type="checkbox" data-k="h24" ${w.h24 !== false ? 'checked' : ''}> Format 24 h</label>`,
   calendrier: () => `<p class="hint">Le jour même est mis en couleur. Sur l'image, c'est le mois en cours.</p>`,
   taches: w => `<input type="text" data-k="title" value="${esc(w.title || '')}" placeholder="Titre"><textarea data-k="items" rows="4" style="margin-top:6px" placeholder="Une tâche par ligne">${esc((w.items || []).map(i => i.t).join('\n'))}</textarea><p class="hint">Une tâche par ligne. Dans la version animée, on les coche d'un clic.</p>`,
+  habitudes: w => `<input type="text" data-k="title" value="${esc(w.title || '')}" placeholder="Titre"><textarea data-k="habits" rows="3" style="margin-top:6px" placeholder="Une habitude par ligne">${esc((w.items || []).join('\n'))}</textarea><p class="hint">Jusqu'à 8 habitudes. Dans la version animée, clique la pastille du jour pour la cocher : la semaine se remplit.</p>`,
   minuteur: w => `<input type="text" data-k="label" value="${esc(w.label || '')}" placeholder="Nom"><label class="sl">Durée <output>${w.dur} min</output><input type="range" data-k="dur" min="5" max="90" step="5" value="${w.dur}"></label>`,
+  progression: w => `<label style="display:flex;gap:8px;align-items:center;font-size:13px"><input type="checkbox" data-k="jour" ${w.jour !== false ? 'checked' : ''}> Ajouter la journée (de ${w.debut || 8} h à ${w.fin || 22} h)</label><p class="hint">Année, mois et semaine qui avancent, pour garder le cap.</p>`,
   citation: w => `<textarea data-k="text" rows="3" placeholder="Ta phrase">${esc(w.text || '')}</textarea><input type="text" data-k="author" style="margin-top:6px" value="${esc(w.author || '')}" placeholder="Auteur (facultatif)">`,
   rebours: w => `<input type="text" data-k="title" value="${esc(w.title || '')}" placeholder="Événement (ex. Vacances)"><input type="date" data-k="date" style="margin-top:6px" value="${w.date || ''}">`,
+  texte: w => `<textarea data-k="text" rows="2" placeholder="Ton texte">${esc(w.text || '')}</textarea>
+    <label class="sl">Taille du texte <output>${w.size}</output><input type="range" data-k="size" min="24" max="200" step="2" value="${w.size}"></label>
+    <div class="row2" style="align-items:center;font-size:13px;flex-wrap:wrap">
+      <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-k="serif" ${w.serif ? 'checked' : ''}> Avec empattements</label>
+      <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-k="panel" ${w.panel ? 'checked' : ''}> Dans un cadre</label>
+      <label style="display:flex;gap:6px;align-items:center">Couleur <input type="color" data-k="color" value="${w.color || '#ffffff'}" style="width:30px;height:26px;border:0;padding:0;background:none"></label>
+    </div>
+    <div class="row2"><select data-k="align" style="flex:1;border:1px solid var(--line);border-radius:10px;padding:6px;font:inherit;font-size:13px"><option value="left" ${w.align === 'left' ? 'selected' : ''}>Aligné à gauche</option><option value="center" ${w.align !== 'left' && w.align !== 'right' ? 'selected' : ''}>Centré</option><option value="right" ${w.align === 'right' ? 'selected' : ''}>Aligné à droite</option></select>
+    <select data-k="weight" style="flex:1;border:1px solid var(--line);border-radius:10px;padding:6px;font:inherit;font-size:13px"><option value="300" ${+w.weight === 300 ? 'selected' : ''}>Fin</option><option value="600" ${+w.weight !== 300 && +w.weight !== 800 ? 'selected' : ''}>Normal</option><option value="800" ${+w.weight === 800 ? 'selected' : ''}>Épais</option></select></div>
+    <p class="hint">La police suit le style choisi plus bas (Moderne, Élégante, Arrondie, Manuscrite).</p>`,
+  sticker: w => `<input type="text" data-k="emoji" value="${esc(w.emoji || '')}" placeholder="Colle des emojis">
+    <div class="chips" style="margin-top:8px">${['🌸', '🐱', '☕', '🌙', '⭐', '🍓', '🐰', '🌿', '🎧', '📚', '💖', '🍡', '🦋', '🌈'].map(e => `<button class="chip" data-emo="${e}" style="padding:5px 9px;font-size:17px">${e}</button>`).join('')}</div>
+    <p class="hint">Jusqu'à 6 stickers. Clique pour en ajouter. Dans la version animée, ils se balancent doucement.</p>`,
 };
 function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
 function renderWidgetUI() {
-  const box = $('widgets'); box.innerHTML = '';
+  const box = $('widgets'), open = new Set([...box.querySelectorAll('.w.on')].map(d => d.dataset.t)); box.innerHTML = '';
   for (const w of cfg.widgets) {
-    const d = document.createElement('div'); d.className = 'w' + (w.on ? ' on' : '');
-    d.innerHTML = `<div class="top"><input type="checkbox" class="sw" ${w.on ? 'checked' : ''}><span class="name">${NAMES[w.type]}</span>${GR.LIVE[w.type] ? '<span class="badge" title="Se met à jour seulement dans la version animée">animé</span>' : ''}</div>
-      <div class="opts">${WIDGET_OPTS[w.type](w)}<label class="sl">Taille <output>${Math.round(w.scale * 100)} %</output><input type="range" data-k="scale" min=".45" max="2.2" step=".01" value="${w.scale}"></label></div>`;
-    d.querySelector('.top').addEventListener('click', e => { if (e.target.classList.contains('sw')) { w.on = e.target.checked; d.classList.toggle('on', w.on); updateImgNote(); save(); } else { const sw = d.querySelector('.sw'); sw.checked = !sw.checked; w.on = sw.checked; d.classList.toggle('on', w.on); updateImgNote(); save(); } });
-    d.querySelectorAll('[data-k]').forEach(inp => inp.addEventListener('input', () => {
+    const d = document.createElement('div'); d.className = 'w' + (w.on ? ' on' : ''); d.dataset.t = w.type;
+    const isNew = ['habitudes', 'progression', 'texte', 'sticker'].includes(w.type);
+    d.innerHTML = `<div class="top"><input type="checkbox" class="sw" ${w.on ? 'checked' : ''}><span class="name">${NAMES[w.type]}</span>${GR.LIVE[w.type] ? '<span class="badge" title="Se met à jour seulement dans la version animée">animé</span>' : ''}${isNew ? '<span class="badge" style="background:#ffe9f0;color:#b2496c">nouveau</span>' : ''}</div>
+      <div class="opts">${WIDGET_OPTS[w.type](w)}<label class="sl">Taille <output>${Math.round(w.scale * 100)} %</output><input type="range" data-k="scale" min=".35" max="2.5" step=".01" value="${w.scale}"></label></div>`;
+    d.querySelector('.top').addEventListener('click', e => {
+      const sw = d.querySelector('.sw'); if (!e.target.classList.contains('sw')) sw.checked = !sw.checked;
+      w.on = sw.checked; d.classList.toggle('on', w.on); if (w.on) select(w); else if (sel === w) select(null); updateImgNote(); save();
+    });
+    d.querySelectorAll('[data-k]').forEach(inp => inp.addEventListener(inp.tagName === 'SELECT' || inp.type === 'checkbox' ? 'change' : 'input', () => {
       const k = inp.dataset.k;
       if (k === 'items') { const old = w.items || []; w.items = inp.value.split('\n').map(s => s.trim()).filter(Boolean).map((t, i) => ({ t, done: old[i] && old[i].t === t ? old[i].done : false })); }
+      else if (k === 'habits') w.items = inp.value.split('\n').map(s => s.trim()).filter(Boolean).slice(0, 8);
       else if (inp.type === 'checkbox') w[k] = inp.checked;
-      else if (inp.type === 'range') { w[k] = +inp.value; inp.previousElementSibling.textContent = k === 'scale' ? Math.round(w[k] * 100) + ' %' : w[k] + ' min'; }
+      else if (inp.type === 'range') { w[k] = +inp.value; inp.previousElementSibling.textContent = k === 'scale' ? Math.round(w[k] * 100) + ' %' : k === 'dur' ? w[k] + ' min' : w[k]; }
+      else if (k === 'weight') w[k] = +inp.value;
       else w[k] = inp.value;
       save();
     }));
+    d.querySelectorAll('[data-emo]').forEach(b => b.addEventListener('click', () => { const list = Array.from(w.emoji || ''); if (list.length >= 6 * 2) return; w.emoji = (w.emoji || '') + b.dataset.emo; d.querySelector('[data-k="emoji"]').value = w.emoji; save(); }));
     box.append(d);
   }
 }
@@ -615,33 +872,104 @@ ACCENTS.forEach(a => { const b = document.createElement('button'); b.style.backg
 const pickC = document.createElement('input'); pickC.type = 'color'; pickC.id = 'accent'; pickC.value = cfg.accent; pickC.title = 'Autre couleur';
 pickC.oninput = () => { cfg.accent = pickC.value; save(); }; colors.append(pickC);
 
-// effets
-const FXN = { petales: '🌸 Pétales', neige: '❄️ Neige', pluie: '🌧 Pluie', lucioles: '✨ Lucioles', bulles: '🫧 Bulles', feuilles: '🍁 Feuilles', etoiles: '⭐ Étoiles' };
+// effets et interactions
+const FXN = { petales: '🌸 Pétales', neige: '❄️ Neige', pluie: '🌧 Pluie', lucioles: '✨ Lucioles', bulles: '🫧 Bulles', feuilles: '🍁 Feuilles', etoiles: '⭐ Étoiles', coeurs: '💗 Cœurs', confettis: '🎉 Confettis' };
 const fxBox = $('effects');
 for (const k in FXN) {
-  const b = document.createElement('button'); b.className = 'chip' + (cfg.effects.includes(k) ? ' on' : ''); b.textContent = FXN[k];
-  b.onclick = () => { cfg.effects = cfg.effects.includes(k) ? cfg.effects.filter(x => x !== k) : cfg.effects.concat(k); b.classList.toggle('on'); changed(); };
+  const b = document.createElement('button'); b.className = 'chip'; b.dataset.v = k; b.textContent = FXN[k];
+  b.onclick = () => { cfg.effects = cfg.effects.includes(k) ? cfg.effects.filter(x => x !== k) : cfg.effects.concat(k); paintFx(); changed(); };
   fxBox.append(b);
 }
-$('intensity').value = cfg.intensity; $('o-intensity').textContent = '×' + (+cfg.intensity).toFixed(1);
+function paintFx() { fxBox.querySelectorAll('.chip').forEach(b => b.classList.toggle('on', cfg.effects.includes(b.dataset.v))); }
 $('intensity').addEventListener('input', e => { cfg.intensity = +e.target.value; $('o-intensity').textContent = '×' + (+e.target.value).toFixed(1); changed(); });
-$('keepFx').checked = cfg.keepFx; $('keepFx').addEventListener('change', e => { cfg.keepFx = e.target.checked; save(); });
+$('keepFx').addEventListener('change', e => { cfg.keepFx = e.target.checked; save(); });
+['trainee', 'fuir', 'ondes'].forEach(k => $(k).addEventListener('change', e => { cfg[k] = e.target.checked; save(); }));
 
 function updateImgNote() {
   const live = cfg.widgets.filter(w => w.on && GR.LIVE[w.type]).map(w => NAMES[w.type].toLowerCase());
   $('img-note').textContent = live.length ? `Sur l'image, ${live.join(', ')} ne sont pas inclus, car ils changent avec le temps. Ils fonctionnent dans la version animée.` : 'L\'image se pose directement comme fond d\'écran : clic droit › Définir comme arrière-plan.';
 }
+// remet tout le panneau en accord avec cfg (après un modèle ou une création chargée)
+function syncAll() {
+  paints.forEach(p => p()); $('res').style.display = cfg.format === 'tel' ? 'none' : 'flex';
+  paintPhotoBtn(); paintScenes(); syncSliders(); paintFiltres(); syncStyle(); paintFx(); renderWidgetUI(); updateImgNote();
+  $('accent').value = cfg.accent; $('intensity').value = cfg.intensity; $('o-intensity').textContent = '×' + (+cfg.intensity).toFixed(1);
+  $('keepFx').checked = cfg.keepFx; ['trainee', 'fuir', 'ondes'].forEach(k => { $(k).checked = !!cfg[k]; });
+}
+
+/* ---------- modèles ---------- */
+const PRESETS = [
+  { n: 'Focus étude', e: '📚', scene: 'chambre-lofi', style: 'sombre', font: 'moderne', accent: '#9a8cf0', effects: [], motion: 'souris', on: ['horloge', 'taches', 'minuteur', 'progression'], fuir: false, trainee: true },
+  { n: 'Café cosy', e: '☕', scene: 'cafe-pluie', style: 'papier', font: 'elegante', accent: '#c47a52', effects: ['pluie'], motion: 'zoom', on: ['horloge', 'calendrier', 'citation'], radius: 14 },
+  { n: 'Kawaii', e: '🐱', scene: 'nuages-pastel', style: 'clair', font: 'arrondie', accent: '#e07a9a', effects: ['coeurs'], motion: 'zoom', on: ['taches', 'habitudes', 'sticker', 'horloge'], radius: 40, sticker: '🐱🌸🍓' },
+  { n: 'Zen', e: '🌸', scene: 'jardin-zen', style: 'nu', font: 'elegante', accent: '#e07a9a', effects: ['petales'], motion: 'zoom', on: ['horloge', 'citation'], fuir: true },
+  { n: 'Nuit étoilée', e: '🌙', scene: 'galaxie', style: 'sombre', font: 'moderne', accent: '#5b8def', effects: ['etoiles', 'lucioles'], motion: 'souris', on: ['horloge', 'rebours', 'texte'], texte: 'Rêve grand', trainee: true },
+  { n: 'C\'est la fête', e: '🎉', scene: 'campagne-ete', style: 'clair', font: 'manuscrite', accent: '#ff8a65', effects: ['confettis'], motion: 'zoom', on: ['rebours', 'texte', 'sticker'], texte: 'Bientôt !', sticker: '🎈🎉🎂', ondes: true },
+];
+const pr = $('presets');
+PRESETS.forEach(p => {
+  const b = document.createElement('button'); b.innerHTML = `<i style="background-image:url(../apercus/${p.scene}.jpg)"><b>${p.e}</b></i><span>${p.n}</span>`;
+  b.onclick = () => {
+    Object.assign(cfg, { bgKind: 'scene', scene: p.scene, style: p.style, font: p.font, accent: p.accent, effects: p.effects.slice(), motion: p.motion, radius: p.radius ?? 28, glassOp: 1, trainee: p.trainee ?? true, fuir: !!p.fuir, ondes: p.ondes ?? true });
+    Object.assign(cfg.photo, { filtre: '', vignette: 0, grain: 0, veil: .1, blur: 0, bright: 1, sat: 1 });
+    for (const w of cfg.widgets) { w.on = p.on.includes(w.type); if (w.type === 'texte' && p.texte) Object.assign(w, { text: p.texte, panel: false, color: '#ffffff' }); if (w.type === 'sticker' && p.sticker) w.emoji = p.sticker; }
+    autoLayout(cfg); select(null); syncAll(); ensureImg(); changed();
+    toast(`Modèle « ${p.n} » appliqué. À toi de le personnaliser ✨`);
+  };
+  pr.append(b);
+});
+
+/* ---------- mes créations ---------- */
+const loadMine = () => { try { return JSON.parse(localStorage.getItem(MKEY)) || []; } catch (e) { return []; } };
+function thumb() { const c = document.createElement('canvas'), k = 320 / cv.width; c.width = 320; c.height = Math.round(cv.height * k); c.getContext('2d').drawImage(cv, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', .7); }
+function renderMine() {
+  const box = $('mine'), list = loadMine(); box.innerHTML = '';
+  if (!list.length) { box.innerHTML = '<p class="note">Enregistre tes compositions pour y revenir plus tard ou en garder plusieurs (une pour le travail, une pour le week-end…).</p>'; return; }
+  list.forEach((m, i) => {
+    const d = document.createElement('div'); d.className = 'c'; d.title = 'Ouvrir cette création';
+    d.innerHTML = `<img alt="" src="${m.thumb}"><span>${esc(m.name)}</span><button title="Supprimer">×</button>`;
+    d.querySelector('button').onclick = e => { e.stopPropagation(); if (!confirm(`Supprimer « ${m.name} » ?`)) return; const l = loadMine(); l.splice(i, 1); localStorage.setItem(MKEY, JSON.stringify(l)); renderMine(); };
+    d.onclick = () => {
+      cfg = migrate(JSON.parse(JSON.stringify(m.cfg)));
+      if (m.photo) { photoURL = m.photo; try { localStorage.setItem(PKEY, photoURL); } catch (e) {} }
+      if (cfg.bgKind === 'photo' && !photoURL) cfg.bgKind = 'scene';
+      S.cfg = cfgForRender(); select(null); syncAll(); imgSrc = null; ensureImg(); layoutStage(); save();
+      toast(`« ${m.name} » est ouverte`);
+    };
+    box.append(d);
+  });
+}
+$('saveMine').addEventListener('click', () => {
+  const name = prompt('Nom de cette création :', `Création du ${new Date().toLocaleDateString('fr-CA', { day: 'numeric', month: 'long' })}`); if (name === null) return;
+  const list = loadMine(), entry = { name: name.trim() || 'Sans nom', date: Date.now(), cfg: JSON.parse(JSON.stringify(cfg)), thumb: thumb() };
+  if (cfg.bgKind === 'photo' && photoURL) entry.photo = photoURL;
+  list.unshift(entry);
+  try { localStorage.setItem(MKEY, JSON.stringify(list.slice(0, 12))); toast('Création enregistrée 💾'); }
+  catch (e) { delete entry.photo; try { localStorage.setItem(MKEY, JSON.stringify(list.slice(0, 12))); toast('Enregistrée, mais sans la photo (trop lourde pour le navigateur).'); } catch (e2) { toast('Plus de place : supprime une ancienne création.'); } }
+  renderMine();
+});
 
 /* ---------- téléchargements ---------- */
 function download(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
-async function fullImage() { const src = bgSrc(true); try { return await GR.loadImage(src); } catch (e) { return GR.loadImage(bgSrc(false)); } }
+async function fullImage(c = cfg) { const src = bgSrc(true, c); try { return await GR.loadImage(src); } catch (e) { return GR.loadImage(bgSrc(false, c)); } }
+async function makeImage(c) {
+  const [W, H] = dims(c), cnv = document.createElement('canvas'); cnv.width = W; cnv.height = H;
+  const big = await fullImage(c), X = { cfg: cfgForRender(c), W, H };
+  X.bg = GR.makeBg(X.cfg, big, W, H); X.parts = c.keepFx ? GR.makeFx(X.cfg, W, H) : [];
+  GR.render(cnv.getContext('2d'), X, 0, new Date(), false, true);
+  return new Promise(ok => cnv.toBlob(ok, 'image/jpeg', .93));
+}
 $('dl-img').addEventListener('click', async () => {
   toast('Préparation de l\'image…');
-  const [W, H] = dims(), c = document.createElement('canvas'); c.width = W; c.height = H;
-  const big = await fullImage(), X = { cfg: cfgForRender(), W, H };
-  X.bg = GR.makeBg(X.cfg, big, W, H); X.parts = cfg.keepFx ? GR.makeFx(X.cfg, W, H) : [];
-  GR.render(c.getContext('2d'), X, 0, new Date(), false, true);
-  c.toBlob(b => { download(b, `mon-fond-galerine-${cfg.format === 'tel' ? 'telephone' : cfg.res}.jpg`); toast('Image téléchargée ✨'); }, 'image/jpeg', .93);
+  download(await makeImage(cfg), `mon-fond-galerine-${cfg.format === 'tel' ? 'telephone' : cfg.res}.jpg`); toast('Image téléchargée ✨');
+});
+$('dl-pack').addEventListener('click', async () => {
+  toast('Préparation des deux images…');
+  // l'autre format reprend tout, avec les éléments rangés pour lui
+  const other = JSON.parse(JSON.stringify(cfg)); other.format = cfg.format === 'tel' ? 'ordi' : 'tel'; autoLayout(other);
+  const pair = cfg.format === 'tel' ? [other, cfg] : [cfg, other];
+  download(await makeImage(pair[0]), `mon-fond-galerine-${pair[0].res}.jpg`);
+  setTimeout(async () => { download(await makeImage(pair[1]), 'mon-fond-galerine-telephone.jpg'); toast('Les deux images sont téléchargées ✨'); }, 700);
 });
 $('dl-html').addEventListener('click', async () => {
   toast('Préparation de la version animée…');
@@ -667,13 +995,13 @@ lecteur();<\/script>
   toast('Version animée téléchargée ✨');
 });
 $('reset').addEventListener('click', () => {
-  if (!confirm('Tout remettre comme au début ? Ta photo et tes éléments seront effacés de l\'atelier.')) return;
+  if (!confirm('Tout remettre comme au début ? Ta photo et tes éléments seront effacés de l\'atelier (tes créations enregistrées restent).')) return;
   try { localStorage.removeItem(KEY); localStorage.removeItem(PKEY); } catch (e) {}
   location.reload();
 });
 
 /* ---------- démarrage ---------- */
-paintPhotoBtn(); paintScenes(); syncSliders(); renderWidgetUI(); updateImgNote();
+syncAll(); renderMine();
 window.addEventListener('resize', layoutStage);
 layoutStage(); ensureImg();
 requestAnimationFrame(loop);

@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mochis tout mous</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#111;font-family:"Segoe UI",system-ui,-apple-system,sans-serif}
+  canvas#c{position:fixed;inset:0;display:block;touch-action:none}
+  .panel{position:fixed;width:270px;background:rgba(25,18,35,.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);
+    border:1px solid rgba(255,255,255,.22);border-radius:22px;color:#fff;box-shadow:0 14px 44px rgba(0,0,0,.25);user-select:none;z-index:2}
+  body.clair .panel{background:rgba(255,255,255,.34);color:#3a2c3e;border-color:rgba(255,255,255,.65);box-shadow:0 14px 44px rgba(90,60,90,.16)}
+  .panel.hidden{display:none}
+  .head{display:flex;align-items:center;gap:8px;padding:13px 16px 4px;cursor:grab}
+  .head:active{cursor:grabbing}
+  .title{font-weight:600;font-size:15px;flex:1}
+  .icon{background:none;border:0;color:inherit;font-size:16px;width:26px;height:26px;border-radius:8px;cursor:pointer;opacity:.7}
+  .icon:hover{background:rgba(255,255,255,.22);opacity:1}
+  .body{padding:4px 16px 16px}
+  .collapsed .body{display:none}
+  .fab{position:fixed;right:18px;bottom:60px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.5);z-index:2;
+    background:rgba(255,255,255,.2);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font-size:20px;cursor:pointer;opacity:.5;transition:.2s}
+  .fab:hover{opacity:1}
+  #settings{right:18px;bottom:110px;width:260px}
+  .set label{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;font-size:13px;margin:10px 0}
+  .set input[type=range]{width:100%;accent-color:#ff8fab;margin-top:4px}
+  .set select{background:rgba(255,255,255,.3);color:inherit;border:1px solid rgba(255,255,255,.5);border-radius:8px;padding:4px 8px;font:inherit}
+  .set select option{color:#000}
+  .set .row{justify-content:flex-start;gap:8px}
+  .hint{font-size:11.5px;opacity:.75;line-height:1.45;margin:10px 0 0}
+  .t{width:100%;box-sizing:border-box;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);border-radius:10px;color:inherit;font:inherit;font-size:13px;padding:7px 9px;outline:none;resize:none}
+  .t:focus{border-color:rgba(255,255,255,.8);background:rgba(255,255,255,.24)}
+  .t::placeholder{color:inherit;opacity:.55}
+  .btn{border:0;border-radius:12px;padding:8px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;background:rgba(255,255,255,.88);color:#3a2c3e;transition:transform .2s}
+  .btn:active{transform:scale(.95)}
+  .btn.soft{background:rgba(255,255,255,.18);color:inherit;border:1px solid rgba(255,255,255,.35)}
+  #wheel{display:block;margin:4px auto 10px;width:190px;height:190px;cursor:pointer}
+  .res{text-align:center;font-weight:600;font-size:15px;min-height:22px;margin-bottom:8px}
+  .spin{width:100%}
+</style>
+</head>
+<body class="clair">
+<canvas id="c"></canvas>
+
+<div id="tool" class="panel">
+  <div class="head"><span class="title">🎡 Roue des décisions</span><button class="icon" data-collapse title="Réduire / déplier">–</button></div>
+  <div class="body">
+    <canvas id="wheel" width="380" height="380"></canvas>
+    <div class="res" id="res">Fais tourner la roue !</div>
+    <button class="btn spin" id="spin">🎲 Tourner</button>
+    <textarea class="t" id="opts" rows="4" style="margin-top:10px" placeholder="Un choix par ligne"></textarea>
+    <p class="hint">Un choix par ligne. Le mochi gagnant fait un petit saut de joie.</p>
+  </div>
+</div>
+
+<button id="gear" class="fab" title="Réglages">⚙</button>
+<div id="settings" class="panel hidden">
+  <div class="head"><span class="title">Réglages</span><button id="closeSet" class="icon" title="Fermer">×</button></div>
+  <div class="body set">
+    <label>Saveurs
+      <select data-s="flavor"><option value="mix">Assortiment</option><option value="fraise">Fraise</option><option value="matcha">Matcha</option><option value="nuit">Sésame noir</option></select>
+    </label>
+    <label>Mochis <output></output><input type="range" data-s="count" min="2" max="14"></label>
+    <label>Gravité <output></output><input type="range" data-s="grav" min="1" max="10"></label>
+    <label class="row"><input type="checkbox" data-s="showTool"> Afficher la roue</label>
+    <p class="hint">Attrape un mochi et lance-le · clic dans le vide : un nouveau mochi tombe · double-clic sur un mochi : il saute.</p>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+// Mode « image » : ?fond&w=1920&h=1080 cache les outils et fixe la taille, pour exporter un fond d'écran en image.
+const FOND = new URLSearchParams(location.search);
+if (FOND.has('fond')) {
+  document.head.insertAdjacentHTML('beforeend', '<style>.panel,.fab{display:none!important}</style>');
+  const fw = +FOND.get('w'), fh = +FOND.get('h');
+  if (fw && fh) { Object.defineProperty(window, 'innerWidth', { get: () => fw }); Object.defineProperty(window, 'innerHeight', { get: () => fh }); }
+}
+const TAU = Math.PI * 2;
+const rand = (a, b) => a + Math.random() * (b - a);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const pick = a => a[Math.random() * a.length | 0];
+const $ = id => document.getElementById(id);
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+
+function loadState(key, def) {
+  let s = {}; try { s = JSON.parse(localStorage.getItem(key)) || {}; } catch (e) {}
+  const o = {};
+  for (const k in def) { const d = def[k]; o[k] = d && typeof d === 'object' && !Array.isArray(d) ? Object.assign({}, d, s[k]) : (s[k] !== undefined ? s[k] : d); }
+  return o;
+}
+// panneau en verre : se déplace par son en-tête, se replie, reste dans l'écran
+function panelKit(id, st, save, right = 60) {
+  const p = $(id), head = p.querySelector('.head'), btn = p.querySelector('[data-collapse]');
+  const place = () => {
+    if (!innerWidth || !innerHeight) return;
+    const r = p.getBoundingClientRect();
+    if (st.x == null) st.x = innerWidth - (r.width || 270) - right;
+    st.x = clamp(st.x, 0, Math.max(0, innerWidth - (r.width || 270))); st.y = clamp(st.y, 0, Math.max(0, innerHeight - (r.height || 50)));
+    p.style.left = st.x + 'px'; p.style.top = st.y + 'px';
+  };
+  const apply = () => { p.classList.toggle('collapsed', !!st.collapsed); if (btn) btn.textContent = st.collapsed ? '+' : '–'; place(); };
+  if (btn) btn.addEventListener('click', () => { st.collapsed = !st.collapsed; save(); apply(); });
+  let d = null;
+  head.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; d = { dx: e.clientX - st.x, dy: e.clientY - st.y }; head.setPointerCapture(e.pointerId); });
+  head.addEventListener('pointermove', e => { if (d) { st.x = e.clientX - d.dx; st.y = e.clientY - d.dy; place(); } });
+  head.addEventListener('pointerup', () => { if (d) { d = null; save(); } });
+  addEventListener('resize', place);
+  apply();
+  return { place, apply, el: p };
+}
+// réglages : chaque champ data-s="clé" est relié à st[clé]
+function bindSettings(st, save, onChange) {
+  $('gear').addEventListener('click', () => $('settings').classList.toggle('hidden'));
+  $('closeSet').addEventListener('click', () => $('settings').classList.add('hidden'));
+  document.querySelectorAll('[data-s]').forEach(el => {
+    const k = el.dataset.s, out = el.parentElement.querySelector('output'), fmt = v => v + (el.dataset.u || '');
+    if (el.type === 'checkbox') el.checked = !!st[k]; else el.value = st[k];
+    if (out) out.textContent = fmt(st[k]);
+    el.addEventListener('input', () => {
+      st[k] = el.type === 'checkbox' ? el.checked : el.type === 'range' ? +el.value : el.value;
+      if (out) out.textContent = fmt(st[k]);
+      save(); onChange && onChange(k);
+    });
+  });
+}
+// toile plein écran, nette sur les écrans haute densité
+const cv = $('c'), ctx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1, T = 0;
+function layer() { const c = document.createElement('canvas'); c.width = Math.round(W * DPR); c.height = Math.round(H * DPR); const x = c.getContext('2d'); x.setTransform(DPR, 0, 0, DPR, 0, 0); return [c, x]; }
+function startCanvas(build, frame, onResize) {
+  function resize() {
+    W = innerWidth; H = innerHeight; if (!W || !H) return;
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    build(); onResize && onResize();
+  }
+  let last = performance.now();
+  function loop(now) {
+    requestAnimationFrame(loop);
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    if (!W || !H) return;
+    T += dt; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); frame(dt);
+  }
+  addEventListener('resize', resize); resize(); requestAnimationFrame(loop);
+  return resize;
+}
+const pointer = e => ({ x: e.clientX, y: e.clientY });
+
+const KEY = 'mochis-v1';
+const state = loadState(KEY, { settings: { flavor: 'mix', count: 7, grav: 5, showTool: true }, opts: 'Pizza\nSushis\nRamen\nTacos', panel: { x: null, y: 70, collapsed: false } });
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+const S = state.settings;
+const tool = panelKit('tool', state.panel, save);
+tool.el.classList.toggle('hidden', !S.showTool);
+bindSettings(S, save, k => { if (k === 'showTool') { tool.el.classList.toggle('hidden', !S.showTool); tool.place(); } if (k === 'count') sync(); if (k === 'flavor') bodies.forEach(b => b.col = flavor()); });
+
+const FL = { fraise: [['#ffd1dc', '#ff9fb6']], matcha: [['#d9f2c7', '#a6d68a']], nuit: [['#5a5560', '#3a3640']], vanille: [['#fff6e6', '#f5dfb8']], peche: [['#ffe0c7', '#ffb98a']], lavande: [['#e7dcff', '#c2aef5']], ciel: [['#d8efff', '#a6d3f5']] };
+const flavor = () => S.flavor === 'mix' ? pick(Object.values(FL))[0] : FL[S.flavor][0];
+const N = 18;
+let G, bg, bodies = [], drag = null, floorY = 0;
+
+function body(x, y, R) {
+  const pts = [];
+  for (let i = 0; i < N; i++) { const a = i / N * TAU; pts.push({ x: x + Math.cos(a) * R, y: y + Math.sin(a) * R * .9, px: x + Math.cos(a) * R, py: y + Math.sin(a) * R * .9 }); }
+  return { pts, R, col: flavor(), blink: rand(1, 4), joy: 0, seg: 2 * R * Math.sin(Math.PI / N), area: Math.PI * R * R * .92 };
+}
+function center(b) { let x = 0, y = 0; for (const p of b.pts) { x += p.x; y += p.y; } return { x: x / N, y: y / N }; }
+function newSize() { return Math.min(W, H) * rand(.07, .12) * (G.port ? 1.4 : 1); }
+function sync() { const img = FOND.has('fond'); while (bodies.length < S.count) { const i = bodies.length, R = newSize(); bodies.push(img ? body(W * (.14 + .72 * (i + .5) / S.count), floorY - R * 1.1, R) : body(rand(.15, .85) * W, rand(-.3, .3) * H, R)); } bodies.length = Math.min(bodies.length, S.count); }
+
+function build() {
+  const port = H > W * 1.1, u = Math.min(W, H) / 1000; G = { port, u };
+  floorY = H * (port ? .86 : .84);
+  let x; [bg, x] = layer();
+  let g = x.createLinearGradient(0, 0, 0, floorY); g.addColorStop(0, '#fde9ef'); g.addColorStop(1, '#f7dbe6'); x.fillStyle = g; x.fillRect(0, 0, W, floorY);
+  x.fillStyle = 'rgba(255,255,255,.55)'; const st = 54 * u;
+  for (let yy = st / 2; yy < floorY; yy += st) for (let xx = (yy / st % 2) * st / 2; xx < W; xx += st) { x.beginPath(); x.arc(xx, yy, 2.5 * u, 0, TAU); x.fill(); }
+  // fenêtre ronde et étagère
+  const wx = W * (port ? .5 : .22), wy = H * (port ? .22 : .3), wr = Math.min(W, H) * (port ? .2 : .16);
+  x.fillStyle = '#fff'; x.beginPath(); x.arc(wx, wy, wr * 1.08, 0, TAU); x.fill();
+  g = x.createLinearGradient(0, wy - wr, 0, wy + wr); g.addColorStop(0, '#bfe4ff'); g.addColorStop(1, '#ffe2ef'); x.fillStyle = g; x.beginPath(); x.arc(wx, wy, wr, 0, TAU); x.fill();
+  x.fillStyle = '#fff'; [[-.3, -.2, .22], [-.05, -.28, .26], [.22, -.18, .2], [.5, .25, .14], [.68, .2, .12]].forEach(([a, b, r]) => { x.beginPath(); x.arc(wx + a * wr, wy + b * wr, r * wr, 0, TAU); x.fill(); });
+  x.strokeStyle = '#fff'; x.lineWidth = 8 * u; x.beginPath(); x.moveTo(wx - wr, wy); x.lineTo(wx + wr, wy); x.moveTo(wx, wy - wr); x.lineTo(wx, wy + wr); x.stroke();
+  // table en bois
+  g = x.createLinearGradient(0, floorY, 0, H); g.addColorStop(0, '#f1c9a5'); g.addColorStop(1, '#dca784'); x.fillStyle = g; x.fillRect(0, floorY, W, H - floorY);
+  x.fillStyle = 'rgba(255,255,255,.5)'; x.fillRect(0, floorY, W, 4 * u);
+  x.strokeStyle = 'rgba(150,90,60,.15)'; x.lineWidth = 2 * u; for (let i = 1; i < 5; i++) { const yy = floorY + (H - floorY) * i / 5; x.beginPath(); x.moveTo(0, yy); x.lineTo(W, yy); x.stroke(); }
+  // assiette en céramique
+  x.fillStyle = 'rgba(160,100,90,.12)'; x.beginPath(); x.ellipse(W * .5, floorY + (H - floorY) * .35, W * .3, (H - floorY) * .22, 0, 0, TAU); x.fill();
+  if (!bodies.length) sync(); else bodies.forEach(b => b.pts.forEach(p => { p.x = clamp(p.x, 0, W); p.y = Math.min(p.y, floorY); p.px = p.x; p.py = p.y; }));
+  sync();
+  // mode image : on laisse les mochis tomber et se poser avant la capture
+  if (FOND.has('fond')) for (let i = 0; i < 1200; i++) step(1 / 120);
+}
+
+function step(dt) {
+  const g = (300 + S.grav * 160) * G.u, d2 = dt * dt;
+  for (const b of bodies) for (const p of b.pts) {
+    const vx = (p.x - p.px) * .992, vy = (p.y - p.py) * .992;
+    p.px = p.x; p.py = p.y; p.x += vx; p.y += vy + g * d2;
+  }
+  if (drag) { const p = drag.b.pts[drag.i]; p.x += (drag.mx - p.x) * .5; p.y += (drag.my - p.y) * .5; }
+  for (let it = 0; it < 6; it++) {
+    for (const b of bodies) {
+      // ressorts entre voisins
+      for (let i = 0; i < N; i++) {
+        const a = b.pts[i], c = b.pts[(i + 1) % N], dx = c.x - a.x, dy = c.y - a.y, d = Math.hypot(dx, dy) || 1, k = (d - b.seg) / d * .5;
+        a.x += dx * k; a.y += dy * k; c.x -= dx * k; c.y -= dy * k;
+      }
+      // pression : le mochi garde son volume
+      let A = 0; for (let i = 0; i < N; i++) { const a = b.pts[i], c = b.pts[(i + 1) % N]; A += a.x * c.y - c.x * a.y; } A /= 2;
+      const push = (b.area - A) / (N * b.seg) * .5;
+      for (let i = 0; i < N; i++) {
+        const a = b.pts[(i + N - 1) % N], c = b.pts[(i + 1) % N], nx = c.y - a.y, ny = -(c.x - a.x), nl = Math.hypot(nx, ny) || 1;
+        b.pts[i].x += nx / nl * push; b.pts[i].y += ny / nl * push;
+      }
+      // sol et murs (avec frottement)
+      for (const p of b.pts) {
+        if (p.y > floorY) { p.y = floorY; p.px += (p.x - p.px) * .25; }
+        if (p.x < 0) p.x = 0; if (p.x > W) p.x = W; if (p.y < -H) p.y = -H;
+      }
+    }
+    // collisions entre mochis
+    for (let i = 0; i < bodies.length; i++) for (let j = 0; j < bodies.length; j++) {
+      if (i === j) continue;
+      const a = bodies[i], b = bodies[j], cb = center(b), r = b.R * .92;
+      for (const p of a.pts) {
+        const dx = p.x - cb.x, dy = p.y - cb.y, d = Math.hypot(dx, dy);
+        if (d < r && d > 0) { const k = (r - d) / d * .5; p.x += dx * k; p.y += dy * k; for (const q of b.pts) { q.x -= dx * k / N * 2; q.y -= dy * k / N * 2; } }
+      }
+    }
+  }
+}
+
+function drawBody(b) {
+  const P = b.pts, c = center(b), u = G.u;
+  // ombre
+  ctx.fillStyle = 'rgba(140,80,90,.16)'; ctx.beginPath(); ctx.ellipse(c.x, floorY + 3 * u, b.R * 1.05 * clamp(1 - (floorY - c.y - b.R) / (H * .5), .3, 1), b.R * .16, 0, 0, TAU); ctx.fill();
+  ctx.beginPath();
+  for (let i = 0; i <= N; i++) { const a = P[i % N], n = P[(i + 1) % N], mx = (a.x + n.x) / 2, my = (a.y + n.y) / 2; i ? ctx.quadraticCurveTo(a.x, a.y, mx, my) : ctx.moveTo(mx, my); }
+  const g = ctx.createRadialGradient(c.x - b.R * .3, c.y - b.R * .45, b.R * .1, c.x, c.y, b.R * 1.2); g.addColorStop(0, '#ffffff'); g.addColorStop(.35, b.col[0]); g.addColorStop(1, b.col[1]);
+  ctx.fillStyle = g; ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fill();
+  // farine
+  ctx.fillStyle = 'rgba(255,255,255,.55)'; for (let k = 0; k < 6; k++) { ctx.beginPath(); ctx.arc(c.x + Math.cos(k * 2.4) * b.R * .5, c.y - b.R * .3 + Math.sin(k * 1.7) * b.R * .3, b.R * .03, 0, TAU); ctx.fill(); }
+  // visage
+  const a = Math.atan2(P[0].y - P[N / 2].y, P[0].x - P[N / 2].x), squish = clamp(Math.hypot(P[0].x - P[N / 2].x, P[0].y - P[N / 2].y) / (2 * b.R), .6, 1.5);
+  ctx.save(); ctx.translate(c.x, c.y + b.R * .1); ctx.rotate(a * .3);
+  const dark = b.col === FL.nuit[0], ink = dark ? '#fff' : '#4b3440', e = b.R * .09;
+  ctx.fillStyle = ink; ctx.strokeStyle = ink; ctx.lineWidth = e * .45; ctx.lineCap = 'round';
+  const held = drag && drag.b === b;
+  for (const s of [-1, 1]) {
+    const ex = s * b.R * .32 * squish, ey = -b.R * .05;
+    if (held) { ctx.beginPath(); ctx.moveTo(ex + s * e, ey - e); ctx.lineTo(ex - s * e * .4, ey); ctx.lineTo(ex + s * e, ey + e); ctx.stroke(); }
+    else if (b.blink < .12 || b.joy > 0) { ctx.beginPath(); ctx.arc(ex, ey + e * .3, e * .9, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke(); }
+    else { ctx.beginPath(); ctx.ellipse(ex, ey, e * .75, e, 0, 0, TAU); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(ex + e * .25, ey - e * .35, e * .3, 0, TAU); ctx.fill(); ctx.fillStyle = ink; }
+  }
+  ctx.fillStyle = 'rgba(255,120,150,.45)'; for (const s of [-1, 1]) { ctx.beginPath(); ctx.ellipse(s * b.R * .52 * squish, b.R * .12, e * 1.5, e * .8, 0, 0, TAU); ctx.fill(); }
+  ctx.beginPath(); if (held) ctx.ellipse(0, b.R * .12, e * .7, e * .9, 0, 0, TAU), ctx.fillStyle = ink, ctx.fill(); else { ctx.arc(-e * .55, b.R * .08, e * .6, .2, Math.PI - .2); ctx.arc(e * .55, b.R * .08, e * .6, .2, Math.PI - .2); ctx.stroke(); }
+  ctx.restore();
+}
+
+function frame(dt) {
+  ctx.drawImage(bg, 0, 0, W, H);
+  const sub = 2; for (let i = 0; i < sub; i++) step(dt / sub);
+  for (const b of bodies) { b.blink -= dt; if (b.blink < 0) b.blink = rand(2, 6); b.joy = Math.max(0, b.joy - dt); drawBody(b); }
+}
+
+/* ---------- attraper, lancer ---------- */
+function nearest(p) {
+  let best = null;
+  for (const b of bodies) { const c = center(b); if (Math.hypot(p.x - c.x, p.y - c.y) < b.R * 1.15) { let bi = 0, bd = 1e9; b.pts.forEach((q, i) => { const d = Math.hypot(q.x - p.x, q.y - p.y); if (d < bd) { bd = d; bi = i; } }); best = { b, i: bi }; } }
+  return best;
+}
+function jump(b) { b.joy = 1.2; for (const p of b.pts) p.py = p.y + 16 * G.u; }
+cv.addEventListener('pointerdown', e => {
+  const p = pointer(e), n = nearest(p);
+  if (n) { drag = { ...n, mx: p.x, my: p.y }; cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; return; }
+  if (bodies.length < 20) { const b = body(p.x, -H * .1, newSize()); bodies.push(b); }
+});
+cv.addEventListener('pointermove', e => { const p = pointer(e); if (drag) { drag.mx = p.x; drag.my = p.y; } else cv.style.cursor = nearest(p) ? 'grab' : 'default'; });
+const end = () => { drag = null; cv.style.cursor = 'default'; };
+cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+cv.addEventListener('dblclick', e => { const n = nearest(pointer(e)); if (n) jump(n.b); });
+
+/* ---------- roue des décisions ---------- */
+const wc = $('wheel'), wx = wc.getContext('2d'), COLS = ['#ffc2d1', '#c7f0bd', '#c9dcff', '#ffe3b3', '#e3d1ff', '#bff0ea', '#ffd0b8', '#f6c6e8'];
+let wa = 0, wv = 0;
+const opts = () => state.opts.split('\n').map(s => s.trim()).filter(Boolean).slice(0, 12);
+function drawWheel() {
+  const o = opts(), n = Math.max(1, o.length), r = 180;
+  wx.clearRect(0, 0, 380, 380); wx.save(); wx.translate(190, 195); wx.rotate(wa);
+  for (let i = 0; i < n; i++) {
+    wx.fillStyle = COLS[i % COLS.length]; wx.beginPath(); wx.moveTo(0, 0); wx.arc(0, 0, r, i / n * TAU, (i + 1) / n * TAU); wx.closePath(); wx.fill();
+    wx.strokeStyle = '#fff'; wx.lineWidth = 4; wx.stroke();
+    wx.save(); wx.rotate((i + .5) / n * TAU); wx.fillStyle = '#4b3440'; wx.font = '600 24px "Segoe UI",sans-serif'; wx.textAlign = 'right'; wx.textBaseline = 'middle';
+    let t = o[i] || '?'; while (wx.measureText(t).width > r * .7 && t.length > 2) t = t.slice(0, -1); wx.fillText(t, r - 18, 0); wx.restore();
+  }
+  wx.restore();
+  wx.fillStyle = '#fff'; wx.beginPath(); wx.arc(190, 195, 26, 0, TAU); wx.fill(); wx.fillStyle = '#ff8fab'; wx.beginPath(); wx.arc(190, 195, 14, 0, TAU); wx.fill();
+  wx.fillStyle = '#4b3440'; wx.beginPath(); wx.moveTo(190, 30); wx.lineTo(176, 4); wx.lineTo(204, 4); wx.fill();
+}
+function spinWheel() { if (wv > .5) return; wv = rand(14, 22); $('res').textContent = '…'; }
+(function wheelLoop(t) {
+  requestAnimationFrame(wheelLoop);
+  if (wv <= 0) return;
+  wa += wv / 60; wv *= .985; if (wv < .05) {
+    wv = 0; const o = opts(), n = o.length; if (!n) return;
+    const at = ((-Math.PI / 2 - wa) % TAU + TAU) % TAU, i = Math.floor(at / TAU * n);
+    $('res').textContent = '✨ ' + o[i] + ' !'; if (bodies.length) jump(pick(bodies));
+  }
+  drawWheel();
+})();
+$('spin').addEventListener('click', spinWheel); wc.addEventListener('click', spinWheel);
+$('opts').value = state.opts; $('opts').addEventListener('input', e => { state.opts = e.target.value; save(); drawWheel(); });
+drawWheel();
+
+startCanvas(build, frame, () => tool.place());
+})();
+</script>
+</body>
+</html>

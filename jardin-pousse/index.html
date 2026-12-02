@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jardin qui pousse</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#111;font-family:"Segoe UI",system-ui,-apple-system,sans-serif}
+  canvas#c{position:fixed;inset:0;display:block;touch-action:none}
+  .panel{position:fixed;width:270px;background:rgba(25,18,35,.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);
+    border:1px solid rgba(255,255,255,.22);border-radius:22px;color:#fff;box-shadow:0 14px 44px rgba(0,0,0,.25);user-select:none;z-index:2}
+  body.clair .panel{background:rgba(255,255,255,.34);color:#3a2c3e;border-color:rgba(255,255,255,.65);box-shadow:0 14px 44px rgba(90,60,90,.16)}
+  .panel.hidden{display:none}
+  .head{display:flex;align-items:center;gap:8px;padding:13px 16px 4px;cursor:grab}
+  .head:active{cursor:grabbing}
+  .title{font-weight:600;font-size:15px;flex:1}
+  .icon{background:none;border:0;color:inherit;font-size:16px;width:26px;height:26px;border-radius:8px;cursor:pointer;opacity:.7}
+  .icon:hover{background:rgba(255,255,255,.22);opacity:1}
+  .body{padding:4px 16px 16px}
+  .collapsed .body{display:none}
+  .fab{position:fixed;right:18px;bottom:60px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.5);z-index:2;
+    background:rgba(255,255,255,.2);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font-size:20px;cursor:pointer;opacity:.5;transition:.2s}
+  .fab:hover{opacity:1}
+  #settings{right:18px;bottom:110px;width:260px}
+  .set label{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;font-size:13px;margin:10px 0}
+  .set input[type=range]{width:100%;accent-color:#ff8fab;margin-top:4px}
+  .set select{background:rgba(255,255,255,.3);color:inherit;border:1px solid rgba(255,255,255,.5);border-radius:8px;padding:4px 8px;font:inherit}
+  .set select option{color:#000}
+  .set .row{justify-content:flex-start;gap:8px}
+  .hint{font-size:11.5px;opacity:.75;line-height:1.45;margin:10px 0 0}
+  .t{width:100%;box-sizing:border-box;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);border-radius:10px;color:inherit;font:inherit;font-size:13px;padding:7px 9px;outline:none;resize:none}
+  .t:focus{border-color:rgba(255,255,255,.8);background:rgba(255,255,255,.24)}
+  .t::placeholder{color:inherit;opacity:.55}
+  .btn{border:0;border-radius:12px;padding:8px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;background:rgba(255,255,255,.88);color:#3a2c3e;transition:transform .2s}
+  .btn:active{transform:scale(.95)}
+  .btn.soft{background:rgba(255,255,255,.18);color:inherit;border:1px solid rgba(255,255,255,.35)}
+  .add{display:flex;gap:6px}
+  .wins{margin:10px 0 0;padding:0;list-style:none;max-height:170px;overflow:auto}
+  .wins li{display:flex;gap:8px;align-items:flex-start;font-size:13px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.35)}
+  .wins li span{opacity:.6;font-size:11.5px;white-space:nowrap;margin-left:auto}
+  .wk{display:flex;justify-content:space-between;font-size:12.5px;margin-top:10px;opacity:.85}
+  .kinds{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+  .kinds button{border:1px solid rgba(255,255,255,.6);background:rgba(255,255,255,.25);border-radius:999px;padding:4px 9px;font:inherit;font-size:12px;cursor:pointer;color:inherit}
+  .kinds button.on{background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+</style>
+</head>
+<body class="clair">
+<canvas id="c"></canvas>
+
+<div id="tool" class="panel">
+  <div class="head"><span class="title">🌷 Petites victoires</span><button class="icon" data-collapse title="Réduire / déplier">–</button></div>
+  <div class="body">
+    <div class="add"><input class="t" id="win" maxlength="70" placeholder="J'ai réussi à…"><button class="btn" id="addWin">🌱</button></div>
+    <ul class="wins" id="wins"></ul>
+    <div class="wk"><span id="wcount"></span><span id="total"></span></div>
+    <div class="kinds" id="kinds"></div>
+    <p class="hint">Chaque victoire plante une fleur. Tu peux aussi semer en cliquant dans l'herbe.</p>
+  </div>
+</div>
+
+<button id="gear" class="fab" title="Réglages">⚙</button>
+<div id="settings" class="panel hidden">
+  <div class="head"><span class="title">Réglages</span><button id="closeSet" class="icon" title="Fermer">×</button></div>
+  <div class="body set">
+    <label>Ciel
+      <select data-s="sky"><option value="matin">Matin pastel</option><option value="dore">Heure dorée</option><option value="nuit">Nuit et lucioles</option></select>
+    </label>
+    <label>Vitesse de pousse <output></output><input type="range" data-s="grow" min="1" max="10"></label>
+    <label class="row"><input type="checkbox" data-s="butterflies"> Papillons</label>
+    <label class="row"><input type="checkbox" data-s="showTool"> Afficher les victoires</label>
+    <p class="hint">Clic dans l'herbe : semer une fleur · passe la souris : les tiges s'écartent · double-clic sur une fleur : la cueillir.</p>
+    <button class="btn soft" id="clear" style="width:100%;margin-top:8px">Retirer toutes les fleurs</button>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+// Mode « image » : ?fond&w=1920&h=1080 cache les outils et fixe la taille, pour exporter un fond d'écran en image.
+const FOND = new URLSearchParams(location.search);
+if (FOND.has('fond')) {
+  document.head.insertAdjacentHTML('beforeend', '<style>.panel,.fab{display:none!important}</style>');
+  const fw = +FOND.get('w'), fh = +FOND.get('h');
+  if (fw && fh) { Object.defineProperty(window, 'innerWidth', { get: () => fw }); Object.defineProperty(window, 'innerHeight', { get: () => fh }); }
+}
+const TAU = Math.PI * 2;
+const rand = (a, b) => a + Math.random() * (b - a);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const pick = a => a[Math.random() * a.length | 0];
+const $ = id => document.getElementById(id);
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+
+function loadState(key, def) {
+  let s = {}; try { s = JSON.parse(localStorage.getItem(key)) || {}; } catch (e) {}
+  const o = {};
+  for (const k in def) { const d = def[k]; o[k] = d && typeof d === 'object' && !Array.isArray(d) ? Object.assign({}, d, s[k]) : (s[k] !== undefined ? s[k] : d); }
+  return o;
+}
+// panneau en verre : se déplace par son en-tête, se replie, reste dans l'écran
+function panelKit(id, st, save, right = 60) {
+  const p = $(id), head = p.querySelector('.head'), btn = p.querySelector('[data-collapse]');
+  const place = () => {
+    if (!innerWidth || !innerHeight) return;
+    const r = p.getBoundingClientRect();
+    if (st.x == null) st.x = innerWidth - (r.width || 270) - right;
+    st.x = clamp(st.x, 0, Math.max(0, innerWidth - (r.width || 270))); st.y = clamp(st.y, 0, Math.max(0, innerHeight - (r.height || 50)));
+    p.style.left = st.x + 'px'; p.style.top = st.y + 'px';
+  };
+  const apply = () => { p.classList.toggle('collapsed', !!st.collapsed); if (btn) btn.textContent = st.collapsed ? '+' : '–'; place(); };
+  if (btn) btn.addEventListener('click', () => { st.collapsed = !st.collapsed; save(); apply(); });
+  let d = null;
+  head.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; d = { dx: e.clientX - st.x, dy: e.clientY - st.y }; head.setPointerCapture(e.pointerId); });
+  head.addEventListener('pointermove', e => { if (d) { st.x = e.clientX - d.dx; st.y = e.clientY - d.dy; place(); } });
+  head.addEventListener('pointerup', () => { if (d) { d = null; save(); } });
+  addEventListener('resize', place);
+  apply();
+  return { place, apply, el: p };
+}
+// réglages : chaque champ data-s="clé" est relié à st[clé]
+function bindSettings(st, save, onChange) {
+  $('gear').addEventListener('click', () => $('settings').classList.toggle('hidden'));
+  $('closeSet').addEventListener('click', () => $('settings').classList.add('hidden'));
+  document.querySelectorAll('[data-s]').forEach(el => {
+    const k = el.dataset.s, out = el.parentElement.querySelector('output'), fmt = v => v + (el.dataset.u || '');
+    if (el.type === 'checkbox') el.checked = !!st[k]; else el.value = st[k];
+    if (out) out.textContent = fmt(st[k]);
+    el.addEventListener('input', () => {
+      st[k] = el.type === 'checkbox' ? el.checked : el.type === 'range' ? +el.value : el.value;
+      if (out) out.textContent = fmt(st[k]);
+      save(); onChange && onChange(k);
+    });
+  });
+}
+// toile plein écran, nette sur les écrans haute densité
+const cv = $('c'), ctx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1, T = 0;
+function layer() { const c = document.createElement('canvas'); c.width = Math.round(W * DPR); c.height = Math.round(H * DPR); const x = c.getContext('2d'); x.setTransform(DPR, 0, 0, DPR, 0, 0); return [c, x]; }
+function startCanvas(build, frame, onResize) {
+  function resize() {
+    W = innerWidth; H = innerHeight; if (!W || !H) return;
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    build(); onResize && onResize();
+  }
+  let last = performance.now();
+  function loop(now) {
+    requestAnimationFrame(loop);
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    if (!W || !H) return;
+    T += dt; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); frame(dt);
+  }
+  addEventListener('resize', resize); resize(); requestAnimationFrame(loop);
+  return resize;
+}
+const pointer = e => ({ x: e.clientX, y: e.clientY });
+
+const KEY = 'jardin-pousse-v1';
+const state = loadState(KEY, { settings: { sky: 'matin', grow: 5, butterflies: true, showTool: true }, wins: [], plants: [], kind: 'mix', panel: { x: null, y: 70, collapsed: false } });
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+const S = state.settings;
+const tool = panelKit('tool', state.panel, save);
+tool.el.classList.toggle('hidden', !S.showTool);
+bindSettings(S, save, k => { if (k === 'showTool') { tool.el.classList.toggle('hidden', !S.showTool); tool.place(); } if (k === 'sky') build(); });
+
+const SKIES = { matin: ['#a9d4ff', '#d6e6ff', '#ffe5ef'], dore: ['#8a9ee0', '#f5b8b0', '#ffd99a'], nuit: ['#0f1638', '#262c63', '#4a3f7a'] };
+const KINDS = {
+  tulipe: { n: '🌷 Tulipe', cols: ['#ff7aa2', '#ffb347', '#c38bff', '#ff5d6c'] },
+  marguerite: { n: '🌼 Marguerite', cols: ['#ffffff', '#fff3b0', '#ffd6e8'] },
+  coquelicot: { n: '🌺 Coquelicot', cols: ['#ff4d4d', '#ff7a59', '#ff9ec2'] },
+  lavande: { n: '💜 Lavande', cols: ['#a58cff', '#c7a4ff', '#8c7bea'] },
+  tournesol: { n: '🌻 Tournesol', cols: ['#ffcf3f'] },
+};
+let G, bg, plants = [], grass = [], flies = [], petals = [], fireflies = [];
+const mouse = { x: -1e4, y: -1e4, vx: 0 };
+
+function build() {
+  const port = H > W * 1.1, u = Math.min(W, H) / 1000, night = S.sky === 'nuit';
+  G = { port, u, night, ground: H * (port ? .6 : .66) };
+  let x; [bg, x] = layer();
+  const sk = SKIES[S.sky] || SKIES.matin;
+  let g = x.createLinearGradient(0, 0, 0, G.ground); sk.forEach((c, i) => g.addColorStop(i / (sk.length - 1), c)); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  if (night) { for (let i = 0; i < 200; i++) { x.fillStyle = `rgba(255,255,255,${rand(.2, .9)})`; x.fillRect(Math.random() * W, Math.random() * G.ground * .8, rand(.6, 1.6) * u, rand(.6, 1.6) * u); } x.fillStyle = '#fff4d6'; x.beginPath(); x.arc(W * .8, H * .15, Math.min(W, H) * .05, 0, TAU); x.fill(); }
+  else { x.fillStyle = 'rgba(255,255,255,.9)'; for (let i = 0; i < 5; i++) { const cx = rand(0, W), cy = rand(.08, .35) * G.ground, s = rand(30, 60) * u; x.beginPath(); [[0, 0, 1], [.9, .2, .75], [-.9, .25, .7], [.3, -.4, .8]].forEach(([a, b, k]) => { x.moveTo(cx + a * s + k * s, cy + b * s); x.arc(cx + a * s, cy + b * s, k * s, 0, TAU); }); x.fill(); } }
+  // collines
+  const hill = (y0, amp, f, col) => { x.fillStyle = col; x.beginPath(); x.moveTo(0, H); for (let xx = 0; xx <= W + 10; xx += 10) x.lineTo(xx, y0 - Math.sin(xx * f + y0) * amp); x.lineTo(W, H); x.fill(); };
+  hill(G.ground - H * .06, H * .03, .003, night ? '#2b3a5a' : '#a9d9a0');
+  hill(G.ground - H * .02, H * .02, .005, night ? '#22324a' : '#8fcd85');
+  g = x.createLinearGradient(0, G.ground, 0, H); g.addColorStop(0, night ? '#1c2b3f' : '#7cc172'); g.addColorStop(1, night ? '#0f1a28' : '#4f9a55'); x.fillStyle = g; x.fillRect(0, G.ground, W, H - G.ground);
+  grass = Array.from({ length: Math.round(W / (4 * u)) }, () => { const y = G.ground + Math.pow(Math.random(), 1.5) * (H - G.ground); return { x: Math.random() * W, y, h: rand(14, 34) * u * (1 + (y - G.ground) / (H - G.ground)), c: night ? pick(['#2f4a4f', '#3b5a55', '#25413f']) : pick(['#5fae5a', '#6fbf63', '#4c9a4e', '#86cf72']), b: 0, v: 0 }; }).sort((a, b) => a.y - b.y);
+  plants = state.plants.map(p => plant(p.x * W, G.ground + p.y * (H - G.ground), p.k, p.c, p.s, true));
+  flies = Array.from({ length: 3 }, () => ({ x: rand(0, W), y: rand(.3, .6) * H, tx: 0, ty: 0, t: 0, c: pick(['#ffb3d1', '#b3d9ff', '#fff0a6']), f: rand(0, TAU) }));
+  fireflies = night ? Array.from({ length: 40 }, () => ({ x: rand(0, W), y: rand(.4, .95) * H, f: rand(0, TAU) })) : [];
+}
+function plant(x, y, k, c, s, grown) {
+  const kinds = Object.keys(KINDS); k = k || (state.kind === 'mix' ? pick(kinds) : state.kind);
+  const depth = (y - G.ground) / (H - G.ground);
+  s = s || rand(.85, 1.2);
+  return { x, y, k, c: c ?? (Math.random() * KINDS[k].cols.length | 0), s, h: (k === 'tournesol' ? 260 : k === 'lavande' ? 150 : 180) * G.u * s * (.6 + depth * .7) * (G.port ? 1.3 : 1), t: grown ? 1 : 0, bend: 0, v: 0, ph: rand(0, TAU) };
+}
+function savePlants() { state.plants = plants.slice(-120).map(p => ({ x: p.x / W, y: (p.y - G.ground) / (H - G.ground), k: p.k, c: p.c, s: p.s })); save(); }
+
+function drawPlant(p) {
+  const e = x => 1 - Math.pow(1 - clamp(x, 0, 1), 3);
+  const st = e(p.t / .55), lf = e((p.t - .3) / .4), bl = e((p.t - .6) / .4), H0 = p.h * st, K = KINDS[p.k], col = K.cols[p.c % K.cols.length];
+  const sway = Math.sin(T * 1.2 + p.ph) * .04 + p.bend, tipx = p.x + Math.sin(sway) * H0, tipy = p.y - Math.cos(sway) * H0;
+  const u = G.u, w = Math.max(1.5, 4 * u * p.s);
+  ctx.strokeStyle = G.night ? '#3f6b55' : '#4f9a45'; ctx.lineWidth = w; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.quadraticCurveTo(p.x + Math.sin(sway) * H0 * .2, p.y - H0 * .55, tipx, tipy); ctx.stroke();
+  // feuilles qui se déroulent
+  if (lf > 0) for (const [t, side] of [[.3, -1], [.5, 1]]) {
+    const lx = lerp(p.x, tipx, t), ly = lerp(p.y, tipy, t), L = 26 * u * p.s * lf * (p.k === 'tulipe' ? 1.6 : 1);
+    ctx.fillStyle = G.night ? '#4a7d62' : '#63b35a'; ctx.save(); ctx.translate(lx, ly); ctx.rotate(sway + side * (.5 + (1 - lf) * 1.2)); ctx.beginPath(); ctx.ellipse(side * L * .55, -L * .3, L * .6, L * .2, side * -.6, 0, TAU); ctx.fill(); ctx.restore();
+  }
+  if (bl <= 0) { ctx.fillStyle = '#7cc46a'; ctx.beginPath(); ctx.ellipse(tipx, tipy, 5 * u * p.s, 8 * u * p.s, sway, 0, TAU); ctx.fill(); return; }
+  const r = 20 * u * p.s * (p.k === 'tournesol' ? 1.8 : 1) * (G.port ? 1.2 : 1);
+  ctx.save(); ctx.translate(tipx, tipy); ctx.rotate(sway);
+  if (p.k === 'tulipe') {
+    const o = bl * .45;
+    ctx.fillStyle = col; for (const s of [-1, 0, 1]) { ctx.save(); ctx.rotate(s * o); ctx.beginPath(); ctx.ellipse(0, -r * .7, r * .45, r * .85, 0, 0, TAU); ctx.fill(); ctx.restore(); }
+    ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.beginPath(); ctx.ellipse(-r * .12, -r * .9, r * .12, r * .4, 0, 0, TAU); ctx.fill();
+  } else if (p.k === 'lavande') {
+    for (let i = 0; i < 9; i++) { const yy = -i * r * .32 * bl; ctx.fillStyle = i % 2 ? col : '#b9a3ff'; for (const s of [-1, 1]) { ctx.beginPath(); ctx.ellipse(s * r * .14, yy, r * .14 * bl, r * .2 * bl, s * .4, 0, TAU); ctx.fill(); } }
+  } else {
+    const n = p.k === 'tournesol' ? 18 : p.k === 'coquelicot' ? 5 : 12;
+    for (let i = 0; i < n; i++) {
+      ctx.save(); ctx.rotate(i / n * TAU + p.ph); ctx.fillStyle = col;
+      ctx.beginPath();
+      if (p.k === 'coquelicot') ctx.ellipse(0, -r * .55 * bl, r * .55 * bl, r * .5 * bl, 0, 0, TAU);
+      else ctx.ellipse(0, -r * .62 * bl, r * .17, r * .45 * bl, 0, 0, TAU);
+      ctx.fill(); ctx.restore();
+    }
+    ctx.fillStyle = p.k === 'tournesol' ? '#6b3f1d' : p.k === 'coquelicot' ? '#2b1d24' : '#ffc93c';
+    ctx.beginPath(); ctx.arc(0, 0, r * (p.k === 'tournesol' ? .45 : .24) * bl, 0, TAU); ctx.fill();
+  }
+  ctx.restore();
+  p.tip = { x: tipx, y: tipy, r };
+}
+
+function frame(dt) {
+  const u = G.u;
+  ctx.drawImage(bg, 0, 0, W, H);
+  const growK = .05 + S.grow * .035;
+  // herbe qui s'écarte sous la souris
+  let pi = 0; const sorted = plants.slice().sort((a, b) => a.y - b.y);
+  ctx.lineCap = 'round';
+  const drawGrass = gr => {
+    const dx = gr.x - mouse.x, dy = (gr.y - gr.h * .5) - mouse.y, d = Math.hypot(dx, dy);
+    const target = d < 90 * u ? (dx > 0 ? 1 : -1) * (1 - d / (90 * u)) * .9 : 0;
+    gr.v += ((target + Math.sin(T * 1.3 + gr.x * .01) * .08) - gr.b) * dt * 12; gr.v *= .88; gr.b += gr.v * dt * 4;
+    ctx.strokeStyle = gr.c; ctx.lineWidth = 2.2 * u; ctx.beginPath(); ctx.moveTo(gr.x, gr.y); ctx.quadraticCurveTo(gr.x, gr.y - gr.h * .6, gr.x + Math.sin(gr.b) * gr.h, gr.y - Math.cos(gr.b) * gr.h); ctx.stroke();
+  };
+  for (const gr of grass) {
+    while (pi < sorted.length && sorted[pi].y < gr.y) { const p = sorted[pi++]; p.t = Math.min(1, p.t + dt * growK); const dx = p.x - mouse.x; const tgt = Math.abs(dx) < 70 * u && mouse.y < p.y && mouse.y > p.y - p.h ? (dx > 0 ? .35 : -.35) : 0; p.v += (tgt - p.bend) * dt * 8; p.v *= .9; p.bend += p.v * dt * 4; drawPlant(p); }
+    drawGrass(gr);
+  }
+  while (pi < sorted.length) { const p = sorted[pi++]; p.t = Math.min(1, p.t + dt * growK); drawPlant(p); }
+  // pétales cueillis
+  petals = petals.filter(q => (q.t += dt) < 2.5);
+  for (const q of petals) { q.vy += 60 * u * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.a += dt * 3; ctx.fillStyle = q.c; ctx.globalAlpha = 1 - q.t / 2.5; ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.a); ctx.beginPath(); ctx.ellipse(0, 0, 6 * u, 3 * u, 0, 0, TAU); ctx.fill(); ctx.restore(); }
+  ctx.globalAlpha = 1;
+  // papillons qui visitent les fleurs
+  if (S.butterflies && !G.night) for (const f of flies) {
+    f.t -= dt;
+    if (f.t < 0) { f.t = rand(2, 5); const bloom = plants.filter(p => p.t > .9 && p.tip); if (bloom.length && Math.random() < .7) { const b = pick(bloom); f.tx = b.tip.x; f.ty = b.tip.y - b.tip.r; } else { f.tx = rand(0, W); f.ty = rand(.2, .6) * H; } }
+    f.x += (f.tx - f.x) * dt * .9 + Math.sin(T * 3 + f.f) * 20 * u * dt; f.y += (f.ty - f.y) * dt * .9 + Math.cos(T * 4 + f.f) * 20 * u * dt;
+    const flap = Math.abs(Math.sin(T * 14 + f.f)), s = 11 * u;
+    ctx.fillStyle = f.c; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.ellipse(f.x + sd * s * .6 * flap, f.y - s * .3, s * .7 * flap + 1, s * .8, sd * .3, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.ellipse(f.x + sd * s * .45 * flap, f.y + s * .5, s * .45 * flap + 1, s * .5, -sd * .3, 0, TAU); ctx.fill(); }
+    ctx.fillStyle = '#4a3a40'; ctx.fillRect(f.x - u, f.y - s * .6, 2 * u, s * 1.3);
+  }
+  if (G.night) { ctx.globalCompositeOperation = 'lighter'; for (const f of fireflies) { f.f += dt; f.x += Math.cos(f.f * .7) * 15 * u * dt; f.y += Math.sin(f.f * .9) * 10 * u * dt; const a = .3 + .5 * Math.max(0, Math.sin(f.f * 2)); const g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, 14 * u); g.addColorStop(0, `rgba(255,240,150,${a})`); g.addColorStop(1, 'rgba(255,240,150,0)'); ctx.fillStyle = g; ctx.fillRect(f.x - 14 * u, f.y - 14 * u, 28 * u, 28 * u); } ctx.globalCompositeOperation = 'source-over'; }
+}
+
+cv.addEventListener('pointermove', e => { const p = pointer(e); mouse.vx = p.x - mouse.x; mouse.x = p.x; mouse.y = p.y; });
+cv.addEventListener('pointerleave', () => { mouse.x = mouse.y = -1e4; });
+cv.addEventListener('pointerdown', e => {
+  const p = pointer(e); if (p.y < G.ground) return;
+  plants.push(plant(p.x, p.y)); if (plants.length > 120) plants.shift(); savePlants();
+});
+cv.addEventListener('dblclick', e => {
+  const p = pointer(e), i = plants.findIndex(q => q.tip && Math.hypot(q.tip.x - p.x, q.tip.y - p.y) < q.tip.r * 1.3);
+  if (i < 0) return; const q = plants[i], col = KINDS[q.k].cols[q.c % KINDS[q.k].cols.length];
+  for (let k = 0; k < 10; k++) petals.push({ x: q.tip.x, y: q.tip.y, vx: rand(-80, 80) * G.u, vy: rand(-120, -20) * G.u, a: rand(0, TAU), t: 0, c: col });
+  plants.splice(i, 1); savePlants();
+});
+$('clear').addEventListener('click', () => { plants = []; savePlants(); });
+
+/* ---------- petites victoires ---------- */
+function weekStart() { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d; }
+function renderWins() {
+  const ul = $('wins'); ul.innerHTML = '';
+  state.wins.slice(-30).reverse().forEach(w => { const li = document.createElement('li'); const t = document.createElement('div'); t.textContent = '🌸 ' + w.t; const s = document.createElement('span'); const d = new Date(w.d); s.textContent = d.toLocaleDateString('fr-CA', { day: 'numeric', month: 'short' }); li.append(t, s); ul.append(li); });
+  const ws = weekStart(), n = state.wins.filter(w => new Date(w.d) >= ws).length;
+  $('wcount').textContent = n ? `${n} victoire${n > 1 ? 's' : ''} cette semaine` : 'Une victoire, même toute petite, compte.';
+  $('total').textContent = state.wins.length ? `🌼 ${state.wins.length} en tout` : '';
+}
+function addWin() {
+  const t = $('win').value.trim(); if (!t) return;
+  state.wins.push({ t, d: Date.now() }); $('win').value = '';
+  plants.push(plant(rand(.05, .95) * W, G.ground + rand(.15, .9) * (H - G.ground))); savePlants(); renderWins();
+}
+$('addWin').addEventListener('click', addWin); $('win').addEventListener('keydown', e => { if (e.key === 'Enter') addWin(); });
+const kb = $('kinds');
+[['mix', '✨ Surprise'], ...Object.entries(KINDS).map(([k, v]) => [k, v.n])].forEach(([k, n]) => { const b = document.createElement('button'); b.textContent = n; b.classList.toggle('on', state.kind === k); b.onclick = () => { state.kind = k; kb.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); save(); }; kb.append(b); });
+renderWins();
+
+startCanvas(() => { build(); if (!plants.length) { for (let i = 0; i < 14; i++) plants.push(plant(rand(.05, .95) * W, G.ground + rand(.1, .9) * (H - G.ground), null, null, null, true)); } }, frame, () => tool.place());
+})();
+</script>
+</body>
+</html>

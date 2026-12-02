@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pluie musicale</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#111;font-family:"Segoe UI",system-ui,-apple-system,sans-serif}
+  canvas#c{position:fixed;inset:0;display:block;touch-action:none}
+  .panel{position:fixed;width:270px;background:rgba(25,18,35,.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);
+    border:1px solid rgba(255,255,255,.22);border-radius:22px;color:#fff;box-shadow:0 14px 44px rgba(0,0,0,.25);user-select:none;z-index:2}
+  body.clair .panel{background:rgba(255,255,255,.34);color:#3a2c3e;border-color:rgba(255,255,255,.65);box-shadow:0 14px 44px rgba(90,60,90,.16)}
+  .panel.hidden{display:none}
+  .head{display:flex;align-items:center;gap:8px;padding:13px 16px 4px;cursor:grab}
+  .head:active{cursor:grabbing}
+  .title{font-weight:600;font-size:15px;flex:1}
+  .icon{background:none;border:0;color:inherit;font-size:16px;width:26px;height:26px;border-radius:8px;cursor:pointer;opacity:.7}
+  .icon:hover{background:rgba(255,255,255,.22);opacity:1}
+  .body{padding:4px 16px 16px}
+  .collapsed .body{display:none}
+  .fab{position:fixed;right:18px;bottom:60px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.5);z-index:2;
+    background:rgba(255,255,255,.2);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font-size:20px;cursor:pointer;opacity:.5;transition:.2s}
+  .fab:hover{opacity:1}
+  #settings{right:18px;bottom:110px;width:260px}
+  .set label{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;font-size:13px;margin:10px 0}
+  .set input[type=range]{width:100%;accent-color:#ff8fab;margin-top:4px}
+  .set select{background:rgba(255,255,255,.3);color:inherit;border:1px solid rgba(255,255,255,.5);border-radius:8px;padding:4px 8px;font:inherit}
+  .set select option{color:#000}
+  .set .row{justify-content:flex-start;gap:8px}
+  .hint{font-size:11.5px;opacity:.75;line-height:1.45;margin:10px 0 0}
+  .t{width:100%;box-sizing:border-box;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);border-radius:10px;color:inherit;font:inherit;font-size:13px;padding:7px 9px;outline:none;resize:none}
+  .t:focus{border-color:rgba(255,255,255,.8);background:rgba(255,255,255,.24)}
+  .t::placeholder{color:inherit;opacity:.55}
+  .btn{border:0;border-radius:12px;padding:8px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;background:rgba(255,255,255,.88);color:#3a2c3e;transition:transform .2s}
+  .btn:active{transform:scale(.95)}
+  .btn.soft{background:rgba(255,255,255,.18);color:inherit;border:1px solid rgba(255,255,255,.35)}
+  .ring{position:relative;width:150px;height:150px;margin:6px auto 10px}
+  .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+  .ring .lbl{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:30px;font-weight:600;letter-spacing:.02em}
+  .ring .lbl small{font-size:12px;font-weight:400;opacity:.7;margin-top:2px}
+  .durs{display:flex;gap:6px;justify-content:center;margin-bottom:10px}
+  .durs button{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:inherit;border-radius:999px;padding:5px 11px;font:inherit;font-size:13px;cursor:pointer}
+  .durs button.on{background:rgba(255,255,255,.85);color:#1d3a45}
+  .acts{display:flex;gap:6px}
+  .acts .btn{flex:1}
+  .breath{text-align:center;font-size:13px;opacity:.85;min-height:18px;margin-top:8px}
+  .sess{text-align:center;font-size:12px;opacity:.65;margin-top:6px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="tool" class="panel">
+  <div class="head"><span class="title">🪷 Méditation</span><button class="icon" data-collapse title="Réduire / déplier">–</button></div>
+  <div class="body">
+    <div class="durs" id="durs"></div>
+    <div class="ring">
+      <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="5"/><circle id="arc" cx="50" cy="50" r="44" fill="none" stroke="#bfe9e2" stroke-width="5" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="0"/></svg>
+      <div class="lbl"><span id="time">5:00</span><small id="state">prêt·e</small></div>
+    </div>
+    <div class="acts"><button class="btn" id="go">Commencer</button><button class="btn soft" id="reset">↺</button></div>
+    <div class="breath" id="breath"></div>
+    <div class="sess" id="sess"></div>
+  </div>
+</div>
+
+<button id="gear" class="fab" title="Réglages">⚙</button>
+<div id="settings" class="panel hidden">
+  <div class="head"><span class="title">Réglages</span><button id="closeSet" class="icon" title="Fermer">×</button></div>
+  <div class="body set">
+    <label>Ambiance
+      <select data-s="scene"><option value="jade">Bassin de jade</option><option value="aube">Aube rose</option><option value="lune">Clair de lune</option></select>
+    </label>
+    <label>Gamme
+      <select data-s="scale"><option value="penta">Pentatonique (douce)</option><option value="japon">Japonaise (in)</option><option value="reve">Rêveuse (lydienne)</option></select>
+    </label>
+    <label>Pluie <output></output><input type="range" data-s="rain" min="0" max="10"></label>
+    <label>Volume <output></output><input type="range" data-s="vol" min="0" max="10"></label>
+    <label class="row"><input type="checkbox" data-s="sound"> Son (clique une fois pour l'activer)</label>
+    <label class="row"><input type="checkbox" data-s="guide"> Guide de respiration</label>
+    <label class="row"><input type="checkbox" data-s="showTool"> Afficher le minuteur</label>
+    <p class="hint">Clic : une goutte · glisse : une mélodie · les poissons suivent ta souris. Plus haut = plus aigu.</p>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+// Mode « image » : ?fond&w=1920&h=1080 cache les outils et fixe la taille, pour exporter un fond d'écran en image.
+const FOND = new URLSearchParams(location.search);
+if (FOND.has('fond')) {
+  document.head.insertAdjacentHTML('beforeend', '<style>.panel,.fab{display:none!important}</style>');
+  const fw = +FOND.get('w'), fh = +FOND.get('h');
+  if (fw && fh) { Object.defineProperty(window, 'innerWidth', { get: () => fw }); Object.defineProperty(window, 'innerHeight', { get: () => fh }); }
+}
+const TAU = Math.PI * 2;
+const rand = (a, b) => a + Math.random() * (b - a);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const pick = a => a[Math.random() * a.length | 0];
+const $ = id => document.getElementById(id);
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+
+function loadState(key, def) {
+  let s = {}; try { s = JSON.parse(localStorage.getItem(key)) || {}; } catch (e) {}
+  const o = {};
+  for (const k in def) { const d = def[k]; o[k] = d && typeof d === 'object' && !Array.isArray(d) ? Object.assign({}, d, s[k]) : (s[k] !== undefined ? s[k] : d); }
+  return o;
+}
+// panneau en verre : se déplace par son en-tête, se replie, reste dans l'écran
+function panelKit(id, st, save, right = 60) {
+  const p = $(id), head = p.querySelector('.head'), btn = p.querySelector('[data-collapse]');
+  const place = () => {
+    if (!innerWidth || !innerHeight) return;
+    const r = p.getBoundingClientRect();
+    if (st.x == null) st.x = innerWidth - (r.width || 270) - right;
+    st.x = clamp(st.x, 0, Math.max(0, innerWidth - (r.width || 270))); st.y = clamp(st.y, 0, Math.max(0, innerHeight - (r.height || 50)));
+    p.style.left = st.x + 'px'; p.style.top = st.y + 'px';
+  };
+  const apply = () => { p.classList.toggle('collapsed', !!st.collapsed); if (btn) btn.textContent = st.collapsed ? '+' : '–'; place(); };
+  if (btn) btn.addEventListener('click', () => { st.collapsed = !st.collapsed; save(); apply(); });
+  let d = null;
+  head.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; d = { dx: e.clientX - st.x, dy: e.clientY - st.y }; head.setPointerCapture(e.pointerId); });
+  head.addEventListener('pointermove', e => { if (d) { st.x = e.clientX - d.dx; st.y = e.clientY - d.dy; place(); } });
+  head.addEventListener('pointerup', () => { if (d) { d = null; save(); } });
+  addEventListener('resize', place);
+  apply();
+  return { place, apply, el: p };
+}
+// réglages : chaque champ data-s="clé" est relié à st[clé]
+function bindSettings(st, save, onChange) {
+  $('gear').addEventListener('click', () => $('settings').classList.toggle('hidden'));
+  $('closeSet').addEventListener('click', () => $('settings').classList.add('hidden'));
+  document.querySelectorAll('[data-s]').forEach(el => {
+    const k = el.dataset.s, out = el.parentElement.querySelector('output'), fmt = v => v + (el.dataset.u || '');
+    if (el.type === 'checkbox') el.checked = !!st[k]; else el.value = st[k];
+    if (out) out.textContent = fmt(st[k]);
+    el.addEventListener('input', () => {
+      st[k] = el.type === 'checkbox' ? el.checked : el.type === 'range' ? +el.value : el.value;
+      if (out) out.textContent = fmt(st[k]);
+      save(); onChange && onChange(k);
+    });
+  });
+}
+// toile plein écran, nette sur les écrans haute densité
+const cv = $('c'), ctx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1, T = 0;
+function layer() { const c = document.createElement('canvas'); c.width = Math.round(W * DPR); c.height = Math.round(H * DPR); const x = c.getContext('2d'); x.setTransform(DPR, 0, 0, DPR, 0, 0); return [c, x]; }
+function startCanvas(build, frame, onResize) {
+  function resize() {
+    W = innerWidth; H = innerHeight; if (!W || !H) return;
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    build(); onResize && onResize();
+  }
+  let last = performance.now();
+  function loop(now) {
+    requestAnimationFrame(loop);
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    if (!W || !H) return;
+    T += dt; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); frame(dt);
+  }
+  addEventListener('resize', resize); resize(); requestAnimationFrame(loop);
+  return resize;
+}
+const pointer = e => ({ x: e.clientX, y: e.clientY });
+
+const KEY = 'pluie-musicale-v1';
+const state = loadState(KEY, { settings: { scene: 'jade', scale: 'penta', rain: 4, vol: 6, sound: true, guide: true, showTool: true }, dur: 5, sessions: 0, minutes: 0, panel: { x: null, y: 70, collapsed: false } });
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+const S = state.settings;
+const tool = panelKit('tool', state.panel, save);
+tool.el.classList.toggle('hidden', !S.showTool);
+bindSettings(S, save, k => { if (k === 'showTool') { tool.el.classList.toggle('hidden', !S.showTool); tool.place(); } if (k === 'scene') build(); if (k === 'vol' && master) master.gain.value = S.vol / 10 * .5; });
+
+const SCENES = {
+  jade: { deep: '#0d3b45', mid: '#1f6a6a', light: '#5fb3a3', ring: '200,255,240', pad: ['#2f7a5a', '#3f9468'], lotus: '#ffb7cf' },
+  aube: { deep: '#3b2b55', mid: '#7a5a8a', light: '#e7a7b5', ring: '255,235,240', pad: ['#5d8a63', '#76a476'], lotus: '#fff0f5' },
+  lune: { deep: '#06101f', mid: '#13284a', light: '#3d5d8f', ring: '200,220,255', pad: ['#1f4a44', '#2a5f55'], lotus: '#e9e4ff' },
+};
+const SCALES = { penta: [0, 2, 4, 7, 9], japon: [0, 1, 5, 7, 8], reve: [0, 2, 4, 6, 7, 9, 11] };
+
+/* ---------- son ---------- */
+let AC = null, master = null, verb = null;
+function audio() {
+  if (AC || !S.sound) return;
+  try {
+    AC = new (window.AudioContext || window.webkitAudioContext)();
+    master = AC.createGain(); master.gain.value = S.vol / 10 * .5; master.connect(AC.destination);
+    // réverbération simple : impulsion de bruit décroissant
+    verb = AC.createConvolver(); const len = AC.sampleRate * 3, buf = AC.createBuffer(2, len, AC.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = buf.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); }
+    verb.buffer = buf; const wet = AC.createGain(); wet.gain.value = .5; verb.connect(wet); wet.connect(master);
+  } catch (e) { AC = null; }
+}
+function note(x, y, soft) {
+  if (!AC || !S.sound || FOND.has('fond')) return;
+  if (AC.state === 'suspended') AC.resume();
+  const sc = SCALES[S.scale] || SCALES.penta, steps = sc.length * 3;
+  const i = clamp(Math.floor((1 - y / H) * steps), 0, steps - 1);
+  const semi = sc[i % sc.length] + 12 * Math.floor(i / sc.length);
+  const f = 196 * Math.pow(2, semi / 12), t = AC.currentTime, vel = soft ? .25 : .55;
+  const g = AC.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vel, t + .008); g.gain.exponentialRampToValueAtTime(.0005, t + 2.4);
+  const pan = AC.createStereoPanner ? AC.createStereoPanner() : null; if (pan) pan.pan.value = clamp(x / W * 2 - 1, -.9, .9);
+  const out = pan || g; if (pan) g.connect(pan);
+  out.connect(master); out.connect(verb);
+  // timbre de cloche douce : fondamentale + partiels
+  [[1, 1], [2.01, .35], [3.98, .12]].forEach(([m, a]) => { const o = AC.createOscillator(), og = AC.createGain(); o.type = 'sine'; o.frequency.value = f * m; og.gain.value = a; o.connect(og); og.connect(g); o.start(t); o.stop(t + 2.5); o.onended = () => { o.disconnect(); og.disconnect(); }; });
+  setTimeout(() => { g.disconnect(); pan && pan.disconnect(); }, 2700);
+}
+function bell() {
+  if (!AC || !S.sound) return; const t = AC.currentTime;
+  [196, 294.5, 392.4, 523].forEach((f, k) => { const o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.18 / (k + 1), t + .02); g.gain.exponentialRampToValueAtTime(.0005, t + 6); o.connect(g); g.connect(master); g.connect(verb); o.start(t); o.stop(t + 6.2); o.onended = () => { o.disconnect(); g.disconnect(); }; });
+}
+
+/* ---------- bassin ---------- */
+let G, bg, ripples = [], fish = [], pads = [], caustT = 0;
+const mouse = { x: -1e4, y: -1e4, on: false };
+function build() {
+  const sc = SCENES[S.scene] || SCENES.jade, u = Math.min(W, H) / 1000;
+  G = { sc, u };
+  let x; [bg, x] = layer();
+  const g = x.createRadialGradient(W * .45, H * .4, 0, W * .5, H * .5, Math.hypot(W, H) * .65); g.addColorStop(0, sc.light); g.addColorStop(.45, sc.mid); g.addColorStop(1, sc.deep);
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  // galets au fond
+  for (let i = 0; i < 260; i++) { const px = Math.random() * W, py = Math.random() * H, r = rand(4, 16) * u; x.fillStyle = `rgba(255,255,255,${rand(.02, .07)})`; x.beginPath(); x.ellipse(px, py, r, r * rand(.6, .9), rand(0, TAU), 0, TAU); x.fill(); }
+  // reflets d'herbes au bord
+  for (let i = 0; i < 40; i++) { const side = i % 2, px = side ? rand(W * .9, W) : rand(0, W * .1), py = rand(0, H); x.strokeStyle = 'rgba(0,0,0,.12)'; x.lineWidth = 3 * u; x.beginPath(); x.moveTo(px, py); x.quadraticCurveTo(px + rand(-40, 40) * u, py - 40 * u, px + rand(-60, 60) * u, py - rand(60, 120) * u); x.stroke(); }
+  const v = x.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .3, W / 2, H / 2, Math.hypot(W, H) * .6); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.35)'); x.fillStyle = v; x.fillRect(0, 0, W, H);
+  pads = Array.from({ length: H > W ? 6 : 8 }, (_, i) => ({ x: rand(.05, .95) * W, y: rand(.05, .95) * H, r: rand(40, 80) * u * (H > W ? 1.3 : 1), a: rand(0, TAU), s: rand(-.05, .05), flower: i < 3, bob: 0, f: rand(0, TAU) }));
+  fish = Array.from({ length: 5 }, () => ({ x: rand(0, W), y: rand(0, H), a: rand(0, TAU), v: 40 * u, f: rand(0, TAU), c: pick(['#ff9a5a', '#ffffff', '#ffcf6b', '#ff7a6b']) }));
+}
+function drop(x, y, big, soft) {
+  ripples.push({ x, y, t: 0, big: big ? 1.6 : rand(.7, 1.1) });
+  for (const p of pads) { const d = Math.hypot(p.x - x, p.y - y); if (d < 250 * G.u) p.bob += (1 - d / (250 * G.u)) * 4; }
+  for (const f of fish) { const d = Math.hypot(f.x - x, f.y - y); if (d < 120 * G.u) { f.a = Math.atan2(f.y - y, f.x - x); f.v = 220 * G.u; } }
+  note(x, y, soft);
+}
+let rainAcc = 0;
+function frame(dt) {
+  const { sc, u } = G;
+  ctx.drawImage(bg, 0, 0, W, H);
+  // caustiques
+  caustT += dt; ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = 'rgba(255,255,255,.035)'; ctx.lineWidth = 10 * u;
+  for (let i = 0; i < 7; i++) { ctx.beginPath(); for (let xx = 0; xx <= W; xx += 40) { const yy = (i + .5) / 7 * H + Math.sin(xx * .006 + caustT * .5 + i) * 40 * u + Math.sin(xx * .013 - caustT * .3) * 20 * u; xx ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy); } ctx.stroke(); }
+  ctx.globalCompositeOperation = 'source-over';
+  // poissons (sous l'eau)
+  for (const f of fish) {
+    f.f += dt * 6;
+    const tx = mouse.on ? mouse.x : W / 2 + Math.cos(T * .1 + f.f * .01) * W * .35, ty = mouse.on ? mouse.y : H / 2 + Math.sin(T * .13 + f.f * .01) * H * .35;
+    const want = Math.atan2(ty - f.y, tx - f.x), d = Math.hypot(tx - f.x, ty - f.y);
+    let da = ((want - f.a + Math.PI * 3) % TAU) - Math.PI; f.a += clamp(da, -1.5 * dt, 1.5 * dt) + Math.sin(f.f * .3) * .01;
+    f.v = lerp(f.v, d < 80 * u ? 20 * u : 55 * u, dt * .8);
+    f.x += Math.cos(f.a) * f.v * dt; f.y += Math.sin(f.a) * f.v * dt;
+    f.x = (f.x + W + 100) % (W + 100) - 50; f.y = (f.y + H + 100) % (H + 100) - 50;
+    const L = 48 * u; ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.a); ctx.globalAlpha = .85;
+    ctx.fillStyle = 'rgba(0,0,0,.15)'; ctx.beginPath(); ctx.ellipse(6 * u, 8 * u, L * .5, L * .17, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = f.c; ctx.beginPath(); ctx.ellipse(0, 0, L * .5, L * .17, 0, 0, TAU); ctx.fill();
+    const w = Math.sin(f.f) * .5; ctx.beginPath(); ctx.moveTo(-L * .42, 0); ctx.lineTo(-L * .8, -L * .17 + w * 6 * u); ctx.lineTo(-L * .8, L * .17 + w * 6 * u); ctx.fill();
+    ctx.restore(); ctx.globalAlpha = 1;
+  }
+  // pluie automatique
+  rainAcc += dt * S.rain * .35;
+  while (rainAcc > 1) { rainAcc -= 1 + Math.random(); drop(rand(0, W), rand(0, H), false, true); }
+  // ondes
+  ripples = ripples.filter(r => (r.t += dt) < 3);
+  for (const r of ripples) {
+    const k = r.t / 3, R = (20 + r.t * 90) * u * r.big;
+    for (let j = 0; j < 3; j++) { const rr = R - j * 14 * u; if (rr <= 0) continue; ctx.strokeStyle = `rgba(${sc.ring},${(1 - k) * (.55 - j * .15)})`; ctx.lineWidth = (2.2 - j * .5) * u; ctx.beginPath(); ctx.ellipse(r.x, r.y, rr, rr * .92, 0, 0, TAU); ctx.stroke(); }
+    if (r.t < .15) { ctx.fillStyle = `rgba(255,255,255,${.8 - r.t * 5})`; ctx.beginPath(); ctx.arc(r.x, r.y, 3 * u, 0, TAU); ctx.fill(); }
+  }
+  // nénuphars
+  for (const p of pads) {
+    p.bob *= Math.pow(.2, dt); p.a += p.s * dt; p.f += dt;
+    const s = 1 + Math.sin(p.f * 6) * .02 * p.bob, x = p.x + Math.sin(p.f * .4) * 6 * u, y = p.y + Math.cos(p.f * .35) * 6 * u;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(p.a); ctx.scale(s, s);
+    ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.arc(5 * u, 7 * u, p.r, .25, TAU - .25); ctx.lineTo(5 * u, 7 * u); ctx.fill();
+    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, p.r); g.addColorStop(0, sc.pad[1]); g.addColorStop(1, sc.pad[0]);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, p.r, .25, TAU - .25); ctx.lineTo(0, 0); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.lineWidth = 1.2 * u; for (let i = 0; i < 9; i++) { const a = .4 + i / 8 * (TAU - .8); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * p.r * .9, Math.sin(a) * p.r * .9); ctx.stroke(); }
+    if (p.flower) {
+      const fr = p.r * .42; ctx.rotate(-p.a * .5);
+      for (let layer = 0; layer < 2; layer++) for (let i = 0; i < 8; i++) { ctx.save(); ctx.rotate(i / 8 * TAU + layer * .4); ctx.fillStyle = layer ? sc.lotus : 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.ellipse(0, -fr * (layer ? .45 : .6), fr * .22, fr * (layer ? .42 : .5), 0, 0, TAU); ctx.fill(); ctx.restore(); }
+      ctx.fillStyle = '#ffd86b'; ctx.beginPath(); ctx.arc(0, 0, fr * .18, 0, TAU); ctx.fill();
+    }
+    ctx.restore();
+  }
+  // guide de respiration autour du curseur de méditation
+  if (med.run && S.guide) {
+    const ph = ((Date.now() - med.start) / 1000) % 10, inhale = ph < 4, hold = ph >= 4 && ph < 5, k = inhale ? ph / 4 : hold ? 1 : 1 - (ph - 5) / 5;
+    const R = (60 + k * 90) * u * (H > W ? 1.4 : 1);
+    ctx.strokeStyle = `rgba(${sc.ring},${.25 + k * .25})`; ctx.lineWidth = 2 * u; ctx.beginPath(); ctx.arc(W / 2, H / 2, R, 0, TAU); ctx.stroke();
+    const g = ctx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, R); g.addColorStop(0, `rgba(${sc.ring},0)`); g.addColorStop(1, `rgba(${sc.ring},${.08 + k * .08})`); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(W / 2, H / 2, R, 0, TAU); ctx.fill();
+    $('breath').textContent = inhale ? 'Inspire…' : hold ? 'Retiens…' : 'Expire…';
+  }
+  tick();
+}
+
+let drag = null;
+cv.addEventListener('pointerdown', e => { audio(); const p = pointer(e); drag = { x: p.x, y: p.y }; drop(p.x, p.y, true); });
+cv.addEventListener('pointermove', e => {
+  const p = pointer(e); mouse.x = p.x; mouse.y = p.y; mouse.on = true;
+  if (drag && Math.hypot(p.x - drag.x, p.y - drag.y) > 45 * G.u) { drag = { x: p.x, y: p.y }; drop(p.x, p.y, false); }
+});
+addEventListener('pointerup', () => { drag = null; });
+cv.addEventListener('pointerleave', () => { mouse.on = false; });
+
+/* ---------- minuteur de méditation ---------- */
+const med = { run: false, start: 0, left: state.dur * 60, done: false };
+const C = 276.5;
+const fmt = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+const durs = $('durs');
+[3, 5, 10, 15, 20].forEach(m => { const b = document.createElement('button'); b.textContent = m + ' min'; b.classList.toggle('on', state.dur === m); b.onclick = () => { if (med.run) return; state.dur = m; save(); durs.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); reset(); }; durs.append(b); });
+function show() {
+  const total = state.dur * 60;
+  $('time').textContent = fmt(Math.ceil(med.left));
+  $('arc').setAttribute('stroke-dashoffset', C * (1 - med.left / total));
+  $('state').textContent = med.done ? 'terminé 🌸' : med.run ? 'en cours' : med.left < total ? 'en pause' : 'prêt·e';
+  $('go').textContent = med.run ? 'Pause' : med.left < total && !med.done ? 'Reprendre' : 'Commencer';
+  $('sess').textContent = state.sessions ? `${state.sessions} séance${state.sessions > 1 ? 's' : ''} · ${state.minutes} min au total` : '';
+  if (!med.run) $('breath').textContent = med.done ? 'Prends un moment avant de reprendre.' : '';
+}
+function reset() { med.run = false; med.done = false; med.left = state.dur * 60; show(); }
+let lastTick = 0;
+function tick() {
+  if (!med.run) return;
+  const now = performance.now(); med.left -= (now - lastTick) / 1000; lastTick = now;
+  if (med.left <= 0) { med.left = 0; med.run = false; med.done = true; state.sessions++; state.minutes += state.dur; save(); bell(); }
+  show();
+}
+$('go').addEventListener('click', () => {
+  audio();
+  if (med.done) reset();
+  med.run = !med.run; lastTick = performance.now();
+  if (med.run) { if (med.left === state.dur * 60) bell(); med.start = Date.now(); }
+  show();
+});
+$('reset').addEventListener('click', reset);
+show();
+
+startCanvas(build, frame, () => tool.place());
+})();
+</script>
+</body>
+</html>
