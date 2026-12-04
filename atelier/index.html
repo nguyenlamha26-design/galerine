@@ -2,6 +2,110 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<!--i18n--><script>
+(function () { var H = (function () {
+  var tr = function (x) { return window.GI18N ? GI18N.tr(x) : x; };
+  var s = function (n, one, many) { return +n > 1 ? many : one; };
+  var W = { janvier: 'January', 'février': 'February', mars: 'March', avril: 'April', mai: 'May', juin: 'June', juillet: 'July', 'août': 'August', septembre: 'September', octobre: 'October', novembre: 'November', 'décembre': 'December',
+    'janv.': 'Jan', 'févr.': 'Feb', 'avr.': 'Apr', 'juil.': 'Jul', 'sept.': 'Sep', 'oct.': 'Oct', 'nov.': 'Nov', 'déc.': 'Dec',
+    dimanche: 'Sunday', lundi: 'Monday', mardi: 'Tuesday', mercredi: 'Wednesday', jeudi: 'Thursday', vendredi: 'Friday', samedi: 'Saturday' };
+  var M = function (w) { var k = w.toLowerCase(); return W[k] || (k === 'mars' ? 'Mar' : k === 'mai' ? 'May' : k === 'juin' ? 'Jun' : w); };
+  window.__I18N_MOT = M;
+  return { tr: tr, s: s, M: M };
+})(), tr = H.tr, s = H.s, M = H.M;
+window.__I18N_COMMON = {"Réglages":"Settings","Fermer":"Close","Réduire / déplier":"Collapse / expand","Ajouter":"Add","Retirer":"Remove","Supprimer":"Delete","Glisser pour déplacer · double-clic pour réduire":"Drag to move · double-click to collapse","Pluie":"Rain","Vent":"Wind","Ciel":"Sky","Nuit":"Night","Jour":"Day","Matin":"Morning","Midi":"Noon","Heure":"Time","Moment":"Time of day","Couleurs":"Colours","Lumière":"Light","Ambiance":"Mood","Volume":"Volume","Vitesse":"Speed","Étoiles":"Stars","Pétales":"Petals","Bulles":"Bubbles","Coucher de soleil":"Sunset","Clair de lune":"Moonlight","Crépuscule":"Dusk","Nuit bleue":"Blue night","Papillons":"Butterflies","Nuages":"Clouds","Pause":"Pause","Commencer":"Start","Arrêter":"Stop","Format 24 h":"24-hour clock","aujourd'hui":"today","Aujourd'hui…":"Today…"};
+window.__I18N_COMMON_R = [[/^« (.+) »$/, (m, a) => '“' + tr(a) + '”'],
+[/^(\d+) min$/, "$1 min"]];
+window.__I18N = { d: {"Horloge et date":"Clock and date","Calendrier du mois":"Monthly calendar","Liste de tâches":"To-do list","Suivi d'habitudes":"Habit tracker","Minuteur":"Timer","Avancée de l'année":"Year progress","Citation ou mot doux":"Quote or kind word","Compte à rebours":"Countdown","Texte libre":"Free text","Stickers":"Stickers","Atelier · Galerine":"Studio · Galerine","· Atelier":"· Studio","Compose ton fond d'écran, glisse les éléments sur l'aperçu, puis télécharge-le.":"Put your wallpaper together, drag the elements around the preview, then download it.","Crée ton fond d'écran : ta photo, un calendrier, tes tâches, un minuteur, une horloge, et des effets qui bougent. À télécharger en image ou en version animée.":"Make your own wallpaper: your photo, a calendar, your tasks, a timer, a clock and moving effects. Download it as an image or an animated version.","✨ Partir d'un modèle":"✨ Start from a template","💾 Mes créations":"💾 My creations","＋ Enregistrer cette création":"＋ Save this creation","1 · Format":"1 · Format","🖥 Ordinateur":"🖥 Computer","📱 Téléphone":"📱 Phone","2 · Fond":"2 · Background","📷 Choisir ma photo":"📷 Choose my photo","Tu peux aussi la glisser sur l'aperçu, ou la coller avec Ctrl + V.":"You can also drop it on the preview, or paste it with Ctrl + V.","Zoom":"Zoom","Cadrage horizontal":"Horizontal framing","Cadrage vertical":"Vertical framing","Luminosité":"Brightness","Flou":"Blur","Voile sombre (lisibilité)":"Dark veil (readability)","Vignette":"Vignette","Grain de film":"Film grain","3 · Éléments":"3 · Elements","✨ Ranger automatiquement":"✨ Arrange automatically","Sur l'aperçu : clique un élément pour le choisir, tire sa poignée pour l'agrandir, flèches pour l'ajuster, Suppr pour le masquer. Il s'aimante au centre.":"On the preview: click an element to select it, drag its handle to resize it, use the arrow keys to nudge it, Delete to hide it. It snaps to the centre.","4 · Style des cadres":"4 · Frame style","Verre sombre":"Dark glass","Verre clair":"Light glass","Papier":"Paper","Sans cadre":"No frame","Moderne":"Modern","Élégante":"Elegant","Arrondie":"Rounded","Manuscrite":"Handwritten","Opacité des cadres":"Frame opacity","Coins arrondis":"Rounded corners","5 · Ce qui bouge":"5 · What moves","version animée":"animated version","Intensité":"Intensity","Photo fixe":"Still photo","Zoom lent":"Slow zoom","Suit la souris":"Follows the mouse","✨ Traînée d'étincelles derrière la souris":"✨ Sparkle trail behind the mouse","🌬 Les effets s'écartent de la souris":"🌬 Effects move away from the mouse","💧 Une onde à chaque clic":"💧 A ripple on every click","Essaie-les directement sur l'aperçu.":"Try them right on the preview.","6 · Télécharger":"6 · Download","🖼 Télécharger l'image":"🖼 Download the image","Garder les effets sur l'image (figés)":"Keep the effects on the image (frozen)","📦 Ordinateur + téléphone d'un coup":"📦 Computer + phone in one go","✨ Télécharger la version animée":"✨ Download the animated version","La version animée s'ouvre dans un navigateur ou avec Lively Wallpaper (Windows) et Plash (Mac) : l'heure avance, les tâches se cochent d'un clic et le minuteur démarre en cliquant dessus.":"The animated version opens in a browser or with Lively Wallpaper (Windows) and Plash (Mac): the clock ticks, tasks are ticked off with a click and the timer starts when you click it.","Recommencer à zéro":"Start over","↔ Centrer":"↔ Centre","🙈 Masquer":"🙈 Hide","Plus petit":"Smaller","Plus grand":"Bigger","Centrer horizontalement":"Centre horizontally","Masquer (Suppr)":"Hide (Delete)","Glisse un élément pour le déplacer · poignée ou molette pour sa taille · bouge la souris pour voir les effets":"Drag an element to move it · handle or scroll wheel to resize · move the mouse to see the effects","Dégradé":"Gradient","Ma photo":"My photo","Ce fichier n'est pas une image.":"This file isn't an image.","Photo trop lourde pour être gardée entre deux visites, mais tu peux l'utiliser maintenant.":"This photo is too big to keep between visits, but you can use it now.","Ta photo est en place 🌸":"Your photo is in place 🌸","Cette image ne s'ouvre pas. Essaie un fichier JPG ou PNG.":"This image won't open. Try a JPG or PNG file.","Naturel":"Natural","🌅 Chaud":"🌅 Warm","🧊 Froid":"🧊 Cool","📼 Vintage":"📼 Vintage","🖤 Noir et blanc":"🖤 Black and white","💭 Rêve":"💭 Dreamy","🍬 Pastel":"🍬 Pastel","Le jour même est mis en couleur. Sur l'image, c'est le mois en cours.":"Today is highlighted. On the image, it shows the current month.","Titre":"Title","Une tâche par ligne":"One task per line","Une tâche par ligne. Dans la version animée, on les coche d'un clic.":"One task per line. In the animated version, you tick them off with a click.","Une habitude par ligne":"One habit per line","Jusqu'à 8 habitudes. Dans la version animée, clique la pastille du jour pour la cocher : la semaine se remplit.":"Up to 8 habits. In the animated version, click today's dot to tick it: the week fills up.","Nom":"Name","Durée":"Length","Année, mois et semaine qui avancent, pour garder le cap.":"The year, month and week moving along, to help you stay on course.","Ta phrase":"Your words","Auteur (facultatif)":"Author (optional)","Événement (ex. Vacances)":"Event (e.g. Holidays)","Ton texte":"Your text","Taille du texte":"Text size","Avec empattements":"With serifs","Dans un cadre":"In a frame","Couleur":"Colour","Aligné à gauche":"Left-aligned","Centré":"Centred","Aligné à droite":"Right-aligned","Fin":"Thin","Normal":"Normal","Épais":"Bold","La police suit le style choisi plus bas (Moderne, Élégante, Arrondie, Manuscrite).":"The font follows the style chosen below (Modern, Elegant, Rounded, Handwritten).","Colle des emojis":"Paste emojis","Jusqu'à 6 stickers. Clique pour en ajouter. Dans la version animée, ils se balancent doucement.":"Up to 6 stickers. Click to add one. In the animated version, they sway gently.","Taille":"Size","animé":"animated","nouveau":"new","Se met à jour seulement dans la version animée":"Only updates in the animated version","Autre couleur":"Other colour","🌸 Pétales":"🌸 Petals","❄️ Neige":"❄️ Snow","🌧 Pluie":"🌧 Rain","✨ Lucioles":"✨ Fireflies","🫧 Bulles":"🫧 Bubbles","🍁 Feuilles":"🍁 Leaves","⭐ Étoiles":"⭐ Stars","💗 Cœurs":"💗 Hearts","🎉 Confettis":"🎉 Confetti","L'image se pose directement comme fond d'écran : clic droit › Définir comme arrière-plan.":"The image can be set as your wallpaper straight away: right-click › Set as background.","Focus étude":"Study focus","Café cosy":"Cosy café","Kawaii":"Kawaii","Zen":"Zen","Nuit étoilée":"Starry night","C'est la fête":"Party time","Enregistre tes compositions pour y revenir plus tard ou en garder plusieurs (une pour le travail, une pour le week-end…).":"Save your designs to come back to them later or keep several (one for work, one for the weekend…).","Ouvrir cette création":"Open this creation","Nom de cette création :":"Name of this creation:","Sans nom":"Untitled","Création enregistrée 💾":"Creation saved 💾","Enregistrée, mais sans la photo (trop lourde pour le navigateur).":"Saved, but without the photo (too big for the browser).","Plus de place : supprime une ancienne création.":"Out of space: delete an older creation.","Préparation de l'image…":"Preparing the image…","Image téléchargée ✨":"Image downloaded ✨","Préparation des deux images…":"Preparing both images…","Les deux images sont téléchargées ✨":"Both images are downloaded ✨","Préparation de la version animée…":"Preparing the animated version…","Version animée téléchargée ✨":"Animated version downloaded ✨","Tout remettre comme au début ? Ta photo et tes éléments seront effacés de l'atelier (tes créations enregistrées restent).":"Reset everything? Your photo and elements will be cleared from the Studio (your saved creations stay).","Glisse un élément pour le déplacer · molette dessus pour changer sa taille":"Drag an element to move it · scroll over it to resize","mochis":"Squishy mochi","bulles savon":"Soap bubbles","galaxie":"Galaxy","jardin pousse":"Growing garden","pluie musicale":"Musical rain","foret lucioles":"Firefly forest","jardin zen":"Zen garden","chambre lofi":"Lo-fi bedroom","chat dodo":"Sleepy cat","ruelle tokyo":"Tokyo alley","cafe pluie":"Rainy café","nuages pastel":"Cotton-candy sky","fuji printemps":"Fuji in spring","ville crepuscule":"City at dusk","meduses":"Jellyfish","ocean couchant":"Ocean at sunset","campagne ete":"Summer countryside","etang koi":"Koi pond","ciel etoile":"Starry sky","lampe lave":"Lava lamp","fenetre pluie":"Rainy window","feu de camp":"Campfire","prairie":"Windy meadow"}, r: [[/^Ajouter la journée \(de (\d+) h à (\d+) h\)$/, "Add the day (from $1:00 to $2:00)"],
+[/^Modèle « (.+) » appliqué\. À toi de le personnaliser ✨$/, (m, a) => `“${tr(a)}” template applied. Now make it yours ✨`],
+[/^Supprimer « (.+) » \?$/, "Delete “$1”?"],
+[/^« (.+) » est ouverte$/, "“$1” is open"],
+[/^Création du (.+)$/, "Creation of $1"],
+[/^Sur l'image, (.+) ne sont pas inclus, car ils changent avec le temps\. Ils fonctionnent dans la version animée\.$/, (m, a) => `On the image, ${a.split(', ').map(x => { const k = x.charAt(0).toUpperCase() + x.slice(1); const t = tr(k); return t === k ? x : t.toLowerCase(); }).join(', ')} are left out, since they change over time. They work in the animated version.`]] };
+})();
+</script>
+<script>// Galerine · langue. Le français est écrit dans la page ; en anglais, ce petit traducteur remplace les textes
+// à l'affichage (page, dessins sur la toile, dates, boîtes de dialogue) à partir du dictionnaire de la page.
+(function () {
+  var P = window.__I18N || { d: {}, r: [] }, L = null;
+  try {
+    var q = new URLSearchParams(location.search).get('lang');
+    if (q === 'fr' || q === 'en') { L = q; localStorage.setItem('galerine-lang', q); } else L = localStorage.getItem('galerine-lang');
+  } catch (e) {}
+  if (L !== 'fr' && L !== 'en') L = /^fr\b/i.test(navigator.language || '') ? 'fr' : 'en';
+  var set = function (l) {
+    try { localStorage.setItem('galerine-lang', l); } catch (e) {}
+    var u = new URL(location.href); u.searchParams.set('lang', l); location.replace(u.href);
+  };
+  // petit bouton FR · EN
+  var toggle = function (parent, cls) {
+    if (!parent) return;
+    var w = document.createElement('div'); w.className = 'gl-lang ' + (cls || ''); w.setAttribute('translate', 'no');
+    w.innerHTML = '<span>🌐</span><button data-l="fr">FR</button><button data-l="en">EN</button>';
+    w.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.dataset.l === L); b.onclick = function () { if (b.dataset.l !== L) set(b.dataset.l); }; });
+    parent.appendChild(w); return w;
+  };
+  var css = '.gl-lang{display:flex;align-items:center;gap:4px;font:600 12px/1 system-ui,sans-serif;margin-top:10px}.gl-lang span{opacity:.7;margin-right:2px}.gl-lang button{border:1px solid rgba(128,128,128,.35);background:transparent;color:inherit;border-radius:999px;padding:4px 9px;font:inherit;cursor:pointer;opacity:.7}.gl-lang button.on{opacity:1;background:rgba(255,255,255,.55);color:#2a2430;border-color:transparent}';
+  window.GI18N = { lang: L, set: set, toggle: toggle, tr: function (s) { return s; } };
+  var addCss = function () { var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st); };
+  // les fonds d'écran : le bouton se place au bas de leurs réglages
+  var autoToggle = function () { var s = document.querySelector('#settings .body'); if (s && !document.querySelector('#settings .gl-lang')) toggle(s); };
+  if (L === 'fr') { document.addEventListener('DOMContentLoaded', function () { addCss(); autoToggle(); }); return; }
+
+  var D = Object.assign({}, window.__I18N_COMMON || {}, P.d), R = (P.r || []).concat(window.__I18N_COMMON_R || []), cache = new Map();
+  var tr = function (s) {
+    if (typeof s !== 'string' || !s) return s;
+    var hit = cache.get(s); if (hit !== undefined) return hit;
+    var k = s.replace(/\s+/g, ' ').trim(), out = s;
+    if (k) {
+      var v = D[k];
+      if (v === undefined) for (var i = 0; i < R.length; i++) { if (R[i][0].test(k)) { v = k.replace(R[i][0], R[i][1]); break; } }
+      if (v !== undefined) { var m = s.match(/^\s*/)[0], n = s.match(/\s*$/)[0]; out = m + v + n; }
+    }
+    if (cache.size > 5000) cache.clear(); cache.set(s, out); return out;
+  };
+  window.GI18N.tr = tr;
+  document.documentElement.lang = 'en';
+  // dessins sur la toile
+  var C = CanvasRenderingContext2D.prototype;
+  ['fillText', 'strokeText', 'measureText'].forEach(function (f) { var o = C[f]; C[f] = function (t) { var a = Array.prototype.slice.call(arguments); a[0] = tr(String(t)); return o.apply(this, a); }; });
+  // dates et heures
+  var fixLoc = function (l) { return typeof l === 'string' && /^fr/i.test(l) ? 'en-US' : Array.isArray(l) ? l.map(fixLoc) : l; };
+  ['toLocaleDateString', 'toLocaleTimeString', 'toLocaleString'].forEach(function (f) { var o = Date.prototype[f]; Date.prototype[f] = function (l, opt) { return o.call(this, fixLoc(l) || 'en-US', opt); }; });
+  var DTF = Intl.DateTimeFormat; Intl.DateTimeFormat = function (l, o) { return new DTF(fixLoc(l) || 'en-US', o); }; Intl.DateTimeFormat.prototype = DTF.prototype; Intl.DateTimeFormat.supportedLocalesOf = DTF.supportedLocalesOf;
+  // boîtes de dialogue
+  ['alert', 'confirm'].forEach(function (f) { var o = window[f]; window[f] = function (m) { return o.call(window, tr(String(m))); }; });
+  var op = window.prompt; window.prompt = function (m, d) { return op.call(window, tr(String(m)), d === undefined ? d : tr(String(d))); };
+  // la page
+  var ATTR = ['placeholder', 'title', 'aria-label', 'alt'];
+  var walk = function (n) {
+    if (n.nodeType === 3) { var p = n.parentNode; if (p && (p.nodeName === 'SCRIPT' || p.nodeName === 'STYLE' || p.nodeName === 'TEXTAREA')) return; var t = tr(n.nodeValue); if (t !== n.nodeValue) n.nodeValue = t; return; }
+    if (n.nodeType !== 1 || n.nodeName === 'SCRIPT' || n.nodeName === 'STYLE') return;
+    if (n.hasAttribute('data-en')) { var h = n.getAttribute('data-en'); n.removeAttribute('data-en'); n.innerHTML = h; }
+    for (var i = 0; i < ATTR.length; i++) { var a = n.getAttribute(ATTR[i]); if (a) { var b = tr(a); if (b !== a) n.setAttribute(ATTR[i], b); } }
+    if (n.nodeName === 'INPUT' && (n.type === 'button' || n.type === 'submit') && n.value) n.value = tr(n.value);
+    for (var c = n.firstChild; c; c = c.nextSibling) walk(c);
+  };
+  var start = function () {
+    addCss(); document.title = tr(document.title); walk(document.body); autoToggle();
+    new MutationObserver(function (ms) {
+      for (var i = 0; i < ms.length; i++) {
+        var m = ms[i];
+        if (m.type === 'childList') for (var j = 0; j < m.addedNodes.length; j++) walk(m.addedNodes[j]);
+        else if (m.type === 'characterData') walk(m.target);
+        else if (m.type === 'attributes') { var a = m.target.getAttribute(m.attributeName), b = tr(a); if (a && b !== a) m.target.setAttribute(m.attributeName, b); }
+      }
+    }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTR });
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script><!--/i18n-->
+
+
+
+
+
+
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Atelier · Galerine</title>
 <meta name="description" content="Crée ton fond d'écran : ta photo, un calendrier, tes tâches, un minuteur, une horloge, et des effets qui bougent. À télécharger en image ou en version animée.">
@@ -84,6 +188,7 @@
   .tip{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.88);backdrop-filter:blur(8px);border-radius:999px;padding:8px 16px;font-size:12.5px;color:var(--soft);box-shadow:0 4px 14px rgba(0,0,0,.08);white-space:nowrap}
   .toast{position:fixed;bottom:22px;left:calc(50% + 190px);transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:11px 18px;border-radius:999px;font-size:13.5px;opacity:0;transition:.35s;pointer-events:none;z-index:9}
   .toast.show{opacity:1;transform:translate(-50%,0)}
+  .gl-lang.side button.on{background:#2f2a33;color:#fff}
   @media (max-width:860px){
     body{grid-template-columns:1fr;grid-template-rows:56vh auto;overflow:auto}
     main{grid-row:1;height:56vh;padding:16px}
@@ -168,9 +273,15 @@
 <script id="moteur">
 const GR = (() => {
   const TAU = Math.PI * 2;
-  const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
-  const JOURS = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
-  const JOURS_LONG = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+  // langue : cfg.lang ('fr' ou 'en'), choisie dans l'atelier et gardée dans la version animée
+  const FR = { mois: ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'], j: ['D', 'L', 'M', 'M', 'J', 'V', 'S'], jl: ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'], lun: ['L', 'M', 'M', 'J', 'V', 'S', 'D'] };
+  const EN = { mois: ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'], j: ['S', 'M', 'T', 'W', 'T', 'F', 'S'], jl: ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'], lun: ['M', 'T', 'W', 'T', 'F', 'S', 'S'] };
+  const MOT_EN = { 'Mes tâches': 'My tasks', 'Ajoute tes tâches dans l\'atelier': 'Add your tasks in the Studio', 'Concentration': 'Focus', '❚❚  en cours · clic pour pause': '❚❚  running · click to pause', '▶  clic pour démarrer': '▶  click to start',
+    'Le grand jour': 'The big day', 'jours': 'days', 'jour': 'day', 'C\'est aujourd\'hui ! 🎉': 'It\'s today! 🎉', 'C\'est passé ✨': 'It\'s over ✨', 'Mes habitudes': 'My habits', 'Ajoute tes habitudes dans l\'atelier': 'Add your habits in the Studio',
+    'Semaine': 'Week', 'Journée': 'Day', 'Vacances': 'Holidays', 'Boire un grand verre d\'eau': 'Drink a big glass of water', 'Ma tâche la plus importante': 'My most important task', 'Marcher 20 minutes': 'Walk for 20 minutes',
+    'Lire 10 pages': 'Read 10 pages', 'Bouger': 'Move', 'Dormir avant 23 h': 'Sleep before 11 pm', 'Petit à petit, l\'oiseau fait son nid.': 'Little by little, the bird builds its nest.', 'Une chose à la fois': 'One thing at a time', 'Rêve grand': 'Dream big', 'Bientôt !': 'Soon!' };
+  let L = FR, enLang = false, MOIS = FR.mois, JOURS = FR.j, JOURS_LONG = FR.jl;
+  const mot = s => (enLang && MOT_EN[s]) || s;
   const LIVE = { horloge: 1, minuteur: 1, rebours: 1 };
   const rand = (a, b) => a + Math.random() * (b - a);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -243,6 +354,7 @@ const GR = (() => {
     c.beginPath(); c.roundRect(x + .5, y + .5, w - 1, h - 1, r); c.strokeStyle = T.line; c.lineWidth = Math.max(1, 1.5 * u); c.stroke();
   }
   function txt(c, s, x, y, size, T, o = {}) {
+    s = mot(s);
     c.font = `${o.italic ? 'italic ' : ''}${o.weight || 400} ${size}px ${o.serif ? SERIF : SANS}`;
     c.fillStyle = o.color || T.ink; c.textAlign = o.align || 'left'; c.textBaseline = o.base || 'alphabetic';
     if (T.shadow) { c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = size * .3; c.shadowOffsetY = size * .04; }
@@ -277,7 +389,7 @@ const GR = (() => {
       let hh = now.getHours(), suf = '';
       if (w.h24 === false) { suf = hh < 12 ? ' am' : ' pm'; hh = hh % 12 || 12; }
       const time = (w.h24 === false ? String(hh) : String(hh).padStart(2, '0')) + ':' + String(now.getMinutes()).padStart(2, '0');
-      const ds = cap(`${JOURS_LONG[now.getDay()]} ${now.getDate()} ${MOIS[now.getMonth()]}`);
+      const ds = enLang ? cap(JOURS_LONG[now.getDay()]) + ', ' + cap(MOIS[now.getMonth()]) + ' ' + now.getDate() : cap(`${JOURS_LONG[now.getDay()]} ${now.getDate()} ${MOIS[now.getMonth()]}`);
       const bw = 470 * u, bh = 220 * u;
       return { bw, bh, draw(x, y) {
         txt(c, time, x + bw / 2, y + 140 * u, 132 * u, T, { weight: 200, align: 'center' });
@@ -387,7 +499,7 @@ const GR = (() => {
       return { bw, bh, draw(x, y) {
         const hits = [];
         txt(c, w.title || 'Mes habitudes', x + pad, y + pad + 26 * u, 30 * u, T, { weight: 600, serif: true });
-        ['L', 'M', 'M', 'J', 'V', 'S', 'D'].forEach((j, i) => txt(c, j, x + pad + nameW + i * cw + cw / 2, y + pad + 70 * u, 17 * u, T, { align: 'center', weight: 600, color: T.soft }));
+        L.lun.forEach((j, i) => txt(c, j, x + pad + nameW + i * cw + cw / 2, y + pad + 70 * u, 17 * u, T, { align: 'center', weight: 600, color: T.soft }));
         if (!items.length) txt(c, 'Ajoute tes habitudes dans l\'atelier', x + pad, y + pad + 86 * u + rowH / 2, 21 * u, T, { color: T.soft, base: 'middle', italic: true });
         items.forEach((h, r) => {
           const cy = y + pad + 86 * u + r * rowH + rowH / 2, log = (w.log || {})[r] || {};
@@ -505,6 +617,7 @@ const GR = (() => {
   // live : effets animés et éléments qui changent ; forImage : on retire les éléments qui ne vivent qu'en version animée
   function render(c, S, t, now, live, forImage) {
     const T = theme(S.cfg), u0 = Math.min(S.W, S.H) / 1080;
+    enLang = S.cfg.lang === 'en'; L = enLang ? EN : FR; MOIS = L.mois; JOURS = L.j; JOURS_LONG = L.jl;
     [SANS, SERIF] = FONTS[S.cfg.font] || FONTS.moderne;
     S.timers = S.timers || {}; S.live = live;
     S.tf = live ? motionTf(S, t) : { s: 1, dx: 0, dy: 0 };
@@ -588,6 +701,7 @@ function lecteur() {
 (() => {
 'use strict';
 const $ = id => document.getElementById(id);
+const ENG = GI18N.lang === 'en';
 const SCENES = ['mochis', 'bulles-savon', 'galaxie', 'jardin-pousse', 'pluie-musicale', 'foret-lucioles', 'jardin-zen', 'chambre-lofi', 'chat-dodo', 'ruelle-tokyo', 'cafe-pluie', 'nuages-pastel', 'fuji-printemps', 'ville-crepuscule', 'meduses', 'ocean-couchant', 'campagne-ete', 'etang-koi', 'ciel-etoile', 'lampe-lave', 'fenetre-pluie', 'feu-de-camp', 'prairie'];
 const GRADS = [['#ffd9e4', '#f6b38e', '#9a8cf0'], ['#a1c4fd', '#c2e9fb', '#e6f7f4'], ['#0f2027', '#203a43', '#2c5364'], ['#fbe3c4', '#f2a679', '#8e5b8a'], ['#fdfbfb', '#ebedee', '#d7d2cc'], ['#1f1c2c', '#928dab', '#f4c4f3']];
 const ACCENTS = ['#ff8a65', '#e07a9a', '#9a8cf0', '#4fb3a4', '#f2b544', '#5b8def'];
@@ -602,13 +716,13 @@ const plus30 = () => { const d = new Date(); d.setDate(d.getDate() + 30); return
 const WDEF = {
   horloge: { on: true, h24: true },
   calendrier: { on: true },
-  taches: { on: true, title: 'Mes tâches', items: [{ t: 'Boire un grand verre d\'eau', done: false }, { t: 'Ma tâche la plus importante', done: false }, { t: 'Marcher 20 minutes', done: false }] },
-  habitudes: { on: false, title: 'Mes habitudes', items: ['Lire 10 pages', 'Bouger', 'Dormir avant 23 h'], log: {} },
-  minuteur: { on: false, dur: 25, label: 'Concentration' },
+  taches: { on: true, title: ENG ? 'My tasks' : 'Mes tâches', items: (ENG ? ['Drink a big glass of water', 'My most important task', 'Walk for 20 minutes'] : ['Boire un grand verre d\'eau', 'Ma tâche la plus importante', 'Marcher 20 minutes']).map(t => ({ t, done: false })) },
+  habitudes: { on: false, title: ENG ? 'My habits' : 'Mes habitudes', items: ENG ? ['Read 10 pages', 'Move', 'Sleep before 11 pm'] : ['Lire 10 pages', 'Bouger', 'Dormir avant 23 h'], log: {} },
+  minuteur: { on: false, dur: 25, label: ENG ? 'Focus' : 'Concentration' },
   progression: { on: false, jour: true, debut: 8, fin: 22 },
-  citation: { on: false, text: 'Petit à petit, l\'oiseau fait son nid.', author: '' },
-  rebours: { on: false, title: 'Vacances', date: plus30() },
-  texte: { on: false, text: 'Une chose à la fois', size: 72, weight: 600, serif: false, align: 'center', color: '#ffffff', panel: false },
+  citation: { on: false, text: ENG ? 'Little by little, the bird builds its nest.' : 'Petit à petit, l\'oiseau fait son nid.', author: '' },
+  rebours: { on: false, title: ENG ? 'Holidays' : 'Vacances', date: plus30() },
+  texte: { on: false, text: ENG ? 'One thing at a time' : 'Une chose à la fois', size: 72, weight: 600, serif: false, align: 'center', color: '#ffffff', panel: false },
   sticker: { on: false, emoji: '🌸🐱☕' },
 };
 const DEFAULT = () => ({
@@ -652,8 +766,8 @@ function bgSrc(full, c = cfg) {
 const cv = $('stage'), ctx = cv.getContext('2d'), wrapEl = $('wrap'), mainEl = wrapEl.parentElement;
 const S = { cfg, mouse: { x: .5, y: .5 } };
 let img = null, imgSrc = null, last = performance.now(), T0 = last, dirty = true;
-const LIVE_KEYS = ['widgets', 'style', 'accent', 'motion', 'font', 'glassOp', 'radius', 'trainee', 'fuir', 'ondes'];
-function cfgForRender(c = cfg) { const o = Object.assign({}, c); o.photo = Object.assign({}, c.photo, { grad: c.bgKind === 'grad' ? GRADS[c.grad] : undefined }); return o; }
+const LIVE_KEYS = ['lang', 'widgets', 'style', 'accent', 'motion', 'font', 'glassOp', 'radius', 'trainee', 'fuir', 'ondes'];
+function cfgForRender(c = cfg) { const o = Object.assign({}, c, { lang: GI18N.lang }); o.photo = Object.assign({}, c.photo, { grad: c.bgKind === 'grad' ? GRADS[c.grad] : undefined }); return o; }
 async function ensureImg() {
   const src = bgSrc(false);
   if (src === imgSrc) return;
@@ -681,7 +795,7 @@ function loop(now) {
   requestAnimationFrame(loop);
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   if (dirty) rebuild();
-  for (const k of LIVE_KEYS) S.cfg[k] = cfg[k];
+  for (const k of LIVE_KEYS) S.cfg[k] = k === 'lang' ? GI18N.lang : cfg[k];
   GR.stepFx(S, dt);
   GR.render(ctx, S, (now - T0) / 1000, new Date(), true, false);
   const dpr = cv.width / cv.getBoundingClientRect().width || 1;
@@ -903,8 +1017,8 @@ const PRESETS = [
   { n: 'Café cosy', e: '☕', scene: 'cafe-pluie', style: 'papier', font: 'elegante', accent: '#c47a52', effects: ['pluie'], motion: 'zoom', on: ['horloge', 'calendrier', 'citation'], radius: 14 },
   { n: 'Kawaii', e: '🐱', scene: 'nuages-pastel', style: 'clair', font: 'arrondie', accent: '#e07a9a', effects: ['coeurs'], motion: 'zoom', on: ['taches', 'habitudes', 'sticker', 'horloge'], radius: 40, sticker: '🐱🌸🍓' },
   { n: 'Zen', e: '🌸', scene: 'jardin-zen', style: 'nu', font: 'elegante', accent: '#e07a9a', effects: ['petales'], motion: 'zoom', on: ['horloge', 'citation'], fuir: true },
-  { n: 'Nuit étoilée', e: '🌙', scene: 'galaxie', style: 'sombre', font: 'moderne', accent: '#5b8def', effects: ['etoiles', 'lucioles'], motion: 'souris', on: ['horloge', 'rebours', 'texte'], texte: 'Rêve grand', trainee: true },
-  { n: 'C\'est la fête', e: '🎉', scene: 'campagne-ete', style: 'clair', font: 'manuscrite', accent: '#ff8a65', effects: ['confettis'], motion: 'zoom', on: ['rebours', 'texte', 'sticker'], texte: 'Bientôt !', sticker: '🎈🎉🎂', ondes: true },
+  { n: 'Nuit étoilée', e: '🌙', scene: 'galaxie', style: 'sombre', font: 'moderne', accent: '#5b8def', effects: ['etoiles', 'lucioles'], motion: 'souris', on: ['horloge', 'rebours', 'texte'], texte: ENG ? 'Dream big' : 'Rêve grand', trainee: true },
+  { n: 'C\'est la fête', e: '🎉', scene: 'campagne-ete', style: 'clair', font: 'manuscrite', accent: '#ff8a65', effects: ['confettis'], motion: 'zoom', on: ['rebours', 'texte', 'sticker'], texte: ENG ? 'Soon!' : 'Bientôt !', sticker: '🎈🎉🎂', ondes: true },
 ];
 const pr = $('presets');
 PRESETS.forEach(p => {
@@ -1001,6 +1115,7 @@ $('reset').addEventListener('click', () => {
 });
 
 /* ---------- démarrage ---------- */
+document.querySelector('aside .note').after(GI18N.toggle(document.querySelector('aside'), 'side'));
 syncAll(); renderMine();
 window.addEventListener('resize', layoutStage);
 layoutStage(); ensureImg();

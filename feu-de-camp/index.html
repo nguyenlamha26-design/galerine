@@ -2,6 +2,105 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<!--i18n--><script>
+(function () { var H = (function () {
+  var tr = function (x) { return window.GI18N ? GI18N.tr(x) : x; };
+  var s = function (n, one, many) { return +n > 1 ? many : one; };
+  var W = { janvier: 'January', 'février': 'February', mars: 'March', avril: 'April', mai: 'May', juin: 'June', juillet: 'July', 'août': 'August', septembre: 'September', octobre: 'October', novembre: 'November', 'décembre': 'December',
+    'janv.': 'Jan', 'févr.': 'Feb', 'avr.': 'Apr', 'juil.': 'Jul', 'sept.': 'Sep', 'oct.': 'Oct', 'nov.': 'Nov', 'déc.': 'Dec',
+    dimanche: 'Sunday', lundi: 'Monday', mardi: 'Tuesday', mercredi: 'Wednesday', jeudi: 'Thursday', vendredi: 'Friday', samedi: 'Saturday' };
+  var M = function (w) { var k = w.toLowerCase(); return W[k] || (k === 'mars' ? 'Mar' : k === 'mai' ? 'May' : k === 'juin' ? 'Jun' : w); };
+  window.__I18N_MOT = M;
+  return { tr: tr, s: s, M: M };
+})(), tr = H.tr, s = H.s, M = H.M;
+window.__I18N_COMMON = {"Réglages":"Settings","Fermer":"Close","Réduire / déplier":"Collapse / expand","Ajouter":"Add","Retirer":"Remove","Supprimer":"Delete","Glisser pour déplacer · double-clic pour réduire":"Drag to move · double-click to collapse","Pluie":"Rain","Vent":"Wind","Ciel":"Sky","Nuit":"Night","Jour":"Day","Matin":"Morning","Midi":"Noon","Heure":"Time","Moment":"Time of day","Couleurs":"Colours","Lumière":"Light","Ambiance":"Mood","Volume":"Volume","Vitesse":"Speed","Étoiles":"Stars","Pétales":"Petals","Bulles":"Bubbles","Coucher de soleil":"Sunset","Clair de lune":"Moonlight","Crépuscule":"Dusk","Nuit bleue":"Blue night","Papillons":"Butterflies","Nuages":"Clouds","Pause":"Pause","Commencer":"Start","Arrêter":"Stop","Format 24 h":"24-hour clock","aujourd'hui":"today","Aujourd'hui…":"Today…"};
+window.__I18N_COMMON_R = [[/^« (.+) »$/, (m, a) => '“' + tr(a) + '”'],
+[/^(\d+) min$/, "$1 min"]];
+window.__I18N = { d: {"Feu de camp":"Campfire","Respirer":"Breathe","Cohérence cardiaque · 5 s / 5 s":"Coherent breathing · 5 s / 5 s","Respiration carrée · 4-4-4-4":"Box breathing · 4-4-4-4","Détente du soir · 4-7-8":"Evening wind-down · 4-7-8","Douce · 4 s / 6 s":"Gentle · 4 s / 6 s","Prêt·e ?":"Ready?","Le feu respire avec toi.":"The fire breathes with you.","Fin de journée":"End of day","Nuit d'hiver":"Winter night","Taille du feu":"Fire size","Étincelles":"Sparks","Crépitement du feu":"Crackling fire","Afficher « Respirer »":"Show “Breathe”","Clic sur le feu : ajouter une bûche":"Click the fire: add a log","Glisser dans les flammes : attiser les braises":"Drag through the flames: stir the embers","Clic ailleurs : une pluie d'étincelles":"Click elsewhere: a shower of sparks","Inspire":"Breathe in","Expire":"Breathe out","Retiens":"Hold","Laisse tes épaules descendre…":"Let your shoulders drop…"}, r: [[/^Bravo : (\d+) cycles? 🔥$/, (m, n) => `Well done: ${n} ${s(n, 'cycle', 'cycles')} 🔥`]] };
+})();
+</script>
+<script>// Galerine · langue. Le français est écrit dans la page ; en anglais, ce petit traducteur remplace les textes
+// à l'affichage (page, dessins sur la toile, dates, boîtes de dialogue) à partir du dictionnaire de la page.
+(function () {
+  var P = window.__I18N || { d: {}, r: [] }, L = null;
+  try {
+    var q = new URLSearchParams(location.search).get('lang');
+    if (q === 'fr' || q === 'en') { L = q; localStorage.setItem('galerine-lang', q); } else L = localStorage.getItem('galerine-lang');
+  } catch (e) {}
+  if (L !== 'fr' && L !== 'en') L = /^fr\b/i.test(navigator.language || '') ? 'fr' : 'en';
+  var set = function (l) {
+    try { localStorage.setItem('galerine-lang', l); } catch (e) {}
+    var u = new URL(location.href); u.searchParams.set('lang', l); location.replace(u.href);
+  };
+  // petit bouton FR · EN
+  var toggle = function (parent, cls) {
+    if (!parent) return;
+    var w = document.createElement('div'); w.className = 'gl-lang ' + (cls || ''); w.setAttribute('translate', 'no');
+    w.innerHTML = '<span>🌐</span><button data-l="fr">FR</button><button data-l="en">EN</button>';
+    w.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.dataset.l === L); b.onclick = function () { if (b.dataset.l !== L) set(b.dataset.l); }; });
+    parent.appendChild(w); return w;
+  };
+  var css = '.gl-lang{display:flex;align-items:center;gap:4px;font:600 12px/1 system-ui,sans-serif;margin-top:10px}.gl-lang span{opacity:.7;margin-right:2px}.gl-lang button{border:1px solid rgba(128,128,128,.35);background:transparent;color:inherit;border-radius:999px;padding:4px 9px;font:inherit;cursor:pointer;opacity:.7}.gl-lang button.on{opacity:1;background:rgba(255,255,255,.55);color:#2a2430;border-color:transparent}';
+  window.GI18N = { lang: L, set: set, toggle: toggle, tr: function (s) { return s; } };
+  var addCss = function () { var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st); };
+  // les fonds d'écran : le bouton se place au bas de leurs réglages
+  var autoToggle = function () { var s = document.querySelector('#settings .body'); if (s && !document.querySelector('#settings .gl-lang')) toggle(s); };
+  if (L === 'fr') { document.addEventListener('DOMContentLoaded', function () { addCss(); autoToggle(); }); return; }
+
+  var D = Object.assign({}, window.__I18N_COMMON || {}, P.d), R = (P.r || []).concat(window.__I18N_COMMON_R || []), cache = new Map();
+  var tr = function (s) {
+    if (typeof s !== 'string' || !s) return s;
+    var hit = cache.get(s); if (hit !== undefined) return hit;
+    var k = s.replace(/\s+/g, ' ').trim(), out = s;
+    if (k) {
+      var v = D[k];
+      if (v === undefined) for (var i = 0; i < R.length; i++) { if (R[i][0].test(k)) { v = k.replace(R[i][0], R[i][1]); break; } }
+      if (v !== undefined) { var m = s.match(/^\s*/)[0], n = s.match(/\s*$/)[0]; out = m + v + n; }
+    }
+    if (cache.size > 5000) cache.clear(); cache.set(s, out); return out;
+  };
+  window.GI18N.tr = tr;
+  document.documentElement.lang = 'en';
+  // dessins sur la toile
+  var C = CanvasRenderingContext2D.prototype;
+  ['fillText', 'strokeText', 'measureText'].forEach(function (f) { var o = C[f]; C[f] = function (t) { var a = Array.prototype.slice.call(arguments); a[0] = tr(String(t)); return o.apply(this, a); }; });
+  // dates et heures
+  var fixLoc = function (l) { return typeof l === 'string' && /^fr/i.test(l) ? 'en-US' : Array.isArray(l) ? l.map(fixLoc) : l; };
+  ['toLocaleDateString', 'toLocaleTimeString', 'toLocaleString'].forEach(function (f) { var o = Date.prototype[f]; Date.prototype[f] = function (l, opt) { return o.call(this, fixLoc(l) || 'en-US', opt); }; });
+  var DTF = Intl.DateTimeFormat; Intl.DateTimeFormat = function (l, o) { return new DTF(fixLoc(l) || 'en-US', o); }; Intl.DateTimeFormat.prototype = DTF.prototype; Intl.DateTimeFormat.supportedLocalesOf = DTF.supportedLocalesOf;
+  // boîtes de dialogue
+  ['alert', 'confirm'].forEach(function (f) { var o = window[f]; window[f] = function (m) { return o.call(window, tr(String(m))); }; });
+  var op = window.prompt; window.prompt = function (m, d) { return op.call(window, tr(String(m)), d === undefined ? d : tr(String(d))); };
+  // la page
+  var ATTR = ['placeholder', 'title', 'aria-label', 'alt'];
+  var walk = function (n) {
+    if (n.nodeType === 3) { var p = n.parentNode; if (p && (p.nodeName === 'SCRIPT' || p.nodeName === 'STYLE' || p.nodeName === 'TEXTAREA')) return; var t = tr(n.nodeValue); if (t !== n.nodeValue) n.nodeValue = t; return; }
+    if (n.nodeType !== 1 || n.nodeName === 'SCRIPT' || n.nodeName === 'STYLE') return;
+    if (n.hasAttribute('data-en')) { var h = n.getAttribute('data-en'); n.removeAttribute('data-en'); n.innerHTML = h; }
+    for (var i = 0; i < ATTR.length; i++) { var a = n.getAttribute(ATTR[i]); if (a) { var b = tr(a); if (b !== a) n.setAttribute(ATTR[i], b); } }
+    if (n.nodeName === 'INPUT' && (n.type === 'button' || n.type === 'submit') && n.value) n.value = tr(n.value);
+    for (var c = n.firstChild; c; c = c.nextSibling) walk(c);
+  };
+  var start = function () {
+    addCss(); document.title = tr(document.title); walk(document.body); autoToggle();
+    new MutationObserver(function (ms) {
+      for (var i = 0; i < ms.length; i++) {
+        var m = ms[i];
+        if (m.type === 'childList') for (var j = 0; j < m.addedNodes.length; j++) walk(m.addedNodes[j]);
+        else if (m.type === 'characterData') walk(m.target);
+        else if (m.type === 'attributes') { var a = m.target.getAttribute(m.attributeName), b = tr(a); if (a && b !== a) m.target.setAttribute(m.attributeName, b); }
+      }
+    }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTR });
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script><!--/i18n-->
+
+
+
+
+
+
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Feu de camp</title>
 <style>

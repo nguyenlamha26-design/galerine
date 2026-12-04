@@ -2,6 +2,105 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<!--i18n--><script>
+(function () { var H = (function () {
+  var tr = function (x) { return window.GI18N ? GI18N.tr(x) : x; };
+  var s = function (n, one, many) { return +n > 1 ? many : one; };
+  var W = { janvier: 'January', 'février': 'February', mars: 'March', avril: 'April', mai: 'May', juin: 'June', juillet: 'July', 'août': 'August', septembre: 'September', octobre: 'October', novembre: 'November', 'décembre': 'December',
+    'janv.': 'Jan', 'févr.': 'Feb', 'avr.': 'Apr', 'juil.': 'Jul', 'sept.': 'Sep', 'oct.': 'Oct', 'nov.': 'Nov', 'déc.': 'Dec',
+    dimanche: 'Sunday', lundi: 'Monday', mardi: 'Tuesday', mercredi: 'Wednesday', jeudi: 'Thursday', vendredi: 'Friday', samedi: 'Saturday' };
+  var M = function (w) { var k = w.toLowerCase(); return W[k] || (k === 'mars' ? 'Mar' : k === 'mai' ? 'May' : k === 'juin' ? 'Jun' : w); };
+  window.__I18N_MOT = M;
+  return { tr: tr, s: s, M: M };
+})(), tr = H.tr, s = H.s, M = H.M;
+window.__I18N_COMMON = {"Réglages":"Settings","Fermer":"Close","Réduire / déplier":"Collapse / expand","Ajouter":"Add","Retirer":"Remove","Supprimer":"Delete","Glisser pour déplacer · double-clic pour réduire":"Drag to move · double-click to collapse","Pluie":"Rain","Vent":"Wind","Ciel":"Sky","Nuit":"Night","Jour":"Day","Matin":"Morning","Midi":"Noon","Heure":"Time","Moment":"Time of day","Couleurs":"Colours","Lumière":"Light","Ambiance":"Mood","Volume":"Volume","Vitesse":"Speed","Étoiles":"Stars","Pétales":"Petals","Bulles":"Bubbles","Coucher de soleil":"Sunset","Clair de lune":"Moonlight","Crépuscule":"Dusk","Nuit bleue":"Blue night","Papillons":"Butterflies","Nuages":"Clouds","Pause":"Pause","Commencer":"Start","Arrêter":"Stop","Format 24 h":"24-hour clock","aujourd'hui":"today","Aujourd'hui…":"Today…"};
+window.__I18N_COMMON_R = [[/^« (.+) »$/, (m, a) => '“' + tr(a) + '”'],
+[/^(\d+) min$/, "$1 min"]];
+window.__I18N = { d: {"Galerine · Fonds d'écran vivants":"Galerine · Living wallpapers","Des fonds d'écran animés, calmes et interactifs, avec un petit outil caché dans chacun.":"Calm, animated, interactive wallpapers, each with a little tool hidden inside.","Des fonds d'écran vivants, à toucher et à personnaliser. Dans chacun se cache un petit outil pour t'accompagner dans ta journée, tout en douceur.":"Living wallpapers to touch and make your own. Each one hides a little tool to gently keep you company through your day.","⬇ Toutes les images":"⬇ All the images","🎨 Créer le mien":"🎨 Make my own","Comment en faire mon fond d'écran ?":"How do I set it as my wallpaper?","Nouveau · L'Atelier":"New · The Studio","Ta photo, ton calendrier, tes tâches, un minuteur, une horloge ou un compte à rebours, et des pétales, de la neige ou des lucioles qui bougent. Tu places tout où tu veux, puis tu télécharges l'image ou la version animée.":"Your photo, your calendar, your tasks, a timer, a clock or a countdown, plus drifting petals, snow or fireflies. Place everything wherever you like, then download the image or the animated version.","Ouvrir l'atelier →":"Open the Studio →","En faire ton fond d'écran":"Make it your wallpaper","Télécharge l'image « Ordinateur ».":"Download the “Computer” image.","Ouvre le dossier Téléchargements, fais un clic droit sur l'image.":"Open your Downloads folder and right-click the image.","Ou : Paramètres › Personnalisation › Arrière-plan › Parcourir les photos.":"Or: Settings › Personalization › Background › Browse photos.","Télécharge l'image « Ordinateur », « Grand écran » ou « 4K ».":"Download the “Computer”, “Large screen” or “4K” image.","Ou : Réglages Système › Fond d'écran › Ajouter une photo.":"Or: System Settings › Wallpaper › Add Photo.","Ouvre cette page sur ton téléphone et télécharge l'image « Téléphone ».":"Open this page on your phone and download the “Phone” image.","📱 Téléphone":"📱 Phone","🖥 Ordinateur":"🖥 Computer","🖥 Grand écran":"🖥 Large screen","✨ Version animée (plus tard)":"✨ Animated version (later)","⬇ Toutes les versions animées (.zip)":"⬇ All the animated versions (.zip)","Créé avec soin par Lam Ha · Rimouski, Québec":"Made with care by Lam Ha · Rimouski, Québec","← Retour à l'Univers créatif":"← Back to the Creative Universe","⛶ Plein écran":"⛶ Full screen","Aperçu en direct":"Live preview","▶ Essayer en direct":"▶ Try it live","Nouveau":"New","Essayer":"Try","⬇ Télécharger":"⬇ Download","✨ Version animée":"✨ Animated version","Tous":"All","Interactif":"Interactive","Calme":"Calm","Nature":"Nature","Mignon":"Cute","Japon":"Japan","Anime":"Anime","Océan":"Ocean","Productivité":"Productivity","Bien-être":"Wellbeing","Jardin zen":"Zen garden","⏱ Minuteur de concentration":"⏱ Focus timer","Ratisse le sable, déplace les pierres et regarde les pétales de sakura tomber de la branche.":"Rake the sand, move the stones and watch sakura petals fall from the branch.","Glisse sur le sable pour ratisser · déplace une pierre · clique sur la branche pour la secouer.":"Drag across the sand to rake · move a stone · click the branch to shake it.","Étang koï":"Koi pond","✅ Liste de tâches":"✅ To-do list","Des koïs glissent sous les nénuphars. Chaque tâche cochée leur offre un peu de nourriture.":"Koi glide under the lily pads. Every task you tick off gives them a little food.","Clic : des ondes · double-clic : nourrir les koïs · glisse un nénuphar pour le déplacer.":"Click: ripples · double-click: feed the koi · drag a lily pad to move it.","Ciel étoilé":"Starry sky","🔥 Suivi d'habitudes":"🔥 Habit tracker","Une aurore boréale ondule au-dessus des montagnes. Relie les étoiles pour dessiner tes constellations.":"Northern lights ripple above the mountains. Join the stars to draw your own constellations.","Glisse d'une étoile à l'autre · double-clic : une étoile filante · coche une habitude pour en voir une.":"Drag from star to star · double-click: a shooting star · tick a habit to see one.","Lampe à lave":"Lava lamp","💧 Suivi de l'hydratation":"💧 Water tracker","Des bulles pastel montent et redescendent lentement. Chaque verre d'eau en fait monter une nouvelle.":"Pastel blobs slowly rise and sink. Every glass of water sends up a new one.","Glisse pour remuer la lave · clic : une bulle de plus · double-clic : une de moins.":"Drag to stir the lava · click: one more blob · double-click: one less.","Fenêtre de pluie":"Rainy window","📝 Bloc-notes":"📝 Notepad","La ville scintille derrière une vitre embuée. Écris dans la buée du bout du doigt.":"The city sparkles behind a misty window. Write in the fog with your fingertip.","Glisse sur la vitre pour dessiner · active le son de la pluie dans les réglages ⚙.":"Drag on the glass to draw · turn on the rain sound in settings ⚙.","Feu de camp":"Campfire","🌬 Respiration guidée":"🌬 Guided breathing","Un feu crépite dans une clairière. Les flammes respirent au même rythme que toi.":"A fire crackles in a clearing. The flames breathe at the same pace as you.","Clic sur le feu : une bûche · glisse dans les flammes · essaie la nuit d'hiver dans les réglages.":"Click the fire: add a log · drag through the flames · try the winter night in settings.","Prairie au vent":"Windy meadow","🕰 Horloge et pensée du jour":"🕰 Clock and thought of the day","L'herbe s'écarte sur ton passage, les papillons visitent tes fleurs et le ciel suit l'heure réelle.":"The grass parts as you pass, butterflies visit your flowers and the sky follows the real time of day.","Passe la souris dans l'herbe · clic : planter une fleur · double-clic : la cueillir.":"Move the mouse through the grass · click: plant a flower · double-click: pick it.","Chambre lo-fi":"Lo-fi bedroom","📻 Radio lo-fi":"📻 Lo-fi radio","Une chambre de nuit, la lune à la fenêtre, une platine qui tourne et une musique lo-fi composée en direct.":"A bedroom at night, the moon at the window, a spinning record player and lo-fi music composed live.","Clic sur la platine : lancer la musique · clic sur la lampe : l'allumer · pluie ou neige dans les réglages ⚙.":"Click the record player: start the music · click the lamp: turn it on · rain or snow in settings ⚙.","Chat qui fait dodo":"Sleepy cat","💌 Mot doux du jour":"💌 Kind word of the day","Un chat roulé en boule respire doucement sur son coussin. Caresse-le : il ronronne et envoie des cœurs.":"A cat curled up on its cushion breathes softly. Pet it: it purrs and sends hearts.","Clic sur le chat : une caresse · choisis sa couleur et la nuit étoilée dans les réglages ⚙.":"Click the cat: pet it · choose its colour and the starry night in settings ⚙.","Ruelle de Tokyo":"Tokyo alley","あ Kana du jour":"あ Kana of the day","Une ruelle sous la pluie, ses lanternes rouges et ses enseignes au néon qui se reflètent dans les flaques.":"An alley in the rain, with red lanterns and neon signs reflected in the puddles.","Clic sur une lanterne : elle se balance · clic sur une enseigne : elle clignote · apprends les hiragana et katakana.":"Click a lantern: it sways · click a sign: it flickers · learn hiragana and katakana.","Café sous la pluie":"Rainy café","☕ Ambiance sonore":"☕ Ambient sounds","Un café chaud près d'une grande vitre, la ville floue sous la pluie et une lampe qui se balance.":"A hot coffee by a big window, the city blurred by rain and a swaying lamp.","Clic sur la tasse : la remplir · glisse sur la vitre : essuyer la buée · mélange pluie, murmures et tasses.":"Click the cup: refill it · drag on the glass: wipe the mist · mix rain, chatter and cups.","Ciel barbe à papa":"Cotton-candy sky","⏳ Comptes à rebours":"⏳ Countdowns","Des nuages tout doux qui clignent des yeux, un arc-en-ciel pastel et des montgolfières qui montent.":"Soft clouds that blink, a pastel rainbow and hot-air balloons drifting up.","Glisse un nuage pour le déplacer · clique dessus pour le chatouiller.":"Drag a cloud to move it · click it to tickle it.","Fuji au printemps":"Fuji in spring","🗓 Ma semaine":"🗓 My week","Le mont Fuji se reflète dans le lac, une pagode veille et les cerisiers laissent filer leurs pétales.":"Mount Fuji reflected in the lake, a pagoda keeping watch and cherry trees letting their petals go.","Clique près d'un cerisier : un coup de vent · choisis la lumière du matin, de midi ou du soir.":"Click near a cherry tree: a gust of wind · choose morning, noon or evening light.","Ville au crépuscule":"City at dusk","🌈 Humeur du jour":"🌈 Mood of the day","Les fenêtres s'allument une à une sous un ciel rose et violet, pendant qu'un train traverse la ville.":"Windows light up one by one under a pink and purple sky while a train crosses the city.","Clic sur un immeuble : ses fenêtres s'allument · clic dans le ciel : une étoile filante et le train.":"Click a building: its windows light up · click the sky: a shooting star and the train.","Méduses":"Jellyfish","🎯 Objectifs du mois":"🎯 Monthly goals","Des méduses lumineuses dansent dans les rayons du soleil, loin sous la surface.":"Glowing jellyfish dance in the sunbeams, far beneath the surface.","Clic : une méduse de plus · approche la souris pour les écarter · chaque objectif atteint en fait naître une.":"Click: one more jellyfish · bring the mouse close to push them away · every goal reached adds one.","Océan au couchant":"Ocean at sunset","🐚 Journal de gratitude":"🐚 Gratitude journal","Les vagues viennent lécher le sable, le soleil scintille sur la mer et les mouettes passent.":"Waves lap at the sand, the sun glitters on the sea and seagulls fly by.","Clic sur la mer : des reflets · clic dans le ciel : une mouette · aube ou nuit de lune dans les réglages ⚙.":"Click the sea: sparkles · click the sky: a seagull · dawn or moonlit night in settings ⚙.","Campagne d'été":"Summer countryside","📚 Carnet de lecture":"📚 Reading log","De grands nuages d'été, des rizières qui ondulent, des tournesols et un petit train de campagne.":"Big summer clouds, rippling rice fields, sunflowers and a little country train.","Clic dans le ciel : le train arrive · clic sur un tournesol : il te salue.":"Click the sky: the train arrives · click a sunflower: it waves at you.","Mochis tout mous":"Squishy mochi","🎡 Roue des décisions":"🎡 Decision wheel","Des mochis moelleux qui rebondissent, s'écrasent et se serrent les uns contre les autres. On peut les attraper et les lancer.":"Soft mochi that bounce, squish and snuggle up against each other. You can grab them and throw them.","Attrape un mochi et lance-le · clic dans le vide : un mochi de plus · double-clic : il saute · fraise, matcha ou nuit dans les réglages ⚙.":"Grab a mochi and throw it · click empty space: one more mochi · double-click: it jumps · strawberry, matcha or night in settings ⚙.","Bulles de savon":"Soap bubbles","👀 Pause des yeux 20-20-20":"👀 20-20-20 eye break","Des bulles irisées qui flottent au vent. Souffle les tiennes en glissant la souris, puis éclate-les.":"Iridescent bubbles floating on the breeze. Blow your own by dragging the mouse, then pop them.","Glisse : souffler une bulle (plus tu vas vite, plus elle est grande) · clic : l'éclater · jardin, coucher ou nuit dans les réglages ⚙.":"Drag: blow a bubble (the faster you go, the bigger it gets) · click: pop it · garden, sunset or night in settings ⚙.","Galaxie":"Galaxy","💭 Boîte à pensées":"💭 Thought box","Une galaxie spirale de milliers d'étoiles. Ta souris devient un trou noir qui les attire, puis les relâche.":"A spiral galaxy of thousands of stars. Your mouse becomes a black hole that pulls them in, then lets them go.","Maintiens le clic : attirer les étoiles · relâche : elles s'éparpillent · double-clic : une supernova · laisse partir une pensée dans les étoiles.":"Hold the click: pull the stars in · release: they scatter · double-click: a supernova · let a thought drift off into the stars.","Jardin qui pousse":"Growing garden","🌷 Petites victoires":"🌷 Small wins","Sème des fleurs d'un clic et regarde-les pousser, se déplier et fleurir, pendant que les papillons les visitent.":"Sow flowers with a click and watch them grow, unfurl and bloom while butterflies come to visit.","Clic dans l'herbe : semer · passe la souris : les tiges s'écartent · double-clic : cueillir · chaque victoire notée plante une fleur.":"Click the grass: sow · move the mouse: the stems lean away · double-click: pick · every win you write down plants a flower.","Pluie musicale":"Musical rain","🪷 Minuteur de méditation":"🪷 Meditation timer","Un bassin vu du dessus : chaque goutte qui tombe joue une note douce. Glisse la souris pour composer une mélodie.":"A pond seen from above: every falling drop plays a soft note. Drag the mouse to compose a melody.","Clic : une goutte et sa note · glisse : une mélodie · les poissons suivent ta souris · guide de respiration pendant la méditation.":"Click: a drop and its note · drag: a melody · the fish follow your mouse · breathing guide during meditation.","Forêt aux lucioles":"Firefly forest","🌙 Rituel du coucher":"🌙 Bedtime routine","Une forêt de sapins sous la lune, la brume, et des centaines de lucioles qui suivent ta souris.":"A pine forest under the moon, the mist, and hundreds of fireflies following your mouse.","Bouge la souris : elles te suivent · clic : elles s'envolent en gerbe · maintiens : elles forment une lanterne.":"Move the mouse: they follow you · click: they burst away · hold: they gather into a lantern."}, r: [] };
+})();
+</script>
+<script>// Galerine · langue. Le français est écrit dans la page ; en anglais, ce petit traducteur remplace les textes
+// à l'affichage (page, dessins sur la toile, dates, boîtes de dialogue) à partir du dictionnaire de la page.
+(function () {
+  var P = window.__I18N || { d: {}, r: [] }, L = null;
+  try {
+    var q = new URLSearchParams(location.search).get('lang');
+    if (q === 'fr' || q === 'en') { L = q; localStorage.setItem('galerine-lang', q); } else L = localStorage.getItem('galerine-lang');
+  } catch (e) {}
+  if (L !== 'fr' && L !== 'en') L = /^fr\b/i.test(navigator.language || '') ? 'fr' : 'en';
+  var set = function (l) {
+    try { localStorage.setItem('galerine-lang', l); } catch (e) {}
+    var u = new URL(location.href); u.searchParams.set('lang', l); location.replace(u.href);
+  };
+  // petit bouton FR · EN
+  var toggle = function (parent, cls) {
+    if (!parent) return;
+    var w = document.createElement('div'); w.className = 'gl-lang ' + (cls || ''); w.setAttribute('translate', 'no');
+    w.innerHTML = '<span>🌐</span><button data-l="fr">FR</button><button data-l="en">EN</button>';
+    w.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.dataset.l === L); b.onclick = function () { if (b.dataset.l !== L) set(b.dataset.l); }; });
+    parent.appendChild(w); return w;
+  };
+  var css = '.gl-lang{display:flex;align-items:center;gap:4px;font:600 12px/1 system-ui,sans-serif;margin-top:10px}.gl-lang span{opacity:.7;margin-right:2px}.gl-lang button{border:1px solid rgba(128,128,128,.35);background:transparent;color:inherit;border-radius:999px;padding:4px 9px;font:inherit;cursor:pointer;opacity:.7}.gl-lang button.on{opacity:1;background:rgba(255,255,255,.55);color:#2a2430;border-color:transparent}';
+  window.GI18N = { lang: L, set: set, toggle: toggle, tr: function (s) { return s; } };
+  var addCss = function () { var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st); };
+  // les fonds d'écran : le bouton se place au bas de leurs réglages
+  var autoToggle = function () { var s = document.querySelector('#settings .body'); if (s && !document.querySelector('#settings .gl-lang')) toggle(s); };
+  if (L === 'fr') { document.addEventListener('DOMContentLoaded', function () { addCss(); autoToggle(); }); return; }
+
+  var D = Object.assign({}, window.__I18N_COMMON || {}, P.d), R = (P.r || []).concat(window.__I18N_COMMON_R || []), cache = new Map();
+  var tr = function (s) {
+    if (typeof s !== 'string' || !s) return s;
+    var hit = cache.get(s); if (hit !== undefined) return hit;
+    var k = s.replace(/\s+/g, ' ').trim(), out = s;
+    if (k) {
+      var v = D[k];
+      if (v === undefined) for (var i = 0; i < R.length; i++) { if (R[i][0].test(k)) { v = k.replace(R[i][0], R[i][1]); break; } }
+      if (v !== undefined) { var m = s.match(/^\s*/)[0], n = s.match(/\s*$/)[0]; out = m + v + n; }
+    }
+    if (cache.size > 5000) cache.clear(); cache.set(s, out); return out;
+  };
+  window.GI18N.tr = tr;
+  document.documentElement.lang = 'en';
+  // dessins sur la toile
+  var C = CanvasRenderingContext2D.prototype;
+  ['fillText', 'strokeText', 'measureText'].forEach(function (f) { var o = C[f]; C[f] = function (t) { var a = Array.prototype.slice.call(arguments); a[0] = tr(String(t)); return o.apply(this, a); }; });
+  // dates et heures
+  var fixLoc = function (l) { return typeof l === 'string' && /^fr/i.test(l) ? 'en-US' : Array.isArray(l) ? l.map(fixLoc) : l; };
+  ['toLocaleDateString', 'toLocaleTimeString', 'toLocaleString'].forEach(function (f) { var o = Date.prototype[f]; Date.prototype[f] = function (l, opt) { return o.call(this, fixLoc(l) || 'en-US', opt); }; });
+  var DTF = Intl.DateTimeFormat; Intl.DateTimeFormat = function (l, o) { return new DTF(fixLoc(l) || 'en-US', o); }; Intl.DateTimeFormat.prototype = DTF.prototype; Intl.DateTimeFormat.supportedLocalesOf = DTF.supportedLocalesOf;
+  // boîtes de dialogue
+  ['alert', 'confirm'].forEach(function (f) { var o = window[f]; window[f] = function (m) { return o.call(window, tr(String(m))); }; });
+  var op = window.prompt; window.prompt = function (m, d) { return op.call(window, tr(String(m)), d === undefined ? d : tr(String(d))); };
+  // la page
+  var ATTR = ['placeholder', 'title', 'aria-label', 'alt'];
+  var walk = function (n) {
+    if (n.nodeType === 3) { var p = n.parentNode; if (p && (p.nodeName === 'SCRIPT' || p.nodeName === 'STYLE' || p.nodeName === 'TEXTAREA')) return; var t = tr(n.nodeValue); if (t !== n.nodeValue) n.nodeValue = t; return; }
+    if (n.nodeType !== 1 || n.nodeName === 'SCRIPT' || n.nodeName === 'STYLE') return;
+    if (n.hasAttribute('data-en')) { var h = n.getAttribute('data-en'); n.removeAttribute('data-en'); n.innerHTML = h; }
+    for (var i = 0; i < ATTR.length; i++) { var a = n.getAttribute(ATTR[i]); if (a) { var b = tr(a); if (b !== a) n.setAttribute(ATTR[i], b); } }
+    if (n.nodeName === 'INPUT' && (n.type === 'button' || n.type === 'submit') && n.value) n.value = tr(n.value);
+    for (var c = n.firstChild; c; c = c.nextSibling) walk(c);
+  };
+  var start = function () {
+    addCss(); document.title = tr(document.title); walk(document.body); autoToggle();
+    new MutationObserver(function (ms) {
+      for (var i = 0; i < ms.length; i++) {
+        var m = ms[i];
+        if (m.type === 'childList') for (var j = 0; j < m.addedNodes.length; j++) walk(m.addedNodes[j]);
+        else if (m.type === 'characterData') walk(m.target);
+        else if (m.type === 'attributes') { var a = m.target.getAttribute(m.attributeName), b = tr(a); if (a && b !== a) m.target.setAttribute(m.attributeName, b); }
+      }
+    }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTR });
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script><!--/i18n-->
+
+
+
+
+
+
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Galerine · Fonds d'écran vivants</title>
 <meta name="description" content="Vingt-trois fonds d'écran animés et interactifs, mignons et apaisants : mochis tout mous, galaxie, pluie musicale, forêt aux lucioles, chambre lo-fi, chat qui dort, ruelle de Tokyo, Fuji en fleurs, méduses, océan, café sous la pluie, étang koï, jardin zen… Chacun cache un petit outil : tâches, minuteur, radio lo-fi, kana, gratitude, humeur, lecture. Gratuits, en images HD, 4K et téléphone.">
@@ -98,6 +197,8 @@
   .atelier .ago{font-weight:600;white-space:nowrap}
   @media (max-width:640px){.atelier{flex-wrap:wrap;margin:0 14px 22px}.atelier .ago{width:100%;text-align:right}}
   .close{position:absolute;top:12px;right:12px;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.9);font-size:20px;cursor:pointer;z-index:2}
+  .gl-lang.center{justify-content:center;margin-top:16px}
+  .gl-lang.center button.on{background:#2f2a33;color:#fff}
 </style>
 </head>
 <body>
@@ -111,6 +212,7 @@
     <a class="btn ghost" href="atelier/">🎨 Créer le mien</a>
     <a class="btn ghost" href="#installer">Comment en faire mon fond d'écran ?</a>
   </div>
+  <div id="langbox"></div>
 </header>
 
 <a class="atelier" href="atelier/">
@@ -124,32 +226,32 @@
 
 <section class="how" id="installer">
   <h3>En faire ton fond d'écran</h3>
-  <p style="text-align:center;color:var(--soft);margin:-8px auto 22px;max-width:640px;line-height:1.55">Les <b>images</b> s'installent tout de suite, sans rien télécharger d'autre. Choisis la taille de ton écran (dans le doute : « Ordinateur » ou « Téléphone »).</p>
+  <p style="text-align:center;color:var(--soft);margin:-8px auto 22px;max-width:640px;line-height:1.55" data-en="The &lt;b&gt;images&lt;/b&gt; work right away, nothing else to install. Pick your screen size (if unsure: “Computer” or “Phone”).">Les <b>images</b> s'installent tout de suite, sans rien télécharger d'autre. Choisis la taille de ton écran (dans le doute : « Ordinateur » ou « Téléphone »).</p>
   <div class="steps">
     <div class="step"><b>🪟 Windows</b>
       <ol>
         <li>Télécharge l'image « Ordinateur ».</li>
         <li>Ouvre le dossier Téléchargements, fais un clic droit sur l'image.</li>
-        <li>Choisis <i>Définir comme arrière-plan du Bureau</i>.</li>
+        <li data-en="Choose &lt;i&gt;Set as desktop background&lt;/i&gt;.">Choisis <i>Définir comme arrière-plan du Bureau</i>.</li>
       </ol>
       <p style="margin-top:8px">Ou : Paramètres › Personnalisation › Arrière-plan › Parcourir les photos.</p>
     </div>
     <div class="step"><b>🍎 Mac</b>
       <ol>
         <li>Télécharge l'image « Ordinateur », « Grand écran » ou « 4K ».</li>
-        <li>Dans le Finder, clic droit sur l'image › <i>Définir l'image du bureau</i>.</li>
+        <li data-en="In Finder, right-click the image › &lt;i&gt;Set Desktop Picture&lt;/i&gt;.">Dans le Finder, clic droit sur l'image › <i>Définir l'image du bureau</i>.</li>
       </ol>
       <p style="margin-top:8px">Ou : Réglages Système › Fond d'écran › Ajouter une photo.</p>
     </div>
     <div class="step"><b>📱 Téléphone</b>
       <ol>
         <li>Ouvre cette page sur ton téléphone et télécharge l'image « Téléphone ».</li>
-        <li><b style="display:inline">iPhone</b> : Photos › bouton Partager › <i>Utiliser en fond d'écran</i>.</li>
-        <li><b style="display:inline">Android</b> : Galerie › appui long ou ⋮ › <i>Définir comme fond d'écran</i>.</li>
+        <li data-en="&lt;b style=&quot;display:inline&quot;&gt;iPhone&lt;/b&gt;: Photos › Share button › &lt;i&gt;Use as Wallpaper&lt;/i&gt;."><b style="display:inline">iPhone</b> : Photos › bouton Partager › <i>Utiliser en fond d'écran</i>.</li>
+        <li data-en="&lt;b style=&quot;display:inline&quot;&gt;Android&lt;/b&gt;: Gallery › long press or ⋮ › &lt;i&gt;Set as wallpaper&lt;/i&gt;."><b style="display:inline">Android</b> : Galerie › appui long ou ⋮ › <i>Définir comme fond d'écran</i>.</li>
       </ol>
     </div>
     <div class="step"><b>✨ Version animée (plus tard)</b>
-      <p>Pour un fond d'écran qui bouge, avec ses outils (tâches, minuteur…), télécharge la « version animée » et ouvre-la avec <a href="https://www.rocksdanister.com/lively/" target="_blank" rel="noopener">Lively Wallpaper</a> (Windows) ou <a href="https://sindresorhus.com/plash" target="_blank" rel="noopener">Plash</a> (Mac). Tu peux aussi l'ouvrir dans ton navigateur et appuyer sur F11.</p>
+      <p data-en="For a wallpaper that moves, with its tools (tasks, timer…), download the “animated version” and open it with &lt;a href=&quot;https://www.rocksdanister.com/lively/&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;Lively Wallpaper&lt;/a&gt; (Windows) or &lt;a href=&quot;https://sindresorhus.com/plash&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;Plash&lt;/a&gt; (Mac). You can also open it in your browser and press F11.">Pour un fond d'écran qui bouge, avec ses outils (tâches, minuteur…), télécharge la « version animée » et ouvre-la avec <a href="https://www.rocksdanister.com/lively/" target="_blank" rel="noopener">Lively Wallpaper</a> (Windows) ou <a href="https://sindresorhus.com/plash" target="_blank" rel="noopener">Plash</a> (Mac). Tu peux aussi l'ouvrir dans ton navigateur et appuyer sur F11.</p>
       <p style="margin-top:8px"><a href="galerine-animes.zip" download>⬇ Toutes les versions animées (.zip)</a></p>
     </div>
   </div>
@@ -302,6 +404,7 @@ function openPreview(f) {
   document.getElementById('ddl').innerHTML = menuHTML(f);
   dlg.showModal();
 }
+GI18N.toggle(document.getElementById('langbox'), 'center');
 document.getElementById('close').onclick = () => dlg.close();
 dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
 dlg.addEventListener('close', () => { live.src = 'about:blank'; });

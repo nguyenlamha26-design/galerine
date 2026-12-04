@@ -46,6 +46,14 @@ Des fonds d'écran vivants, à toucher et à personnaliser. Chacun est un seul f
 - **Image** : JPG à la taille choisie, ou les deux formats d'un coup (ordinateur + téléphone, éléments rangés pour chacun). L'horloge, le minuteur et le compte à rebours n'y figurent pas, puisqu'ils changent avec le temps.
 - **Version animée** : un seul fichier HTML qui contient la photo, le moteur de rendu (`<script id="moteur">`) et le lecteur (`lecteur()`). Les tâches et les habitudes du jour s'y cochent, le minuteur démarre d'un clic, et ce qui est coché reste d'une visite à l'autre.
 
+## Langues
+
+Toutes les pages existent en français et en anglais : un bouton 🌐 FR · EN dans l'en-tête de la galerie, sous le titre de l'Atelier et au bas des réglages ⚙ de chaque fond. Le choix est gardé (`localStorage` `galerine-lang`) et passe d'une page à l'autre ; `?lang=en` ou `?lang=fr` le force. Sans choix, la langue du navigateur décide.
+
+- Le français reste écrit dans chaque page. En anglais, un petit traducteur inséré entre `<!--i18n-->` et `<!--/i18n-->` remplace les textes à l'affichage (page, texte dessiné sur la toile, dates, boîtes de dialogue) à partir du dictionnaire de la page.
+- Le moteur de l'Atelier est bilingue lui-même (`cfg.lang`), pour que la version animée téléchargée garde sa langue.
+- Après avoir reconstruit un fond d'écran, réinsérer le traducteur et son dictionnaire.
+
 ## Développement
 
 - Aperçu local : configuration `galerine` de `.claude/launch.json` (port 8774).
